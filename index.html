@@ -380,6 +380,10 @@
 
 <style id="gem-gallery-styles">
   #gemHeaderPill {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 60;
+    touch-action: manipulation;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1966,14 +1970,19 @@
     function openGemGallery() {
       const el = document.getElementById('gemGalleryBackdrop');
       if (!el) return;
+      el.style.display = 'flex';
       el.classList.add('open');
-      renderGemGallery();
+      try { renderGemGallery(); } catch (e) { console.error(e); }
       fetchMissingPortraits();
     }
 
     function closeGemGallery() {
       stopSampleAudio();
-      document.getElementById('gemGalleryBackdrop')?.classList.remove('open');
+      const el = document.getElementById('gemGalleryBackdrop');
+      if (el) {
+        el.classList.remove('open');
+        el.style.display = 'none';
+      }
     }
 
     function stopSampleAudio() {
@@ -2181,25 +2190,25 @@
         e.preventDefault();
         e.stopPropagation();
       }
-      // Close any open model dropdown or mobile sidebar first
-      document.querySelectorAll('.open, .show, [data-open="true"]').forEach(el => {
-        if (el.id !== 'gemGalleryBackdrop') el.classList.remove('open', 'show');
-      });
+      // Close mobile sidebar if open
+      const sb = document.querySelector('aside, #sidebar, .sidebar');
+      if (sb) sb.classList.remove('open', 'show');
+      const sbBg = document.querySelector('.sidebar-backdrop, #sidebarBackdrop, .overlay');
+      if (sbBg) sbBg.classList.remove('open', 'show');
       openGemGallery();
     }
 
     function mountGemGalleryUI() {
-      // Remove any pill trapped inside the model selector wrapper
-      const oldPill = document.getElementById('gemHeaderPill');
-      if (oldPill) oldPill.remove();
+      // Remove any old pill or stretched sidebar button
+      document.getElementById('gemHeaderPill')?.remove();
+      document.getElementById('ggSidebarBtn')?.remove();
 
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.id = 'gemHeaderPill';
       pill.title = 'Open Character & Voice Gallery';
-      pill.addEventListener('click', openGemGallerySafe);
+      pill.onclick = openGemGallerySafe;
 
-      // Mount directly on <header> (outside the model dropdown wrapper) or fixed top-right
       const header = document.querySelector('header, .top-bar, .header, nav');
       if (header) {
         header.appendChild(pill);
@@ -2212,22 +2221,60 @@
       }
       updateHeaderGemPill();
 
-      // Add a prominent "Characters & Voices" button in the Sidebar AND Settings modal
       const injectLaunchers = () => {
-        // 1) Sidebar launcher
+        // Remove any lingering large white button if cached
+        document.getElementById('ggSidebarBtn')?.remove();
+
+        // Compact dark-mode Character Gallery button inside the sidebar (never stretched)
         const sidebar = document.querySelector('aside, #sidebar, .sidebar');
-        if (sidebar && !sidebar.querySelector('#ggSidebarBtn')) {
+        if (sidebar && !sidebar.querySelector('#ggCompactSidebarBtn')) {
+          const newChatBtn = Array.from(sidebar.querySelectorAll('button')).find(b => /new chat/i.test(b.textContent || ''));
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.id = 'ggSidebarBtn';
-          btn.className = 'gg-btn gg-btn-primary';
-          btn.style.cssText = 'width:calc(100% - 24px);margin:10px 12px;padding:10px 12px;justify-content:center;';
-          btn.innerHTML = 'Characters &amp; Voices';
-          btn.addEventListener('click', openGemGallerySafe);
-          sidebar.insertBefore(btn, sidebar.firstChild);
+          btn.id = 'ggCompactSidebarBtn';
+          btn.style.cssText = [
+            'flex: 0 0 auto',
+            'height: auto',
+            'min-height: 38px',
+            'max-height: 42px',
+            'width: calc(100% - 24px)',
+            'margin: 8px 12px 4px',
+            'padding: 8px 12px',
+            'background: #1e1f20',
+            'color: #e3e3e3',
+            'border: 1px solid #2e3033',
+            'border-radius: 10px',
+            'font-size: 13px',
+            'font-weight: 500',
+            'display: flex',
+            'align-items: center',
+            'justify-content: space-between',
+            'cursor: pointer'
+          ].join(';');
+          btn.innerHTML = '<span>Characters &amp; Voices</span><span style="font-size:11px;color:#8ab4f8;">Gallery &rarr;</span>';
+          btn.onclick = openGemGallerySafe;
+
+          if (newChatBtn && newChatBtn.parentElement) {
+            newChatBtn.parentElement.insertBefore(btn, newChatBtn.nextSibling);
+          } else {
+            sidebar.insertBefore(btn, sidebar.firstChild);
+          }
         }
 
-        // 2) Settings modal launcher
+        // Also wire the sidebar's "Manage" button & bottom-right active gem pill to open the gallery
+        if (sidebar) {
+          Array.from(sidebar.querySelectorAll('button, span, a')).forEach(el => {
+            if (el.dataset.ggWired) return;
+            const txt = (el.textContent || '').trim();
+            if (txt === 'Manage') {
+              el.dataset.ggWired = '1';
+              el.style.cursor = 'pointer';
+              el.onclick = openGemGallerySafe;
+            }
+          });
+        }
+
+        // Settings modal launcher
         const settingsModal = Array.from(document.querySelectorAll('div, section')).find(
           el => el.offsetParent !== null && /fish audio|api key/i.test(el.textContent || '') && el.querySelector('input')
         );
@@ -2239,11 +2286,11 @@
             banner.innerHTML = `
               <div>
                 <div style="font-size:13px;font-weight:600;color:#f1f3f4;">Characters &amp; Voice Samples</div>
-                <div style="font-size:11.5px;color:#9aa0a6;margin-top:2px;">Browse portraits, speaking styles, and test Fish Audio voices</div>
+                <div style="font-size:11.5px;color:#9aa0a6;margin-top:2px;">Portraits, speaking styles, and Fish Audio previews</div>
               </div>
-              <button type="button" class="gg-btn gg-btn-primary" style="flex:0 0 auto;">Open Roster</button>
+              <button type="button" class="gg-btn" style="flex:0 0 auto;background:#282a2c;color:#e3e3e3;border-color:#3c4043;">Open</button>
             `;
-            banner.querySelector('button').addEventListener('click', openGemGallerySafe);
+            banner.querySelector('button').onclick = openGemGallerySafe;
             targetContainer.insertBefore(banner, targetContainer.firstChild);
           }
         }
@@ -2253,50 +2300,14 @@
       const observer = new MutationObserver(injectLaunchers);
       observer.observe(document.body, { childList: true, subtree: true, attributes: true });
 
+      // Normalize any saved dead model ID in localStorage without wrapping window.fetch
+      if (typeof state !== 'undefined' && state.model) {
+        if (state.model === 'qwen/qwen3-32b') state.model = 'qwen/qwen3.8-27b';
+        if (state.model.endsWith(':fastest')) state.model = state.model.replace(/:fastest$/, '');
+      }
+
       fetchMissingPortraits();
     }
-
-    // Intercept chat completion calls to fix cached dead model IDs and empty content from reasoning models
-    (function patchChatFetch() {
-      const origFetch = window.fetch;
-      window.fetch = async function(input, init) {
-        const url = typeof input === 'string' ? input : (input && input.url) || '';
-        const isChatApi = url.includes('api.groq.com/openai/v1/chat/completions') || url.includes('router.huggingface.co/v1/chat/completions');
-
-        if (isChatApi && init && typeof init.body === 'string') {
-          try {
-            const body = JSON.parse(init.body);
-            if (body.model === 'qwen/qwen3-32b') body.model = 'qwen/qwen3.8-27b';
-            if (url.includes('router.huggingface.co') && typeof body.model === 'string') {
-              body.model = body.model.replace(/:fastest$/, '');
-            }
-            if (!body.max_tokens || body.max_tokens < 4096) body.max_tokens = 4096;
-            init = { ...init, body: JSON.stringify(body) };
-          } catch (_) {}
-        }
-
-        const res = await origFetch.call(this, input, init);
-        if (isChatApi && res.ok) {
-          try {
-            const clone = res.clone();
-            const data = await clone.json();
-            const choice = data?.choices?.[0];
-            if (choice?.message && !choice.message.content) {
-              const fallbackText = choice.message.reasoning_content || choice.message.reasoning || '';
-              if (fallbackText) {
-                choice.message.content = fallbackText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-                return new Response(JSON.stringify(data), {
-                  status: res.status,
-                  statusText: res.statusText,
-                  headers: res.headers
-                });
-              }
-            }
-          } catch (_) {}
-        }
-        return res;
-      };
-    })();
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', mountGemGalleryUI);
