@@ -993,23 +993,33 @@
 
     async function speakText(text) {
       const gem = getActiveGem();
-      const ttsBody = { text: text.replace(/```[\s\S]*?```/g, '').slice(0, 800), format: 'mp3', reference_id: gem.fishId };
+      const cleanText = text.replace(/```[\s\S]*?```/g, '').replace(/[*_#`]/g, '').trim().slice(0, 800);
+      if (!cleanText) throw new Error('Nothing to speak');
+      const ttsBody = { text: cleanText, format: 'mp3', reference_id: gem.fishId };
 
-      const res = state.fishKey
-        ? await fetch('https://api.fish.audio/v1/tts', {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${state.fishKey}`, 'Content-Type': 'application/json', 'model': state.fishModel },
-            body: JSON.stringify(ttsBody)
-          })
-        : await fetch('/api/tts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...ttsBody, model: state.fishModel })
-          });
+      let res;
+      try {
+        if (!state.fishKey) throw new Error('no-key');
+        res = await fetch('https://api.fish.audio/v1/tts', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${state.fishKey}`, 'Content-Type': 'application/json', 'model': state.fishModel },
+          body: JSON.stringify(ttsBody)
+        });
+      } catch (_) {
+        res = await fetch('https://urabe-ai.onrender.com/api/tts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(state.fishKey ? { 'Authorization': `Bearer ${state.fishKey}` } : {})
+          },
+          body: JSON.stringify({ ...ttsBody, model: state.fishModel, apiKey: state.fishKey })
+        });
+      }
 
-      if (!res.ok) throw new Error(state.fishKey ? `Fish Audio HTTP ${res.status}` : 'Add Fish Audio key in Settings');
+      if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
       const blob = await res.blob();
-      new Audio(URL.createObjectURL(blob)).play();
+      const audio = new Audio(URL.createObjectURL(blob));
+      await audio.play();
     }
 
     async function sendMessage(overrideText) {
