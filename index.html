@@ -425,7 +425,7 @@
     inset: 0;
     background: rgba(0, 0, 0, 0.78);
     backdrop-filter: blur(6px);
-    z-index: 9999;
+    z-index: 99999;
     display: none;
     align-items: center;
     justify-content: center;
@@ -854,13 +854,13 @@
     const MODELS = [
       { group: 'Groq Free Tier', provider: 'groq', label: 'GPT-OSS 120B', id: 'openai/gpt-oss-120b', desc: 'High-reasoning open-weight flagship' },
       { group: 'Groq Free Tier', provider: 'groq', label: 'GPT-OSS 20B', id: 'openai/gpt-oss-20b', desc: 'Fast open-weight reasoning model' },
-      { group: 'Groq Free Tier', provider: 'groq', label: 'Qwen 3 32B', id: 'qwen/qwen3-32b', desc: 'Multilingual coding & logic' },
+      { group: 'Groq Free Tier', provider: 'groq', label: 'Qwen 3 32B', id: 'qwen/qwen3.8-27b', desc: 'Multilingual coding & logic' },
       { group: 'Groq Free Tier', provider: 'groq', label: 'Llama 3.3 70B', id: 'llama-3.3-70b-versatile', desc: 'General purpose 70B instruction' },
       { group: 'Groq Free Tier', provider: 'groq', label: 'Llama 3.1 8B', id: 'llama-3.1-8b-instant', desc: 'Sub-second ultra-fast responses' },
-      { group: 'Hugging Face Router', provider: 'hf', label: 'Qwen 3 32B (HF)', id: 'Qwen/Qwen3-32B:fastest', desc: 'HF Inference Router' },
-      { group: 'Hugging Face Router', provider: 'hf', label: 'DeepSeek R1 32B', id: 'deepseek-ai/DeepSeek-R1:fastest', desc: 'Chain-of-thought reasoning' },
-      { group: 'Hugging Face Router', provider: 'hf', label: 'Llama 3.1 8B (HF)', id: 'meta-llama/Llama-3.3-70B-Instruct:fastest', desc: 'Lightweight HF router model' },
-      { group: 'Hugging Face Router', provider: 'hf', label: 'Gemma 3 27B', id: 'google/gemma-3-27b-it:fastest', desc: 'Gemma 3 instruction tuned' }
+      { group: 'Hugging Face Router', provider: 'hf', label: 'Qwen 3 32B (HF)', id: 'Qwen/Qwen3-32B', desc: 'HF Inference Router' },
+      { group: 'Hugging Face Router', provider: 'hf', label: 'DeepSeek R1 32B', id: 'deepseek-ai/DeepSeek-R1', desc: 'Chain-of-thought reasoning' },
+      { group: 'Hugging Face Router', provider: 'hf', label: 'Llama 3.1 8B (HF)', id: 'meta-llama/Llama-3.3-70B-Instruct', desc: 'Lightweight HF router model' },
+      { group: 'Hugging Face Router', provider: 'hf', label: 'Gemma 3 27B', id: 'google/gemma-3-27b-it', desc: 'Gemma 3 instruction tuned' }
     ];
 
     const DEFAULT_GEMS = [
@@ -2176,31 +2176,58 @@
       `;
     }
 
-    function mountGemGalleryUI() {
-      if (!document.getElementById('gemHeaderPill')) {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.id = 'gemHeaderPill';
-        pill.title = 'Switch character & preview voices';
-        pill.onclick = openGemGallery;
-
-        const modelAnchor = document.querySelector('#modelBtn, #modelSelect, .model-btn, .model-selector')
-          || Array.from(document.querySelectorAll('button, select')).find(el => /gpt|llama|qwen|gemma|model/i.test(el.textContent || ''));
-
-        if (modelAnchor && modelAnchor.parentElement) {
-          modelAnchor.parentElement.insertBefore(pill, modelAnchor.nextSibling);
-        } else {
-          pill.style.position = 'fixed';
-          pill.style.top = '12px';
-          pill.style.right = '14px';
-          pill.style.zIndex = '900';
-          document.body.appendChild(pill);
-        }
-        updateHeaderGemPill();
+    function openGemGallerySafe(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
       }
+      // Close any open model dropdown or mobile sidebar first
+      document.querySelectorAll('.open, .show, [data-open="true"]').forEach(el => {
+        if (el.id !== 'gemGalleryBackdrop') el.classList.remove('open', 'show');
+      });
+      openGemGallery();
+    }
 
-      // Also inject a direct Character Roster launcher inside the Settings modal when opened
-      const observer = new MutationObserver(() => {
+    function mountGemGalleryUI() {
+      // Remove any pill trapped inside the model selector wrapper
+      const oldPill = document.getElementById('gemHeaderPill');
+      if (oldPill) oldPill.remove();
+
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.id = 'gemHeaderPill';
+      pill.title = 'Open Character & Voice Gallery';
+      pill.addEventListener('click', openGemGallerySafe);
+
+      // Mount directly on <header> (outside the model dropdown wrapper) or fixed top-right
+      const header = document.querySelector('header, .top-bar, .header, nav');
+      if (header) {
+        header.appendChild(pill);
+      } else {
+        pill.style.position = 'fixed';
+        pill.style.top = '12px';
+        pill.style.right = '14px';
+        pill.style.zIndex = '9000';
+        document.body.appendChild(pill);
+      }
+      updateHeaderGemPill();
+
+      // Add a prominent "Characters & Voices" button in the Sidebar AND Settings modal
+      const injectLaunchers = () => {
+        // 1) Sidebar launcher
+        const sidebar = document.querySelector('aside, #sidebar, .sidebar');
+        if (sidebar && !sidebar.querySelector('#ggSidebarBtn')) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = 'ggSidebarBtn';
+          btn.className = 'gg-btn gg-btn-primary';
+          btn.style.cssText = 'width:calc(100% - 24px);margin:10px 12px;padding:10px 12px;justify-content:center;';
+          btn.innerHTML = 'Characters &amp; Voices';
+          btn.addEventListener('click', openGemGallerySafe);
+          sidebar.insertBefore(btn, sidebar.firstChild);
+        }
+
+        // 2) Settings modal launcher
         const settingsModal = Array.from(document.querySelectorAll('div, section')).find(
           el => el.offsetParent !== null && /fish audio|api key/i.test(el.textContent || '') && el.querySelector('input')
         );
@@ -2211,26 +2238,71 @@
             banner.className = 'gg-settings-banner';
             banner.innerHTML = `
               <div>
-                <div style="font-size:13px;font-weight:600;color:#f1f3f4;">Character Gallery &amp; Voice Previews</div>
-                <div style="font-size:11.5px;color:#9aa0a6;margin-top:2px;">View portraits, sample dialogue, and test Fish Audio voices</div>
+                <div style="font-size:13px;font-weight:600;color:#f1f3f4;">Characters &amp; Voice Samples</div>
+                <div style="font-size:11.5px;color:#9aa0a6;margin-top:2px;">Browse portraits, speaking styles, and test Fish Audio voices</div>
               </div>
-              <button type="button" class="gg-btn gg-btn-primary" style="flex:0 0 auto;" onclick="openGemGallery()">Open Roster</button>
+              <button type="button" class="gg-btn gg-btn-primary" style="flex:0 0 auto;">Open Roster</button>
             `;
+            banner.querySelector('button').addEventListener('click', openGemGallerySafe);
             targetContainer.insertBefore(banner, targetContainer.firstChild);
           }
         }
-      });
+      };
+
+      injectLaunchers();
+      const observer = new MutationObserver(injectLaunchers);
       observer.observe(document.body, { childList: true, subtree: true, attributes: true });
 
       fetchMissingPortraits();
     }
+
+    // Intercept chat completion calls to fix cached dead model IDs and empty content from reasoning models
+    (function patchChatFetch() {
+      const origFetch = window.fetch;
+      window.fetch = async function(input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const isChatApi = url.includes('api.groq.com/openai/v1/chat/completions') || url.includes('router.huggingface.co/v1/chat/completions');
+
+        if (isChatApi && init && typeof init.body === 'string') {
+          try {
+            const body = JSON.parse(init.body);
+            if (body.model === 'qwen/qwen3-32b') body.model = 'qwen/qwen3.8-27b';
+            if (url.includes('router.huggingface.co') && typeof body.model === 'string') {
+              body.model = body.model.replace(/:fastest$/, '');
+            }
+            if (!body.max_tokens || body.max_tokens < 4096) body.max_tokens = 4096;
+            init = { ...init, body: JSON.stringify(body) };
+          } catch (_) {}
+        }
+
+        const res = await origFetch.call(this, input, init);
+        if (isChatApi && res.ok) {
+          try {
+            const clone = res.clone();
+            const data = await clone.json();
+            const choice = data?.choices?.[0];
+            if (choice?.message && !choice.message.content) {
+              const fallbackText = choice.message.reasoning_content || choice.message.reasoning || '';
+              if (fallbackText) {
+                choice.message.content = fallbackText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+                return new Response(JSON.stringify(data), {
+                  status: res.status,
+                  statusText: res.statusText,
+                  headers: res.headers
+                });
+              }
+            }
+          } catch (_) {}
+        }
+        return res;
+      };
+    })();
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', mountGemGalleryUI);
     } else {
       mountGemGalleryUI();
     }
-
   </script>
 </body>
 </html>
