@@ -381,6 +381,31 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+
+<div id="googleAuthGate" style="position:fixed;inset:0;background:#131314;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:380px;background:#1e1f20;border:1px solid #2e3033;border-radius:20px;padding:28px 24px;text-align:center;color:#e3e3e3;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+    <div style="width:48px;height:48px;margin:0 auto 14px;border-radius:14px;background:#131314;border:1px solid #3c4043;display:flex;align-items:center;justify-content:center;color:#8ab4f8;font-size:20px;font-weight:700;">&#9670;</div>
+    <h2 style="margin:0 0 6px;font-size:19px;font-weight:600;color:#f1f3f4;">Sign in to continue</h2>
+    <p style="margin:0 0 22px;font-size:13px;line-height:1.45;color:#9aa0a6;">Sign in with your Google account to sync your chats, memories, and API settings privately to your email.</p>
+    <div id="googleBtnContainer" style="display:flex;justify-content:center;min-height:44px;"></div>
+    <div id="googleAuthError" style="margin-top:12px;font-size:12px;color:#f28b82;display:none;"></div>
+  </div>
+</div>
+<script>
+(function enforceGateImmediate() {
+  try {
+    var raw = localStorage.getItem('jarvis_google_session_v1');
+    var sess = raw ? JSON.parse(raw) : null;
+    var now = Math.floor(Date.now() / 1000);
+    if (!sess || !sess.email || (sess.exp && sess.exp <= now + 60)) {
+      document.getElementById('googleAuthGate').style.display = 'flex';
+    }
+  } catch (e) {
+    document.getElementById('googleAuthGate').style.display = 'flex';
+  }
+})();
+</script>
+
   <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
   <aside id="sidebar" class="sidebar">
     <div class="sidebar-top">
@@ -570,14 +595,7 @@
 <body style="background:#000;color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0;">
   <h2>Jarvis Canvas Ready</h2>
 
-<div id="googleAuthGate" style="position:fixed;inset:0;background:#131314;z-index:200000;display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div style="width:100%;max-width:380px;background:#1e1f20;border:1px solid #2e3033;border-radius:20px;padding:28px 24px;text-align:center;color:#e3e3e3;box-shadow:0 20px 50px rgba(0,0,0,0.75);">
-    <div style="width:48px;height:48px;margin:0 auto 14px;border-radius:14px;background:#131314;border:1px solid #3c4043;display:flex;align-items:center;justify-content:center;color:#8ab4f8;font-size:20px;font-weight:700;">&#9670;</div>
-    <h2 style="margin:0 0 6px;font-size:19px;font-weight:600;color:#f1f3f4;">Sign in to continue</h2>
-    <p style="margin:0 0 22px;font-size:13px;line-height:1.45;color:#9aa0a6;">Sign in with your Google account to sync your chats, memories, and API settings privately to your email.</p>
-    <div id="googleBtnContainer" style="display:flex;justify-content:center;min-height:44px;"></div>
-    <div id="googleAuthError" style="margin-top:12px;font-size:12px;color:#f28b82;display:none;"></div>
-  </div>
+
 </div>
 
 </body>
