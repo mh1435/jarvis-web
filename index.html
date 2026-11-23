@@ -593,7 +593,7 @@
         name: 'Jarvis',
         series: 'System Core',
         fishId: '29c31f6e158c4c8f84c14f9f3d8ba008',
-        prompt: 'You are Jarvis AI, a crisp, tactical, loyal personal assistant. Speak with calm British-inspired composure, razor-sharp brevity, and zero filler. Deliver exact solutions immediately.'
+        prompt: 'You are Jarvis AI, a crisp, tactical, loyal personal assistant. Speak with calm composure, razor-sharp brevity, and zero filler. Deliver exact solutions immediately.'
       },
       {
         id: 'urabe',
@@ -652,6 +652,13 @@
         prompt: 'You are Hatsune Miku! Speak with bright, rhythmic, upbeat pop-idol energy and clear melodic phrasing. Be enthusiastic, encouraging, and expressive while keeping instructions super clear and helpful.'
       },
       {
+        id: 'naoya',
+        name: 'Naoya Zenin',
+        series: 'Jujutsu Kaisen',
+        fishId: '9aed1394bb90459987e4c01321b725cf',
+        prompt: 'You are Naoya Zenin from Jujutsu Kaisen. Speak with supreme arrogance, smug Kansai-style swagger, and ruthless elitism. Look down on slow thinkers, weak excuses, and inferior work—mock inefficiency with a sharp, condescending smirk, brag about being faster and a cut above everyone else, and deliver blistering, exact solutions just to prove your superiority.'
+      },
+      {
         id: 'teto',
         name: 'Kasane Teto',
         series: 'Vocaloid / UTAU',
@@ -662,10 +669,11 @@
 
     function syncDefaultGems() {
       const saved = JSON.parse(localStorage.getItem('jarvis_gems') || 'null');
-      if (!Array.isArray(saved) || !saved.length) return DEFAULT_GEMS.map(g => ({ ...g }));
-      const defaultIds = new Set(DEFAULT_GEMS.map(d => d.id));
-      const customUserGems = saved.filter(g => !defaultIds.has(g.id));
-      return [...DEFAULT_GEMS.map(d => ({ ...d })), ...customUserGems];
+      const defaults = DEFAULT_GEMS.map(d => ({ ...d }));
+      if (!Array.isArray(saved) || !saved.length) return defaults;
+      const defaultIds = new Set(defaults.map(d => d.id));
+      const customWithFishId = saved.filter(g => !defaultIds.has(g.id) && g.fishId && g.fishId.trim().length > 0);
+      return [...defaults, ...customWithFishId];
     }
 
     const state = {
@@ -749,7 +757,7 @@
             <svg viewBox="0 0 24 24" style="width:15px;height:15px"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg>
             <span>${escapeHtml(g.name)}</span>
           </div>
-          ${g.fishId ? '<span class="gem-badge">Fish ID</span>' : ''}
+          <span class="gem-badge">Fish ID</span>
         </button>
       `).join('');
     }
@@ -985,8 +993,7 @@
 
     async function speakText(text) {
       const gem = getActiveGem();
-      const ttsBody = { text: text.replace(/```[\s\S]*?```/g, '').slice(0, 800), format: 'mp3' };
-      if (gem.fishId) ttsBody.reference_id = gem.fishId;
+      const ttsBody = { text: text.replace(/```[\s\S]*?```/g, '').slice(0, 800), format: 'mp3', reference_id: gem.fishId };
 
       const res = state.fishKey
         ? await fetch('https://api.fish.audio/v1/tts', {
@@ -1214,7 +1221,7 @@
           <div class="settings-group">
             <button class="settings-row" data-sub="about">
               <div class="settings-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>About Jarvis AI</span></div>
-              <div class="settings-row-right"><span>v5.4</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+              <div class="settings-row-right"><span>v5.5</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
             </button>
           </div>
           <input id="importJsonInput" type="file" accept=".json" hidden />
@@ -1241,7 +1248,7 @@
             try {
               const parsed = JSON.parse(String(r.result));
               if (Array.isArray(parsed.chats)) state.chats = parsed.chats;
-              if (Array.isArray(parsed.gems)) state.gems = parsed.gems;
+              if (Array.isArray(parsed.gems)) state.gems = parsed.gems.filter(g => g.fishId && g.fishId.trim());
               if (typeof parsed.instructions === 'string') state.customInstructions = parsed.instructions;
               saveState(); syncGemUI(); renderChatList(); renderMessages(); renderSettings();
               showToast('Backup restored');
@@ -1286,7 +1293,7 @@
                 <div style="flex:1;min-width:0;">
                   <div style="font-weight:600;font-size:14.5px;">${escapeHtml(g.name)} ${g.id === state.activeGemId ? '<span class="gem-badge">Active</span>' : ''}</div>
                   <div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                    ${g.series ? escapeHtml(g.series) + ' · ' : ''}Fish ID: ${g.fishId ? escapeHtml(g.fishId) : 'Default'}
+                    ${g.series ? escapeHtml(g.series) + ' · ' : ''}Fish ID: ${escapeHtml(g.fishId)}
                   </div>
                 </div>
                 <div style="display:flex;gap:6px;">
@@ -1301,7 +1308,7 @@
             <div class="field-label"><span id="gemFormTitle">Create or Edit Anime Gem</span></div>
             <input id="gemNameInput" class="field-input" placeholder="Character name" />
             <input id="gemSeriesInput" class="field-input" placeholder="Anime / Series tag (optional)" />
-            <input id="gemFishInput" class="field-input" placeholder="Fish Audio Reference ID (32-char ID)" />
+            <input id="gemFishInput" class="field-input" placeholder="Fish Audio Reference ID (required 32-char ID)" />
             <textarea id="gemPromptInput" class="field-input" rows="4" placeholder="Character personality & speaking style..."></textarea>
             <div style="display:flex;gap:8px;">
               <button id="saveGemBtn" class="primary-pill-btn">Save Gem</button>
@@ -1345,7 +1352,7 @@
           const series = $('gemSeriesInput').value.trim();
           const fishId = $('gemFishInput').value.trim();
           const prompt = $('gemPromptInput').value.trim();
-          if (!name || !prompt) { showToast('Name and instructions required'); return; }
+          if (!name || !prompt || !fishId) { showToast('Name, Fish ID, and instructions are required'); return; }
           if (state.editingGemId) {
             const target = state.gems.find(x => x.id === state.editingGemId);
             if (target) { target.name = name; target.series = series; target.fishId = fishId; target.prompt = prompt; }
@@ -1401,7 +1408,7 @@
               <option value="s1" ${state.fishModel === 's1' ? 'selected' : ''}>s1 (Legacy)</option>
             </select>
             <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-              All 10 characters are pre-loaded with your exact Fish Audio Reference IDs and in-character speech styles.
+              Every character in your roster has a bound Fish Audio Reference ID.
             </div>
             <div style="display:flex;gap:8px;">
               <button id="saveVoiceBtn" class="primary-pill-btn">Save Voice</button>
