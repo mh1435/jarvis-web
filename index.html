@@ -378,6 +378,7 @@
     .toast.show { opacity: 1; }
   </style>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
@@ -568,6 +569,17 @@
 <html>
 <body style="background:#000;color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0;">
   <h2>Jarvis Canvas Ready</h2>
+
+<div id="googleAuthGate" style="position:fixed;inset:0;background:#131314;z-index:200000;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:380px;background:#1e1f20;border:1px solid #2e3033;border-radius:20px;padding:28px 24px;text-align:center;color:#e3e3e3;box-shadow:0 20px 50px rgba(0,0,0,0.75);">
+    <div style="width:48px;height:48px;margin:0 auto 14px;border-radius:14px;background:#131314;border:1px solid #3c4043;display:flex;align-items:center;justify-content:center;color:#8ab4f8;font-size:20px;font-weight:700;">&#9670;</div>
+    <h2 style="margin:0 0 6px;font-size:19px;font-weight:600;color:#f1f3f4;">Sign in to continue</h2>
+    <p style="margin:0 0 22px;font-size:13px;line-height:1.45;color:#9aa0a6;">Sign in with your Google account to sync your chats, memories, and API settings privately to your email.</p>
+    <div id="googleBtnContainer" style="display:flex;justify-content:center;min-height:44px;"></div>
+    <div id="googleAuthError" style="margin-top:12px;font-size:12px;color:#f28b82;display:none;"></div>
+  </div>
+</div>
+
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
@@ -1715,6 +1727,181 @@
       }
     })();
   
+  
+    (function setupGoogleAuthAndPerEmailStorage() {
+      const CLIENT_ID = '1080844709782-2g7d5js8tn0bofmirt4jvudibet4hb9c.apps.googleusercontent.com';
+      const SESSION_KEY = 'jarvis_google_session_v1';
+
+      const rawGetItem = localStorage.getItem.bind(localStorage);
+      const rawSetItem = localStorage.setItem.bind(localStorage);
+      const rawRemoveItem = localStorage.removeItem.bind(localStorage);
+
+      let currentSession = null;
+      try {
+        currentSession = JSON.parse(rawGetItem(SESSION_KEY) || 'null');
+      } catch (_) {}
+
+      function scopedKey(k) {
+        if (!currentSession || !currentSession.email || k === SESSION_KEY) return k;
+        return `${currentSession.email.toLowerCase()}::${k}`;
+      }
+
+      let syncTimer = null;
+      function queueCloudSave() {
+        if (!currentSession || !currentSession.idToken) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          try {
+            const prefix = `${currentSession.email.toLowerCase()}::`;
+            const dump = {};
+            for (let i = 0; i < localStorage.length; i++) {
+              const fullK = localStorage.key(i);
+              if (fullK && fullK.startsWith(prefix)) {
+                dump[fullK.slice(prefix.length)] = rawGetItem(fullK);
+              }
+            }
+            await fetch('/api/sync', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${currentSession.idToken}`
+              },
+              body: JSON.stringify({ action: 'save', payload: dump })
+            });
+          } catch (_) {}
+        }, 1200);
+      }
+
+      localStorage.getItem = function(k) {
+        return rawGetItem(scopedKey(k));
+      };
+      localStorage.setItem = function(k, v) {
+        rawSetItem(scopedKey(k), v);
+        if (k !== SESSION_KEY) queueCloudSave();
+      };
+      localStorage.removeItem = function(k) {
+        rawRemoveItem(scopedKey(k));
+        if (k !== SESSION_KEY) queueCloudSave();
+      };
+
+      function decodeJwtPayload(token) {
+        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(decodeURIComponent(escape(atob(part))));
+      }
+
+      function injectAccountBadgeAndAdSlot() {
+        if (!currentSession) return;
+        const sidebar = document.querySelector('aside, #sidebar, .sidebar');
+        if (sidebar && !document.getElementById('userAccountCard')) {
+          const card = document.createElement('div');
+          card.id = 'userAccountCard';
+          card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 12px;padding:8px 10px;background:#1e1f20;border:1px solid #2e3033;border-radius:10px;';
+          card.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              ${currentSession.picture ? `<img src="${currentSession.picture}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;flex-shrink:0;">` : ''}
+              <div style="min-width:0;">
+                <div style="font-size:12px;font-weight:600;color:#e3e3e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.name}</div>
+                <div style="font-size:10.5px;color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.email}</div>
+              </div>
+            </div>
+            <button type="button" id="googleSignOutBtn" style="background:#282a2c;border:1px solid #3c4043;color:#e3e3e3;border-radius:7px;padding:4px 8px;font-size:11px;cursor:pointer;flex-shrink:0;">Sign out</button>
+          `;
+          sidebar.appendChild(card);
+          card.querySelector('#googleSignOutBtn').onclick = () => {
+            rawRemoveItem(SESSION_KEY);
+            location.reload();
+          };
+        }
+
+        const footerNote = Array.from(document.querySelectorAll('div, p, span')).find(el => /can make mistakes/i.test(el.textContent || ''));
+        if (footerNote && footerNote.parentElement && !document.getElementById('adBannerSlot')) {
+          const adSlot = document.createElement('div');
+          adSlot.id = 'adBannerSlot';
+          adSlot.style.cssText = 'width:100%;max-width:728px;margin:4px auto 0;text-align:center;min-height:0;';
+          footerNote.parentElement.appendChild(adSlot);
+        }
+      }
+
+      async function hydrateFromCloud(session) {
+        try {
+          const res = await fetch('/api/sync', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${session.idToken}`
+            },
+            body: JSON.stringify({ action: 'load' })
+          });
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (data?.payload?.payload) {
+            const prefix = `${session.email.toLowerCase()}::`;
+            for (const [k, v] of Object.entries(data.payload.payload)) {
+              rawSetItem(prefix + k, v);
+            }
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      async function handleCredentialResponse(response) {
+        const errBox = document.getElementById('googleAuthError');
+        try {
+          const profile = decodeJwtPayload(response.credential);
+          const session = {
+            idToken: response.credential,
+            email: profile.email.toLowerCase(),
+            name: profile.name || profile.email.split('@')[0],
+            picture: profile.picture || '',
+            exp: profile.exp || 0
+          };
+          rawSetItem(SESSION_KEY, JSON.stringify(session));
+          currentSession = session;
+          await hydrateFromCloud(session);
+          location.reload();
+        } catch (e) {
+          if (errBox) {
+            errBox.textContent = 'Google sign-in failed. Check your Authorized JavaScript Origin in Google Cloud.';
+            errBox.style.display = 'block';
+          }
+        }
+      }
+
+      function initGate() {
+        const gate = document.getElementById('googleAuthGate');
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (currentSession && currentSession.email && (!currentSession.exp || currentSession.exp > nowSec + 60)) {
+          if (gate) gate.style.display = 'none';
+          injectAccountBadgeAndAdSlot();
+          return;
+        }
+
+        if (gate) gate.style.display = 'flex';
+        const tryRenderBtn = () => {
+          if (!window.google || !google.accounts || !google.accounts.id) {
+            setTimeout(tryRenderBtn, 200);
+            return;
+          }
+          google.accounts.id.initialize({
+            client_id: CLIENT_ID,
+            callback: handleCredentialResponse
+          });
+          google.accounts.id.renderButton(
+            document.getElementById('googleBtnContainer'),
+            { theme: 'filled_black', size: 'large', shape: 'pill', width: 280 }
+          );
+        };
+        tryRenderBtn();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGate);
+      } else {
+        initGate();
+      }
+    })();
+
   </script>
 </body>
 </html>
