@@ -1486,11 +1486,19 @@
       if (typeof renderModelMenu === 'function') renderModelMenu();
       if (typeof updateModelLabel === 'function') updateModelLabel();
 
-      // 1. Auto-route Hugging Face models to router.huggingface.co with state.hfKey + /api/chat fallback
+      const CAPABILITY_NOTE = [
+        "App Capabilities & Identity:",
+        "- You are running inside Jarvis / Anime AI on web.",
+        "- You have access to the active character persona, chat history, saved user memories, and Fish Audio voice synthesis (Speak button) when configured.",
+        "- Models can be switched between Groq and Hugging Face Router in the top bar; characters can be switched from the selector next to '+' in the bottom bar.",
+        "- Do not claim you browsed the live web, modified files, or ran background apps unless explicitly provided in the conversation."
+      ].join("\n");
+
+      // 1. Auto-route HF models + /api/chat fallback + inject capability context into system prompt
       const nativeFetch = window.fetch.bind(window);
       window.fetch = async function(input, init) {
         let url = typeof input === 'string' ? input : (input && input.url) || '';
-        const isLLM = url.includes('api.groq.com') || url.includes('router.huggingface.co');
+        const isLLM = url.includes('api.groq.com') || url.includes('router.huggingface.co') || url === '/api/chat';
         if (!isLLM) return nativeFetch(input, init);
 
         let nextInit = init ? { ...init } : {};
@@ -1502,7 +1510,7 @@
             const mObj = MODELS.find(m => m.id === body.model);
             const isHF = (mObj && mObj.api === 'hf') || /^[A-Z]/.test(body.model || '');
 
-            if (isHF) {
+            if (isHF && url !== '/api/chat') {
               url = 'https://router.huggingface.co/v1/chat/completions';
               const hfToken = (typeof state !== 'undefined' && state.hfKey ? state.hfKey : '').trim();
               if (!hfToken) {
@@ -1514,6 +1522,22 @@
             }
 
             if (!body.max_tokens || body.max_tokens < 4096) body.max_tokens = 4096;
+
+            if (Array.isArray(body.messages)) {
+              const hasCapNote = body.messages.some(m => typeof m.content === 'string' && m.content.includes('App Capabilities & Identity:'));
+              if (!hasCapNote) {
+                const sysIdx = body.messages.findIndex(m => m.role === 'system');
+                if (sysIdx !== -1) {
+                  body.messages[sysIdx] = {
+                    ...body.messages[sysIdx],
+                    content: `${body.messages[sysIdx].content || ''}\n\n${CAPABILITY_NOTE}`.trim()
+                  };
+                } else {
+                  body.messages.unshift({ role: 'system', content: CAPABILITY_NOTE });
+                }
+              }
+            }
+
             nextInit.body = JSON.stringify(body);
           } catch (_) {}
         }
@@ -1523,6 +1547,7 @@
         try {
           return await nativeFetch(url, nextInit);
         } catch (_) {
+          if (url === '/api/chat') throw _;
           headers.set('x-target-url', url);
           return nativeFetch('/api/chat', {
             method: nextInit.method || 'POST',
@@ -1532,7 +1557,7 @@
         }
       };
 
-      // 2. Character portrait cache (fetched once from AniList and saved in localStorage)
+      // 2. Official anime character portraits only (AniList + Jikan/MyAnimeList official character art; no fanart)
       const CHAR_SEARCH = {
         urabe: 'Mikoto Urabe',
         eren: 'Eren Yeager',
@@ -1550,8 +1575,10 @@
         astolfo: 'Astolfo',
         miku_nakano: 'Miku Nakano'
       };
-      const PIC_STORE = 'jarvis_char_pics_v1';
+      const PIC_STORE = 'jarvis_official_pics_v2';
+      localStorage.removeItem('jarvis_char_pics_v1');
       let charPics = JSON.parse(localStorage.getItem(PIC_STORE) || '{}');
+      let failedPics = new Set();
 
       function getList() {
         if (typeof getAllGems === 'function') return getAllGems();
@@ -1560,38 +1587,69 @@
         return [];
       }
 
+      function initialsBadge(gem, sizePx, accentColor) {
+        const initials = ((gem && gem.name) || '?')
+          .split(/\s+/)
+          .filter(Boolean)
+          .map(w => w[0])
+          .slice(0, 2)
+          .join('')
+          .toUpperCase();
+        return `<span style="display:inline-flex;width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.max(9, Math.round(sizePx * 0.42))}px;font-weight:700;background:#131314;color:${accentColor || '#e3e3e3'};border:1px solid #3c4043;flex-shrink:0;">${initials}</span>`;
+      }
+
       function avatarHtml(gem, sizePx) {
-        const pic = (gem && (gem.image || gem.avatarUrl || charPics[gem.id])) || '';
-        const initials = ((gem && gem.name) || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+        const gid = gem && gem.id;
+        const pic = gid && !failedPics.has(gid) ? charPics[gid] : '';
         if (pic) {
-          return `<img src="${pic}" alt="" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><span style="display:none;width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.round(sizePx*0.44)}px;font-weight:700;background:#131314;color:#e3e3e3;border:1px solid #3c4043;flex-shrink:0;">${initials}</span>`;
+          return `<img src="${pic}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.dataset.bad='1';this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3').replace('display:inline-flex;', 'display:none;')}`;
         }
-        return `<span style="display:inline-flex;width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.round(sizePx*0.44)}px;font-weight:700;background:#131314;color:#8ab4f8;border:1px solid #3c4043;flex-shrink:0;">${initials}</span>`;
+        return initialsBadge(gem, sizePx, '#8ab4f8');
+      }
+
+      async function fetchOfficialPic(query) {
+        // Primary: AniList official character database image
+        try {
+          const res = await nativeFetch('https://graphql.anilist.co', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              query: 'query($s:String){Character(search:$s){image{medium}}}',
+              variables: { s: query }
+            })
+          });
+          if (res.ok) {
+            const j = await res.json();
+            const u = j?.data?.Character?.image?.medium;
+            if (u && !u.includes('default.jpg')) return u;
+          }
+        } catch (_) {}
+
+        // Backup: Jikan (MyAnimeList) official character portrait
+        try {
+          const res = await nativeFetch(`https://api.jikan.moe/v4/characters?q=${encodeURIComponent(query)}&limit=1`);
+          if (res.ok) {
+            const j = await res.json();
+            const u = j?.data?.[0]?.images?.jpg?.image_url;
+            if (u) return u;
+          }
+        } catch (_) {}
+
+        return '';
       }
 
       async function loadCharacterPics(onDone) {
         let changed = false;
         for (const g of getList()) {
-          if (charPics[g.id]) continue;
-          const q = CHAR_SEARCH[(g.id || '').toLowerCase()] || (g.id !== 'jarvis' ? g.name : null);
+          if (!g || g.id === 'jarvis' || charPics[g.id]) continue;
+          const q = CHAR_SEARCH[(g.id || '').toLowerCase()] || g.name;
           if (!q) continue;
-          try {
-            const res = await nativeFetch('https://graphql.anilist.co', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                query: 'query($s:String){Character(search:$s){image{medium large}}}',
-                variables: { s: q }
-              })
-            });
-            if (!res.ok) continue;
-            const json = await res.json();
-            const img = json?.data?.Character?.image?.medium || json?.data?.Character?.image?.large;
-            if (img) {
-              charPics[g.id] = img;
-              changed = true;
-            }
-          } catch (_) {}
+          const url = await fetchOfficialPic(q);
+          if (url) {
+            charPics[g.id] = url;
+            changed = true;
+          }
+          await new Promise(r => setTimeout(r, 250));
         }
         if (changed) {
           localStorage.setItem(PIC_STORE, JSON.stringify(charPics));
@@ -1599,7 +1657,7 @@
         }
       }
 
-      // 3. Bottom-bar character selector pill & upward menu with small character portraits
+      // 3. Bottom-bar character selector pill & upward menu with small official portraits
       function mountBottomGemPicker() {
         const textarea = document.querySelector('textarea');
         if (!textarea) return;
@@ -1727,181 +1785,6 @@
       }
     })();
   
-  
-    (function setupGoogleAuthAndPerEmailStorage() {
-      const CLIENT_ID = '1080844709782-2g7d5js8tn0bofmirt4jvudibet4hb9c.apps.googleusercontent.com';
-      const SESSION_KEY = 'jarvis_google_session_v1';
-
-      const rawGetItem = localStorage.getItem.bind(localStorage);
-      const rawSetItem = localStorage.setItem.bind(localStorage);
-      const rawRemoveItem = localStorage.removeItem.bind(localStorage);
-
-      let currentSession = null;
-      try {
-        currentSession = JSON.parse(rawGetItem(SESSION_KEY) || 'null');
-      } catch (_) {}
-
-      function scopedKey(k) {
-        if (!currentSession || !currentSession.email || k === SESSION_KEY) return k;
-        return `${currentSession.email.toLowerCase()}::${k}`;
-      }
-
-      let syncTimer = null;
-      function queueCloudSave() {
-        if (!currentSession || !currentSession.idToken) return;
-        clearTimeout(syncTimer);
-        syncTimer = setTimeout(async () => {
-          try {
-            const prefix = `${currentSession.email.toLowerCase()}::`;
-            const dump = {};
-            for (let i = 0; i < localStorage.length; i++) {
-              const fullK = localStorage.key(i);
-              if (fullK && fullK.startsWith(prefix)) {
-                dump[fullK.slice(prefix.length)] = rawGetItem(fullK);
-              }
-            }
-            await fetch('/api/sync', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${currentSession.idToken}`
-              },
-              body: JSON.stringify({ action: 'save', payload: dump })
-            });
-          } catch (_) {}
-        }, 1200);
-      }
-
-      localStorage.getItem = function(k) {
-        return rawGetItem(scopedKey(k));
-      };
-      localStorage.setItem = function(k, v) {
-        rawSetItem(scopedKey(k), v);
-        if (k !== SESSION_KEY) queueCloudSave();
-      };
-      localStorage.removeItem = function(k) {
-        rawRemoveItem(scopedKey(k));
-        if (k !== SESSION_KEY) queueCloudSave();
-      };
-
-      function decodeJwtPayload(token) {
-        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-        return JSON.parse(decodeURIComponent(escape(atob(part))));
-      }
-
-      function injectAccountBadgeAndAdSlot() {
-        if (!currentSession) return;
-        const sidebar = document.querySelector('aside, #sidebar, .sidebar');
-        if (sidebar && !document.getElementById('userAccountCard')) {
-          const card = document.createElement('div');
-          card.id = 'userAccountCard';
-          card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 12px;padding:8px 10px;background:#1e1f20;border:1px solid #2e3033;border-radius:10px;';
-          card.innerHTML = `
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              ${currentSession.picture ? `<img src="${currentSession.picture}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;flex-shrink:0;">` : ''}
-              <div style="min-width:0;">
-                <div style="font-size:12px;font-weight:600;color:#e3e3e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.name}</div>
-                <div style="font-size:10.5px;color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.email}</div>
-              </div>
-            </div>
-            <button type="button" id="googleSignOutBtn" style="background:#282a2c;border:1px solid #3c4043;color:#e3e3e3;border-radius:7px;padding:4px 8px;font-size:11px;cursor:pointer;flex-shrink:0;">Sign out</button>
-          `;
-          sidebar.appendChild(card);
-          card.querySelector('#googleSignOutBtn').onclick = () => {
-            rawRemoveItem(SESSION_KEY);
-            location.reload();
-          };
-        }
-
-        const footerNote = Array.from(document.querySelectorAll('div, p, span')).find(el => /can make mistakes/i.test(el.textContent || ''));
-        if (footerNote && footerNote.parentElement && !document.getElementById('adBannerSlot')) {
-          const adSlot = document.createElement('div');
-          adSlot.id = 'adBannerSlot';
-          adSlot.style.cssText = 'width:100%;max-width:728px;margin:4px auto 0;text-align:center;min-height:0;';
-          footerNote.parentElement.appendChild(adSlot);
-        }
-      }
-
-      async function hydrateFromCloud(session) {
-        try {
-          const res = await fetch('/api/sync', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${session.idToken}`
-            },
-            body: JSON.stringify({ action: 'load' })
-          });
-          if (!res.ok) return false;
-          const data = await res.json();
-          if (data?.payload?.payload) {
-            const prefix = `${session.email.toLowerCase()}::`;
-            for (const [k, v] of Object.entries(data.payload.payload)) {
-              rawSetItem(prefix + k, v);
-            }
-            return true;
-          }
-        } catch (_) {}
-        return false;
-      }
-
-      async function handleCredentialResponse(response) {
-        const errBox = document.getElementById('googleAuthError');
-        try {
-          const profile = decodeJwtPayload(response.credential);
-          const session = {
-            idToken: response.credential,
-            email: profile.email.toLowerCase(),
-            name: profile.name || profile.email.split('@')[0],
-            picture: profile.picture || '',
-            exp: profile.exp || 0
-          };
-          rawSetItem(SESSION_KEY, JSON.stringify(session));
-          currentSession = session;
-          await hydrateFromCloud(session);
-          location.reload();
-        } catch (e) {
-          if (errBox) {
-            errBox.textContent = 'Google sign-in failed. Check your Authorized JavaScript Origin in Google Cloud.';
-            errBox.style.display = 'block';
-          }
-        }
-      }
-
-      function initGate() {
-        const gate = document.getElementById('googleAuthGate');
-        const nowSec = Math.floor(Date.now() / 1000);
-        if (currentSession && currentSession.email && (!currentSession.exp || currentSession.exp > nowSec + 60)) {
-          if (gate) gate.style.display = 'none';
-          injectAccountBadgeAndAdSlot();
-          return;
-        }
-
-        if (gate) gate.style.display = 'flex';
-        const tryRenderBtn = () => {
-          if (!window.google || !google.accounts || !google.accounts.id) {
-            setTimeout(tryRenderBtn, 200);
-            return;
-          }
-          google.accounts.id.initialize({
-            client_id: CLIENT_ID,
-            callback: handleCredentialResponse
-          });
-          google.accounts.id.renderButton(
-            document.getElementById('googleBtnContainer'),
-            { theme: 'filled_black', size: 'large', shape: 'pill', width: 280 }
-          );
-        };
-        tryRenderBtn();
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initGate);
-      } else {
-        initGate();
-      }
-    })();
-
   </script>
 </body>
 </html>
