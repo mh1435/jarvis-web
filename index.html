@@ -1478,6 +1478,61 @@
 
   
     (function setupCleanLayout() {
+      const CLIENT_ID = '1080844709782-2g7d5js8tn0bofmirt4jvudibet4hb9c.apps.googleusercontent.com';
+      const SESSION_KEY = 'jarvis_google_session_v1';
+
+      // --- A. PER-EMAIL STORAGE ISOLATION & CLOUD SYNC ---
+      const rawGetItem = localStorage.getItem.bind(localStorage);
+      const rawSetItem = localStorage.setItem.bind(localStorage);
+      const rawRemoveItem = localStorage.removeItem.bind(localStorage);
+
+      let currentSession = null;
+      try {
+        currentSession = JSON.parse(rawGetItem(SESSION_KEY) || 'null');
+      } catch (_) {}
+
+      function scopedKey(k) {
+        if (!currentSession || !currentSession.email || k === SESSION_KEY) return k;
+        return `${currentSession.email.toLowerCase()}::${k}`;
+      }
+
+      let syncTimer = null;
+      function queueCloudSave() {
+        if (!currentSession || !currentSession.idToken) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          try {
+            const prefix = `${currentSession.email.toLowerCase()}::`;
+            const dump = {};
+            for (let i = 0; i < localStorage.length; i++) {
+              const fullK = localStorage.key(i);
+              if (fullK && fullK.startsWith(prefix)) {
+                dump[fullK.slice(prefix.length)] = rawGetItem(fullK);
+              }
+            }
+            await nativeFetch('/api/sync', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${currentSession.idToken}`
+              },
+              body: JSON.stringify({ action: 'save', payload: dump })
+            });
+          } catch (_) {}
+        }, 1200);
+      }
+
+      localStorage.getItem = function(k) { return rawGetItem(scopedKey(k)); };
+      localStorage.setItem = function(k, v) {
+        rawSetItem(scopedKey(k), v);
+        if (k !== SESSION_KEY) queueCloudSave();
+      };
+      localStorage.removeItem = function(k) {
+        rawRemoveItem(scopedKey(k));
+        if (k !== SESSION_KEY) queueCloudSave();
+      };
+
+      // --- B. MODEL & CHAT ROUTING + CAPABILITY CONTEXT ---
       const validIds = new Set(MODELS.map(m => m.id));
       if (typeof state !== 'undefined' && !validIds.has(state.model)) {
         state.model = 'openai/gpt-oss-120b';
@@ -1489,12 +1544,11 @@
       const CAPABILITY_NOTE = [
         "App Capabilities & Identity:",
         "- You are running inside Jarvis / Anime AI on web.",
-        "- You have access to the active character persona, chat history, saved user memories, and Fish Audio voice synthesis (Speak button) when configured.",
+        "- You have access to the active character persona, chat history, saved user memories (isolated per Google email), and Fish Audio voice synthesis (Speak button).",
         "- Models can be switched between Groq and Hugging Face Router in the top bar; characters can be switched from the selector next to '+' in the bottom bar.",
         "- Do not claim you browsed the live web, modified files, or ran background apps unless explicitly provided in the conversation."
       ].join("\n");
 
-      // 1. Auto-route HF models + /api/chat fallback + inject capability context into system prompt
       const nativeFetch = window.fetch.bind(window);
       window.fetch = async function(input, init) {
         let url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -1557,28 +1611,27 @@
         }
       };
 
-      // 2. Official anime character portraits only (AniList + Jikan/MyAnimeList official character art; no fanart)
-      const CHAR_SEARCH = {
-        urabe: 'Mikoto Urabe',
-        eren: 'Eren Yeager',
-        frieren: 'Frieren',
-        gojo: 'Satoru Gojo',
-        reze: 'Reze',
-        hori: 'Kyoko Hori',
-        levi: 'Levi Ackerman',
-        miku: 'Hatsune Miku',
-        teto: 'Kasane Teto',
-        naoya: 'Naoya Zenin',
-        aizen: 'Sosuke Aizen',
-        maki: 'Maki Zenin',
-        toji: 'Toji Fushiguro',
-        astolfo: 'Astolfo',
-        miku_nakano: 'Miku Nakano'
-      };
-      const PIC_STORE = 'jarvis_official_pics_v2';
-      localStorage.removeItem('jarvis_char_pics_v1');
-      let charPics = JSON.parse(localStorage.getItem(PIC_STORE) || '{}');
-      let failedPics = new Set();
+      // --- C. HIDE SIDEBAR GEMS SECTION ---
+      function hideSidebarGemsSection() {
+        const labels = Array.from(document.querySelectorAll('div, span, p, h3, h4'));
+        for (const el of labels) {
+          if ((el.textContent || '').trim().toUpperCase() === 'ANIME & PERSONA GEMS') {
+            const headerRow = el.parentElement;
+            if (headerRow) {
+              headerRow.style.display = 'none';
+              if (headerRow.nextElementSibling) {
+                headerRow.nextElementSibling.style.display = 'none';
+              }
+            }
+          }
+        }
+      }
+
+      // --- D. OFFICIAL ANIME CHARACTER PORTRAITS (VIA /api/avatar) ---
+      const PIC_STORE = 'jarvis_official_pics_v3';
+      rawRemoveItem('jarvis_char_pics_v1');
+      rawRemoveItem('jarvis_official_pics_v2');
+      let charPics = JSON.parse(rawGetItem(PIC_STORE) || '{}');
 
       function getList() {
         if (typeof getAllGems === 'function') return getAllGems();
@@ -1587,7 +1640,7 @@
         return [];
       }
 
-      function initialsBadge(gem, sizePx, accentColor) {
+      function initialsBadge(gem, sizePx, accentColor, hidden) {
         const initials = ((gem && gem.name) || '?')
           .split(/\s+/)
           .filter(Boolean)
@@ -1595,70 +1648,41 @@
           .slice(0, 2)
           .join('')
           .toUpperCase();
-        return `<span style="display:inline-flex;width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.max(9, Math.round(sizePx * 0.42))}px;font-weight:700;background:#131314;color:${accentColor || '#e3e3e3'};border:1px solid #3c4043;flex-shrink:0;">${initials}</span>`;
+        return `<span style="display:${hidden ? 'none' : 'inline-flex'};width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.max(9, Math.round(sizePx * 0.42))}px;font-weight:700;background:#131314;color:${accentColor || '#e3e3e3'};border:1px solid #3c4043;flex-shrink:0;">${initials}</span>`;
       }
 
       function avatarHtml(gem, sizePx) {
         const gid = gem && gem.id;
-        const pic = gid && !failedPics.has(gid) ? charPics[gid] : '';
+        const pic = gid ? charPics[gid] : '';
         if (pic) {
-          return `<img src="${pic}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.dataset.bad='1';this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3').replace('display:inline-flex;', 'display:none;')}`;
+          return `<img src="${pic}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;object-position:top center;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3', true)}`;
         }
-        return initialsBadge(gem, sizePx, '#8ab4f8');
-      }
-
-      async function fetchOfficialPic(query) {
-        // Primary: AniList official character database image
-        try {
-          const res = await nativeFetch('https://graphql.anilist.co', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              query: 'query($s:String){Character(search:$s){image{medium}}}',
-              variables: { s: query }
-            })
-          });
-          if (res.ok) {
-            const j = await res.json();
-            const u = j?.data?.Character?.image?.medium;
-            if (u && !u.includes('default.jpg')) return u;
-          }
-        } catch (_) {}
-
-        // Backup: Jikan (MyAnimeList) official character portrait
-        try {
-          const res = await nativeFetch(`https://api.jikan.moe/v4/characters?q=${encodeURIComponent(query)}&limit=1`);
-          if (res.ok) {
-            const j = await res.json();
-            const u = j?.data?.[0]?.images?.jpg?.image_url;
-            if (u) return u;
-          }
-        } catch (_) {}
-
-        return '';
+        return initialsBadge(gem, sizePx, '#8ab4f8', false);
       }
 
       async function loadCharacterPics(onDone) {
         let changed = false;
         for (const g of getList()) {
           if (!g || g.id === 'jarvis' || charPics[g.id]) continue;
-          const q = CHAR_SEARCH[(g.id || '').toLowerCase()] || g.name;
-          if (!q) continue;
-          const url = await fetchOfficialPic(q);
-          if (url) {
-            charPics[g.id] = url;
-            changed = true;
-          }
-          await new Promise(r => setTimeout(r, 250));
+          try {
+            const res = await nativeFetch(`/api/avatar?id=${encodeURIComponent(g.id)}&name=${encodeURIComponent(g.name || '')}`);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.url) {
+              charPics[g.id] = data.url;
+              changed = true;
+            }
+          } catch (_) {}
         }
         if (changed) {
-          localStorage.setItem(PIC_STORE, JSON.stringify(charPics));
+          rawSetItem(PIC_STORE, JSON.stringify(charPics));
           if (onDone) onDone();
         }
       }
 
-      // 3. Bottom-bar character selector pill & upward menu with small official portraits
+      // --- E. BOTTOM BAR CHARACTER SELECTOR ---
       function mountBottomGemPicker() {
+        hideSidebarGemsSection();
         const textarea = document.querySelector('textarea');
         if (!textarea) return;
         const inputBox = textarea.closest('div');
@@ -1718,6 +1742,7 @@
 
         let lastRenderedKey = '';
         function syncPillLabel(force) {
+          hideSidebarGemsSection();
           const active = typeof getActiveGem === 'function' ? getActiveGem() : getList()[0];
           const key = active ? `${active.id}:${charPics[active.id] || ''}` : 'none';
           if (!force && key === lastRenderedKey) return;
@@ -1729,7 +1754,7 @@
         function renderBottomMenu() {
           const list = getList();
           const active = typeof getActiveGem === 'function' ? getActiveGem() : null;
-          menu.innerHTML = `<div style="padding:6px 10px;font-size:10.5px;font-weight:600;letter-spacing:0.06em;color:#8e918f;">SELECT CHARACTER (GEM)</div>` +
+          menu.innerHTML = `<div style="padding:6px 10px;font-size:10.5px;font-weight:600;letter-spacing:0.06em;color:#8e918f;">SELECT CHARACTER</div>` +
             list.map(g => {
               const isSel = active && active.id === g.id;
               return `<button type="button" data-gid="${g.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:none;border-radius:10px;background:${isSel ? '#2b2d30' : 'transparent'};color:#e3e3e3;font-size:13px;text-align:left;cursor:pointer;">
@@ -1751,7 +1776,6 @@
                 state.activeGemId = id;
                 state.gemId = id;
                 if (typeof saveState === 'function') saveState();
-                if (typeof renderGems === 'function') renderGems();
               }
               syncPillLabel(true);
               menu.style.display = 'none';
@@ -1771,17 +1795,122 @@
         });
 
         syncPillLabel(true);
-        setInterval(() => syncPillLabel(false), 800);
+        setInterval(() => syncPillLabel(false), 700);
         loadCharacterPics(() => {
           syncPillLabel(true);
           if (menu.style.display !== 'none') renderBottomMenu();
         });
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', mountBottomGemPicker);
-      } else {
+      // --- F. MANDATORY GOOGLE SIGN-IN GATE ---
+      function decodeJwtPayload(token) {
+        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(decodeURIComponent(escape(atob(part))));
+      }
+
+      function injectAccountBadge() {
+        if (!currentSession) return;
+        const sidebar = document.querySelector('aside, #sidebar, .sidebar');
+        if (sidebar && !document.getElementById('userAccountCard')) {
+          const card = document.createElement('div');
+          card.id = 'userAccountCard';
+          card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 12px;padding:8px 10px;background:#1e1f20;border:1px solid #2e3033;border-radius:10px;';
+          card.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              ${currentSession.picture ? `<img src="${currentSession.picture}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;flex-shrink:0;">` : ''}
+              <div style="min-width:0;">
+                <div style="font-size:12px;font-weight:600;color:#e3e3e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.name}</div>
+                <div style="font-size:10.5px;color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.email}</div>
+              </div>
+            </div>
+            <button type="button" id="googleSignOutBtn" style="background:#282a2c;border:1px solid #3c4043;color:#e3e3e3;border-radius:7px;padding:4px 8px;font-size:11px;cursor:pointer;flex-shrink:0;">Sign out</button>
+          `;
+          sidebar.appendChild(card);
+          card.querySelector('#googleSignOutBtn').onclick = () => {
+            rawRemoveItem(SESSION_KEY);
+            location.reload();
+          };
+        }
+      }
+
+      async function hydrateFromCloud(session) {
+        try {
+          const res = await nativeFetch('/api/sync', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${session.idToken}`
+            },
+            body: JSON.stringify({ action: 'load' })
+          });
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (data?.payload?.payload) {
+            const prefix = `${session.email.toLowerCase()}::`;
+            for (const [k, v] of Object.entries(data.payload.payload)) {
+              rawSetItem(prefix + k, v);
+            }
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      async function handleCredentialResponse(response) {
+        const errBox = document.getElementById('googleAuthError');
+        try {
+          const profile = decodeJwtPayload(response.credential);
+          const session = {
+            idToken: response.credential,
+            email: profile.email.toLowerCase(),
+            name: profile.name || profile.email.split('@')[0],
+            picture: profile.picture || '',
+            exp: profile.exp || 0
+          };
+          rawSetItem(SESSION_KEY, JSON.stringify(session));
+          currentSession = session;
+          await hydrateFromCloud(session);
+          location.reload();
+        } catch (_) {
+          if (errBox) {
+            errBox.textContent = 'Google sign-in failed. Check your Authorized JavaScript Origin in Google Cloud.';
+            errBox.style.display = 'block';
+          }
+        }
+      }
+
+      function initAll() {
         mountBottomGemPicker();
+        const gate = document.getElementById('googleAuthGate');
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (currentSession && currentSession.email && (!currentSession.exp || currentSession.exp > nowSec + 60)) {
+          if (gate) gate.style.display = 'none';
+          injectAccountBadge();
+          return;
+        }
+
+        if (gate) gate.style.display = 'flex';
+        const tryRenderBtn = () => {
+          if (!window.google || !google.accounts || !google.accounts.id) {
+            setTimeout(tryRenderBtn, 200);
+            return;
+          }
+          google.accounts.id.initialize({
+            client_id: CLIENT_ID,
+            callback: handleCredentialResponse
+          });
+          google.accounts.id.renderButton(
+            document.getElementById('googleBtnContainer'),
+            { theme: 'filled_black', size: 'large', shape: 'pill', width: 280 }
+          );
+        };
+        tryRenderBtn();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAll);
+      } else {
+        initAll();
       }
     })();
   
