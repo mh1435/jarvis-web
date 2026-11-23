@@ -1628,9 +1628,9 @@
       }
 
       // --- D. OFFICIAL ANIME CHARACTER PORTRAITS (VIA /api/avatar) ---
-      const PIC_STORE = 'jarvis_official_pics_v3';
+      const PIC_STORE = 'jarvis_official_pics_v4';
       rawRemoveItem('jarvis_char_pics_v1');
-      rawRemoveItem('jarvis_official_pics_v2');
+      rawRemoveItem('jarvis_official_pics_v2'); rawRemoveItem('jarvis_official_pics_v3');
       let charPics = JSON.parse(rawGetItem(PIC_STORE) || '{}');
 
       function getList() {

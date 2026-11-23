@@ -30,22 +30,26 @@ async function verifyGoogleToken(idToken) {
   };
 }
 
-// Curated official AniList character IDs (guaranteed official anime/vocaloid portraits, zero fanart)
-const OFFICIAL_ANILIST_IDS = {
-  urabe: 56821,       // Mikoto Urabe (Nazo no Kanojo X)
-  eren: 40882,        // Eren Yeager (Attack on Titan)
-  frieren: 176754,    // Frieren (Sousou no Frieren)
-  gojo: 127691,       // Satoru Gojo (Jujutsu Kaisen)
-  reze: 137080,       // Reze (Chainsaw Man)
-  hori: 66963,        // Kyoko Hori (Horimiya)
-  levi: 45627,        // Levi Ackerman (Attack on Titan)
+// Verified official AniList IDs + clean name overrides
+const VERIFIED_ANILIST_IDS = {
+  urabe: 56821,       // Mikoto Urabe
+  eren: 40882,        // Eren Yeager
+  frieren: 176754,    // Frieren
+  gojo: 127691,       // Satoru Gojo
+  reze: 137080,       // Reze
+  hori: 66963,        // Kyoko Hori
+  levi: 45627,        // Levi Ackerman
   miku: 7156,         // Hatsune Miku
-  naoya: 196682,      // Naoya Zenin (Jujutsu Kaisen)
-  aizen: 1086,        // Sosuke Aizen (Bleach)
-  maki: 127219,       // Maki Zenin (Jujutsu Kaisen)
-  toji: 136841,       // Toji Fushiguro (Jujutsu Kaisen)
-  astolfo: 88572,     // Astolfo (Fate/Apocrypha)
-  miku_nakano: 126635 // Miku Nakano (Gotoubun no Hanayome)
+  aizen: 1086,        // Sosuke Aizen
+  astolfo: 88572      // Astolfo
+};
+
+const NAME_OVERRIDES = {
+  maki: 'Maki Zenin',
+  toji: 'Toji Fushiguro',
+  naoya: 'Naoya Zenin',
+  miku_nakano: 'Miku Nakano',
+  teto: 'Kasane Teto'
 };
 
 const avatarCache = {};
@@ -60,23 +64,24 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
-  // Official character avatar lookup via AniList ID
   if (req.method === 'GET' && req.url.startsWith('/api/avatar')) {
     try {
       const u = new URL(req.url, 'http://localhost');
       const id = (u.searchParams.get('id') || '').toLowerCase();
-      const name = u.searchParams.get('name') || '';
+      const rawName = u.searchParams.get('name') || '';
+      const searchName = NAME_OVERRIDES[id] || rawName;
+      const cacheKey = `${id}::${searchName}`;
 
-      if (avatarCache[id]) {
-        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' });
-        return res.end(JSON.stringify({ url: avatarCache[id] }));
+      if (avatarCache[cacheKey]) {
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        return res.end(JSON.stringify({ url: avatarCache[cacheKey] }));
       }
 
-      const anilistId = OFFICIAL_ANILIST_IDS[id];
-      const query = anilistId
+      const verifiedId = VERIFIED_ANILIST_IDS[id];
+      const query = verifiedId
         ? 'query($id:Int){Character(id:$id){image{medium}}}'
         : 'query($s:String){Character(search:$s,sort:FAVOURITES_DESC){image{medium}}}';
-      const variables = anilistId ? { id: anilistId } : { s: name };
+      const variables = verifiedId ? { id: verifiedId } : { s: searchName };
 
       const upstream = await fetch('https://graphql.anilist.co', {
         method: 'POST',
@@ -86,17 +91,16 @@ const server = http.createServer(async (req, res) => {
       const json = await upstream.json();
       const imgUrl = json?.data?.Character?.image?.medium || '';
       if (imgUrl && !imgUrl.includes('default.jpg')) {
-        avatarCache[id || name] = imgUrl;
+        avatarCache[cacheKey] = imgUrl;
       }
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' });
-      return res.end(JSON.stringify({ url: avatarCache[id || name] || '' }));
-    } catch (err) {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify({ url: avatarCache[cacheKey] || '' }));
+    } catch (_) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ url: '' }));
     }
   }
 
-  // Per-email cloud sync for chats, memories, and settings
   if (req.method === 'POST' && req.url === '/api/sync') {
     try {
       const chunks = [];
