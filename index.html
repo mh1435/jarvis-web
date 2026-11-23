@@ -992,11 +992,14 @@
     };
 
     async function speakText(text) {
-      if (!state.fishKey) throw new Error('Add Fish Audio API key in Settings first');
+      const key = (state.fishKey || '').trim();
+      if (!key) throw new Error('Add Fish Audio API key in Settings first');
       const gem = getActiveGem();
       const cleanText = text.replace(/```[\s\S]*?```/g, '').replace(/[*_#`]/g, '').trim().slice(0, 800);
       if (!cleanText) throw new Error('Nothing to speak');
 
+      const player = new Audio();
+      const targetUrl = 'https://api.fish.audio/v1/tts';
       const payload = JSON.stringify({
         text: cleanText,
         format: 'mp3',
@@ -1004,36 +1007,40 @@
       });
 
       const headers = {
-        'Authorization': `Bearer ${state.fishKey}`,
+        'Authorization': `Bearer ${key}`,
         'Content-Type': 'application/json',
-        'model': state.fishModel
+        'model': state.fishModel || 's2.1-pro-free'
       };
 
       const endpoints = [
-        'https://api.fish.audio/v1/tts',
-        'https://corsproxy.io/?url=' + encodeURIComponent('https://api.fish.audio/v1/tts')
+        targetUrl,
+        'https://api.cors.lol/?url=' + encodeURIComponent(targetUrl),
+        'https://thingproxy.freeboard.io/fetch/' + targetUrl
       ];
 
       let res = null;
-      let lastErr = null;
+      let lastErr = 'All TTS relays failed';
+
       for (const url of endpoints) {
         try {
-          res = await fetch(url, { method: 'POST', headers, body: payload });
-          if (res) break;
+          const attempt = await fetch(url, { method: 'POST', headers, body: payload });
+          if (attempt.ok) {
+            res = attempt;
+            break;
+          }
+          const errTxt = await attempt.text().catch(() => '');
+          lastErr = `HTTP ${attempt.status}: ${errTxt.slice(0, 80) || 'Rejected'}`;
         } catch (e) {
-          lastErr = e;
+          lastErr = e.message || 'Network blocked';
         }
       }
 
-      if (!res) throw new Error(lastErr ? lastErr.message : 'Network error');
-      if (!res.ok) {
-        const errTxt = await res.text().catch(() => '');
-        throw new Error(`Fish Audio ${res.status}: ${errTxt.slice(0, 80) || 'Request rejected'}`);
-      }
-
+      if (!res) throw new Error(lastErr);
       const blob = await res.blob();
-      const audio = new Audio(URL.createObjectURL(blob));
-      await audio.play();
+      if (!blob || blob.size < 100) throw new Error('Empty audio returned');
+
+      player.src = URL.createObjectURL(blob);
+      await player.play();
     }
 
     async function sendMessage(overrideText) {
