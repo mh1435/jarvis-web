@@ -577,12 +577,12 @@
 
   <script>
     const MODELS = [
-      { id: 'openai/gpt-oss-120b', name: 'GPT-OSS 120B', provider: 'groq', desc: 'High-reasoning open-weight flagship' },
-      { id: 'openai/gpt-oss-20b', name: 'GPT-OSS 20B', provider: 'groq', desc: 'Fast open-weight reasoning model' },
-      { id: 'qwen/qwen3.8-27b', name: 'Qwen 3.8 27B', provider: 'groq', desc: 'Alibaba 27B multilingual & coding' },
-      { id: 'Qwen/Qwen3.8-27B', name: 'Qwen 3.8 27B (HF)', provider: 'hf', desc: 'HF Inference Router' },
-      { id: 'deepseek-ai/DeepSeek-V4.1-Flash', name: 'DeepSeek V4.1 Flash (HF)', provider: 'hf', desc: 'Fast reasoning via HF Router' },
-      { id: 'zai-org/GLM-5.3-Flash', name: 'GLM 5.3 Flash (HF)', provider: 'hf', desc: 'Lightweight HF Router model' }
+      { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B', name: 'GPT-OSS 120B', group: 'GROQ', provider: 'groq', desc: 'High-reasoning open-weight flagship' },
+      { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', name: 'GPT-OSS 20B', group: 'GROQ', provider: 'groq', desc: 'Fast open-weight reasoning model' },
+      { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B', name: 'Qwen 3.8 27B', group: 'GROQ', provider: 'groq', desc: 'Alibaba 27B multilingual & coding' },
+      { id: 'Qwen/Qwen3.8-27B', label: 'Qwen 3.8 27B (HF)', name: 'Qwen 3.8 27B (HF)', group: 'HUGGING FACE ROUTER', provider: 'hf', desc: 'HF Inference Router' },
+      { id: 'deepseek-ai/DeepSeek-V4.1-Flash', label: 'DeepSeek V4.1 Flash', name: 'DeepSeek V4.1 Flash', group: 'HUGGING FACE ROUTER', provider: 'hf', desc: 'Fast reasoning via HF Router' },
+      { id: 'zai-org/GLM-5.3-Flash', label: 'GLM 5.3 Flash', name: 'GLM 5.3 Flash', group: 'HUGGING FACE ROUTER', provider: 'hf', desc: 'Lightweight HF Router model' }
     ];
 
     const DEFAULT_GEMS = [
@@ -1465,34 +1465,65 @@
 
 
   
-    (function fixGemDropdownAndDefaultModel() {
+    (function setupCleanLayout() {
       const validIds = new Set(MODELS.map(m => m.id));
       if (typeof state !== 'undefined' && !validIds.has(state.model)) {
         state.model = 'openai/gpt-oss-120b';
         if (typeof saveState === 'function') saveState();
       }
+      if (typeof renderModelMenu === 'function') renderModelMenu();
+      if (typeof updateModelLabel === 'function') updateModelLabel();
 
-      // Wire the top-right character pill ("Jarvis v") to toggle a clean native-style character dropdown
-      function setupTopGemMenu() {
-        const header = document.querySelector('header, .top-bar, .header, nav');
-        if (!header) return;
-        const buttons = Array.from(header.querySelectorAll('button'));
-        const gemBtn = buttons[buttons.length - 1];
-        if (!gemBtn || gemBtn.dataset.gemMenuReady) return;
-        gemBtn.dataset.gemMenuReady = '1';
-        gemBtn.style.pointerEvents = 'auto';
-        gemBtn.style.cursor = 'pointer';
+      const header = document.querySelector('header, .top-bar, .header, nav');
+      if (header) {
+        const headerBtns = Array.from(header.querySelectorAll('button'));
+        if (headerBtns.length > 2) {
+          headerBtns[headerBtns.length - 1].remove();
+        }
+      }
 
-        let menu = document.getElementById('cleanGemDropdown');
+      function mountBottomGemPicker() {
+        const plusBtn = Array.from(document.querySelectorAll('button')).find(
+          b => (b.textContent || '').trim() === '+' || b.id === 'attachBtn' || b.classList.contains('attach-btn')
+        );
+        if (!plusBtn || !plusBtn.parentElement) return;
+
+        let pill = document.getElementById('bottomGemPill');
+        if (!pill) {
+          pill = document.createElement('button');
+          pill.type = 'button';
+          pill.id = 'bottomGemPill';
+          pill.style.cssText = [
+            'display:inline-flex',
+            'align-items:center',
+            'gap:6px',
+            'height:34px',
+            'padding:0 11px',
+            'margin-left:6px',
+            'border-radius:999px',
+            'background:#1e1f20',
+            'border:1px solid #333537',
+            'color:#e3e3e3',
+            'font-size:12.5px',
+            'font-weight:500',
+            'cursor:pointer',
+            'max-width:165px',
+            'white-space:nowrap',
+            'flex-shrink:0'
+          ].join(';');
+          plusBtn.parentElement.insertBefore(pill, plusBtn.nextSibling);
+        }
+
+        let menu = document.getElementById('bottomGemMenu');
         if (!menu) {
           menu = document.createElement('div');
-          menu.id = 'cleanGemDropdown';
+          menu.id = 'bottomGemMenu';
           menu.style.cssText = [
             'position:fixed',
-            'top:56px',
-            'right:14px',
-            'width:240px',
-            'max-height:65vh',
+            'bottom:78px',
+            'left:16px',
+            'width:255px',
+            'max-height:55vh',
             'overflow-y:auto',
             'background:#1e1f20',
             'border:1px solid #333537',
@@ -1500,23 +1531,35 @@
             'padding:6px',
             'z-index:9999',
             'display:none',
-            'box-shadow:0 12px 32px rgba(0,0,0,0.65)'
+            'box-shadow:0 12px 32px rgba(0,0,0,0.75)'
           ].join(';');
           document.body.appendChild(menu);
         }
 
-        function renderMenu() {
-          const list = (typeof getAllGems === 'function')
-            ? getAllGems()
-            : (typeof GEMS !== 'undefined' ? GEMS : (typeof DEFAULT_GEMS !== 'undefined' ? DEFAULT_GEMS : []));
+        function getList() {
+          if (typeof getAllGems === 'function') return getAllGems();
+          if (typeof GEMS !== 'undefined') return GEMS;
+          if (typeof DEFAULT_GEMS !== 'undefined') return DEFAULT_GEMS;
+          return [];
+        }
+
+        function syncPillLabel() {
+          const active = typeof getActiveGem === 'function' ? getActiveGem() : getList()[0];
+          const name = active ? active.name : 'Character';
+          pill.innerHTML = `<span style="color:#8ab4f8;font-size:11px;">&#9670;</span><span style="overflow:hidden;text-overflow:ellipsis;">${name}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>`;
+        }
+
+        function renderBottomMenu() {
+          const list = getList();
           const active = typeof getActiveGem === 'function' ? getActiveGem() : null;
-          menu.innerHTML = list.map(g => {
-            const isSel = active && active.id === g.id;
-            return `<button type="button" data-gid="${g.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border:none;border-radius:9px;background:${isSel ? '#2b2d30' : 'transparent'};color:#e3e3e3;font-size:13px;text-align:left;cursor:pointer;">
-              <span>${g.name}</span>
-              <span style="font-size:11px;color:${isSel ? '#8ab4f8' : '#8e918f'};">${isSel ? '✓' : 'Fish ID'}</span>
-            </button>`;
-          }).join('');
+          menu.innerHTML = `<div style="padding:6px 10px;font-size:10.5px;font-weight:600;letter-spacing:0.06em;color:#8e918f;">SELECT CHARACTER (GEM)</div>` +
+            list.map(g => {
+              const isSel = active && active.id === g.id;
+              return `<button type="button" data-gid="${g.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border:none;border-radius:9px;background:${isSel ? '#2b2d30' : 'transparent'};color:#e3e3e3;font-size:13px;text-align:left;cursor:pointer;">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.name}</span>
+                <span style="font-size:11px;color:${isSel ? '#8ab4f8' : '#8e918f'};margin-left:8px;">${isSel ? '✓' : 'Fish ID'}</span>
+              </button>`;
+            }).join('');
 
           menu.querySelectorAll('button[data-gid]').forEach(item => {
             item.onclick = (ev) => {
@@ -1530,30 +1573,34 @@
                 if (typeof saveState === 'function') saveState();
                 if (typeof renderGems === 'function') renderGems();
               }
+              syncPillLabel();
               menu.style.display = 'none';
             };
           });
         }
 
-        gemBtn.addEventListener('click', (e) => {
+        pill.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          renderMenu();
+          renderBottomMenu();
           menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
-        });
+        };
 
         document.addEventListener('click', () => {
           menu.style.display = 'none';
         });
+
+        syncPillLabel();
+        setInterval(syncPillLabel, 800);
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', setupTopGemMenu);
+        document.addEventListener('DOMContentLoaded', mountBottomGemPicker);
       } else {
-        setupTopGemMenu();
+        mountBottomGemPicker();
       }
     })();
-
+  
   </script>
 </body>
 </html>
