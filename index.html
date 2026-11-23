@@ -577,12 +577,12 @@
 
   <script>
     const MODELS = [
-      { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B', name: 'GPT-OSS 120B', group: 'GROQ', provider: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', desc: 'High-reasoning open-weight flagship' },
-      { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', name: 'GPT-OSS 20B', group: 'GROQ', provider: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', desc: 'Fast open-weight reasoning model' },
-      { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B', name: 'Qwen 3.8 27B', group: 'GROQ', provider: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', desc: 'Alibaba 27B multilingual & coding' },
-      { id: 'Qwen/Qwen3.8-27B', label: 'Qwen 3.8 27B (HF)', name: 'Qwen 3.8 27B (HF)', group: 'HUGGING FACE ROUTER', provider: 'hf', url: 'https://router.huggingface.co/v1/chat/completions', desc: 'HF Inference Router' },
-      { id: 'deepseek-ai/DeepSeek-V4.1-Flash', label: 'DeepSeek V4.1 Flash', name: 'DeepSeek V4.1 Flash', group: 'HUGGING FACE ROUTER', provider: 'hf', url: 'https://router.huggingface.co/v1/chat/completions', desc: 'Fast reasoning via HF Router' },
-      { id: 'zai-org/GLM-5.3-Flash', label: 'GLM 5.3 Flash', name: 'GLM 5.3 Flash', group: 'HUGGING FACE ROUTER', provider: 'hf', url: 'https://router.huggingface.co/v1/chat/completions', desc: 'Lightweight HF Router model' }
+      { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B', name: 'GPT-OSS 120B', group: 'GROQ', api: 'groq', provider: 'groq', source: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', desc: 'High-reasoning open-weight flagship' },
+      { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', name: 'GPT-OSS 20B', group: 'GROQ', api: 'groq', provider: 'groq', source: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', desc: 'Fast open-weight reasoning model' },
+      { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B', name: 'Qwen 3.8 27B', group: 'GROQ', api: 'groq', provider: 'groq', source: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', desc: 'Alibaba 27B multilingual & coding' },
+      { id: 'Qwen/Qwen3-32B', label: 'Qwen 3 32B (HF)', name: 'Qwen 3 32B (HF)', group: 'HUGGING FACE ROUTER', api: 'hf', provider: 'hf', source: 'hf', url: 'https://router.huggingface.co/v1/chat/completions', desc: 'HF Inference Router' },
+      { id: 'deepseek-ai/DeepSeek-R1', label: 'DeepSeek R1 (HF)', name: 'DeepSeek R1 (HF)', group: 'HUGGING FACE ROUTER', api: 'hf', provider: 'hf', source: 'hf', url: 'https://router.huggingface.co/v1/chat/completions', desc: 'Chain-of-thought via HF Router' },
+      { id: 'meta-llama/Llama-3.3-70B-Instruct', label: 'Llama 3.3 70B (HF)', name: 'Llama 3.3 70B (HF)', group: 'HUGGING FACE ROUTER', api: 'hf', provider: 'hf', source: 'hf', url: 'https://router.huggingface.co/v1/chat/completions', desc: 'General 70B via HF Router' }
     ];
 
     const DEFAULT_GEMS = [
@@ -1474,27 +1474,120 @@
       if (typeof renderModelMenu === 'function') renderModelMenu();
       if (typeof updateModelLabel === 'function') updateModelLabel();
 
-      // 1. Automatic /api/chat relay fallback if direct browser fetch to Groq/HF fails
+      // 1. Auto-route Hugging Face models to router.huggingface.co with state.hfKey + /api/chat fallback
       const nativeFetch = window.fetch.bind(window);
       window.fetch = async function(input, init) {
-        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        let url = typeof input === 'string' ? input : (input && input.url) || '';
         const isLLM = url.includes('api.groq.com') || url.includes('router.huggingface.co');
         if (!isLLM) return nativeFetch(input, init);
 
+        let nextInit = init ? { ...init } : {};
+        const headers = new Headers(nextInit.headers || {});
+
+        if (typeof nextInit.body === 'string') {
+          try {
+            const body = JSON.parse(nextInit.body);
+            const mObj = MODELS.find(m => m.id === body.model);
+            const isHF = (mObj && mObj.api === 'hf') || /^[A-Z]/.test(body.model || '');
+
+            if (isHF) {
+              url = 'https://router.huggingface.co/v1/chat/completions';
+              const hfToken = (typeof state !== 'undefined' && state.hfKey ? state.hfKey : '').trim();
+              if (!hfToken) {
+                return new Response(JSON.stringify({
+                  error: { message: 'Add your Hugging Face API token (hf_...) in Settings first.' }
+                }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+              }
+              headers.set('Authorization', `Bearer ${hfToken}`);
+            }
+
+            if (!body.max_tokens || body.max_tokens < 4096) body.max_tokens = 4096;
+            nextInit.body = JSON.stringify(body);
+          } catch (_) {}
+        }
+
+        nextInit.headers = headers;
+
         try {
-          return await nativeFetch(input, init);
-        } catch (directErr) {
-          const headers = new Headers((init && init.headers) || {});
+          return await nativeFetch(url, nextInit);
+        } catch (_) {
           headers.set('x-target-url', url);
           return nativeFetch('/api/chat', {
-            method: (init && init.method) || 'POST',
+            method: nextInit.method || 'POST',
             headers,
-            body: init && init.body
+            body: nextInit.body
           });
         }
       };
 
-      // 2. Mount Claude-style character selector pill right next to the + button in the bottom toolbar
+      // 2. Character portrait cache (fetched once from AniList and saved in localStorage)
+      const CHAR_SEARCH = {
+        urabe: 'Mikoto Urabe',
+        eren: 'Eren Yeager',
+        frieren: 'Frieren',
+        gojo: 'Satoru Gojo',
+        reze: 'Reze',
+        hori: 'Kyoko Hori',
+        levi: 'Levi Ackerman',
+        miku: 'Hatsune Miku',
+        teto: 'Kasane Teto',
+        naoya: 'Naoya Zenin',
+        aizen: 'Sosuke Aizen',
+        maki: 'Maki Zenin',
+        toji: 'Toji Fushiguro',
+        astolfo: 'Astolfo',
+        miku_nakano: 'Miku Nakano'
+      };
+      const PIC_STORE = 'jarvis_char_pics_v1';
+      let charPics = JSON.parse(localStorage.getItem(PIC_STORE) || '{}');
+
+      function getList() {
+        if (typeof getAllGems === 'function') return getAllGems();
+        if (typeof GEMS !== 'undefined') return GEMS;
+        if (typeof DEFAULT_GEMS !== 'undefined') return DEFAULT_GEMS;
+        return [];
+      }
+
+      function avatarHtml(gem, sizePx) {
+        const pic = (gem && (gem.image || gem.avatarUrl || charPics[gem.id])) || '';
+        const initials = ((gem && gem.name) || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+        if (pic) {
+          return `<img src="${pic}" alt="" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><span style="display:none;width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.round(sizePx*0.44)}px;font-weight:700;background:#131314;color:#e3e3e3;border:1px solid #3c4043;flex-shrink:0;">${initials}</span>`;
+        }
+        return `<span style="display:inline-flex;width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.round(sizePx*0.44)}px;font-weight:700;background:#131314;color:#8ab4f8;border:1px solid #3c4043;flex-shrink:0;">${initials}</span>`;
+      }
+
+      async function loadCharacterPics(onDone) {
+        let changed = false;
+        for (const g of getList()) {
+          if (charPics[g.id]) continue;
+          const q = CHAR_SEARCH[(g.id || '').toLowerCase()] || (g.id !== 'jarvis' ? g.name : null);
+          if (!q) continue;
+          try {
+            const res = await nativeFetch('https://graphql.anilist.co', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                query: 'query($s:String){Character(search:$s){image{medium large}}}',
+                variables: { s: q }
+              })
+            });
+            if (!res.ok) continue;
+            const json = await res.json();
+            const img = json?.data?.Character?.image?.medium || json?.data?.Character?.image?.large;
+            if (img) {
+              charPics[g.id] = img;
+              changed = true;
+            }
+          } catch (_) {}
+        }
+        if (changed) {
+          localStorage.setItem(PIC_STORE, JSON.stringify(charPics));
+          if (onDone) onDone();
+        }
+      }
+
+      // 3. Bottom-bar character selector pill & upward menu with small character portraits
       function mountBottomGemPicker() {
         const textarea = document.querySelector('textarea');
         if (!textarea) return;
@@ -1511,9 +1604,9 @@
           pill.style.cssText = [
             'display:inline-flex',
             'align-items:center',
-            'gap:6px',
+            'gap:7px',
             'height:34px',
-            'padding:0 11px',
+            'padding:0 11px 0 6px',
             'margin-left:8px',
             'border-radius:999px',
             'background:#252729',
@@ -1522,7 +1615,7 @@
             'font-size:12.5px',
             'font-weight:500',
             'cursor:pointer',
-            'max-width:165px',
+            'max-width:175px',
             'white-space:nowrap',
             'flex-shrink:0',
             'pointer-events:auto',
@@ -1539,8 +1632,8 @@
             'position:fixed',
             'bottom:84px',
             'left:16px',
-            'width:255px',
-            'max-height:55vh',
+            'width:270px',
+            'max-height:58vh',
             'overflow-y:auto',
             'background:#1e1f20',
             'border:1px solid #333537',
@@ -1553,17 +1646,14 @@
           document.body.appendChild(menu);
         }
 
-        function getList() {
-          if (typeof getAllGems === 'function') return getAllGems();
-          if (typeof GEMS !== 'undefined') return GEMS;
-          if (typeof DEFAULT_GEMS !== 'undefined') return DEFAULT_GEMS;
-          return [];
-        }
-
-        function syncPillLabel() {
+        let lastRenderedKey = '';
+        function syncPillLabel(force) {
           const active = typeof getActiveGem === 'function' ? getActiveGem() : getList()[0];
+          const key = active ? `${active.id}:${charPics[active.id] || ''}` : 'none';
+          if (!force && key === lastRenderedKey) return;
+          lastRenderedKey = key;
           const name = active ? active.name : 'Character';
-          pill.innerHTML = `<span style="color:#8ab4f8;font-size:11px;">&#9670;</span><span style="overflow:hidden;text-overflow:ellipsis;">${name}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>`;
+          pill.innerHTML = `${avatarHtml(active, 22)}<span style="overflow:hidden;text-overflow:ellipsis;">${name}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>`;
         }
 
         function renderBottomMenu() {
@@ -1572,9 +1662,12 @@
           menu.innerHTML = `<div style="padding:6px 10px;font-size:10.5px;font-weight:600;letter-spacing:0.06em;color:#8e918f;">SELECT CHARACTER (GEM)</div>` +
             list.map(g => {
               const isSel = active && active.id === g.id;
-              return `<button type="button" data-gid="${g.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border:none;border-radius:9px;background:${isSel ? '#2b2d30' : 'transparent'};color:#e3e3e3;font-size:13px;text-align:left;cursor:pointer;">
-                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.name}</span>
-                <span style="font-size:11px;color:${isSel ? '#8ab4f8' : '#8e918f'};margin-left:8px;">${isSel ? '✓' : 'Fish ID'}</span>
+              return `<button type="button" data-gid="${g.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:none;border-radius:10px;background:${isSel ? '#2b2d30' : 'transparent'};color:#e3e3e3;font-size:13px;text-align:left;cursor:pointer;">
+                <span style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+                  ${avatarHtml(g, 28)}
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.name}</span>
+                </span>
+                <span style="font-size:11px;color:${isSel ? '#8ab4f8' : '#8e918f'};flex-shrink:0;">${isSel ? '✓' : 'Fish ID'}</span>
               </button>`;
             }).join('');
 
@@ -1590,7 +1683,7 @@
                 if (typeof saveState === 'function') saveState();
                 if (typeof renderGems === 'function') renderGems();
               }
-              syncPillLabel();
+              syncPillLabel(true);
               menu.style.display = 'none';
             };
           });
@@ -1607,8 +1700,12 @@
           menu.style.display = 'none';
         });
 
-        syncPillLabel();
-        setInterval(syncPillLabel, 800);
+        syncPillLabel(true);
+        setInterval(() => syncPillLabel(false), 800);
+        loadCharacterPics(() => {
+          syncPillLabel(true);
+          if (menu.style.display !== 'none') renderBottomMenu();
+        });
       }
 
       if (document.readyState === 'loading') {
