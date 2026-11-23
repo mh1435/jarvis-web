@@ -577,12 +577,12 @@
 
   <script>
     const MODELS = [
-      { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B', name: 'GPT-OSS 120B', group: 'GROQ', provider: 'groq', desc: 'High-reasoning open-weight flagship' },
-      { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', name: 'GPT-OSS 20B', group: 'GROQ', provider: 'groq', desc: 'Fast open-weight reasoning model' },
-      { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B', name: 'Qwen 3.8 27B', group: 'GROQ', provider: 'groq', desc: 'Alibaba 27B multilingual & coding' },
-      { id: 'Qwen/Qwen3.8-27B', label: 'Qwen 3.8 27B (HF)', name: 'Qwen 3.8 27B (HF)', group: 'HUGGING FACE ROUTER', provider: 'hf', desc: 'HF Inference Router' },
-      { id: 'deepseek-ai/DeepSeek-V4.1-Flash', label: 'DeepSeek V4.1 Flash', name: 'DeepSeek V4.1 Flash', group: 'HUGGING FACE ROUTER', provider: 'hf', desc: 'Fast reasoning via HF Router' },
-      { id: 'zai-org/GLM-5.3-Flash', label: 'GLM 5.3 Flash', name: 'GLM 5.3 Flash', group: 'HUGGING FACE ROUTER', provider: 'hf', desc: 'Lightweight HF Router model' }
+      { id: 'openai/gpt-oss-120b', label: 'GPT-OSS 120B', name: 'GPT-OSS 120B', group: 'GROQ', provider: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', desc: 'High-reasoning open-weight flagship' },
+      { id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', name: 'GPT-OSS 20B', group: 'GROQ', provider: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', desc: 'Fast open-weight reasoning model' },
+      { id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B', name: 'Qwen 3.8 27B', group: 'GROQ', provider: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', desc: 'Alibaba 27B multilingual & coding' },
+      { id: 'Qwen/Qwen3.8-27B', label: 'Qwen 3.8 27B (HF)', name: 'Qwen 3.8 27B (HF)', group: 'HUGGING FACE ROUTER', provider: 'hf', url: 'https://router.huggingface.co/v1/chat/completions', desc: 'HF Inference Router' },
+      { id: 'deepseek-ai/DeepSeek-V4.1-Flash', label: 'DeepSeek V4.1 Flash', name: 'DeepSeek V4.1 Flash', group: 'HUGGING FACE ROUTER', provider: 'hf', url: 'https://router.huggingface.co/v1/chat/completions', desc: 'Fast reasoning via HF Router' },
+      { id: 'zai-org/GLM-5.3-Flash', label: 'GLM 5.3 Flash', name: 'GLM 5.3 Flash', group: 'HUGGING FACE ROUTER', provider: 'hf', url: 'https://router.huggingface.co/v1/chat/completions', desc: 'Lightweight HF Router model' }
     ];
 
     const DEFAULT_GEMS = [
@@ -1601,6 +1601,15 @@
       }
     })();
   
+  
+    (function sanitizeKeysAndLogFetch() {
+      if (typeof state !== 'undefined') {
+        if (state.groqKey) state.groqKey = state.groqKey.replace(/[^\x21-\x7E]/g, '').trim();
+        if (state.hfKey) state.hfKey = state.hfKey.replace(/[^\x21-\x7E]/g, '').trim();
+        if (typeof saveState === 'function') saveState();
+      }
+    })();
+
   </script>
 </body>
 </html>
