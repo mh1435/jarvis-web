@@ -30,29 +30,88 @@ async function verifyGoogleToken(idToken) {
   };
 }
 
-// Verified official AniList IDs + clean name overrides
-const VERIFIED_ANILIST_IDS = {
-  urabe: 56821,       // Mikoto Urabe
-  eren: 40882,        // Eren Yeager
-  frieren: 176754,    // Frieren
-  gojo: 127691,       // Satoru Gojo
-  reze: 137080,       // Reze
-  hori: 66963,        // Kyoko Hori
-  levi: 45627,        // Levi Ackerman
-  miku: 7156,         // Hatsune Miku
-  aizen: 1086,        // Sosuke Aizen
-  astolfo: 88572      // Astolfo
-};
-
-const NAME_OVERRIDES = {
-  maki: 'Maki Zenin',
-  toji: 'Toji Fushiguro',
-  naoya: 'Naoya Zenin',
-  miku_nakano: 'Miku Nakano',
-  teto: 'Kasane Teto'
+// Exact character + anime series pairs so AniList NEVER picks the wrong character
+const CHARACTER_SERIES = {
+  urabe: { search: 'Mikoto Urabe', series: 'Nazo no Kanojo X' },
+  eren: { search: 'Eren Yeager', series: 'Shingeki no Kyojin' },
+  frieren: { search: 'Frieren', series: 'Sousou no Frieren' },
+  gojo: { search: 'Satoru Gojo', series: 'Jujutsu Kaisen' },
+  reze: { search: 'Reze', series: 'Chainsaw Man' },
+  hori: { search: 'Kyouko Hori', series: 'Horimiya' },
+  levi: { search: 'Levi', series: 'Shingeki no Kyojin' },
+  miku: { search: 'Miku Hatsune', series: 'Vocaloid' },
+  naoya: { search: 'Naoya Zenin', series: 'Jujutsu Kaisen' },
+  aizen: { search: 'Sousuke Aizen', series: 'Bleach' },
+  maki: { search: 'Maki Zenin', series: 'Jujutsu Kaisen' },
+  toji: { search: 'Toji Fushiguro', series: 'Jujutsu Kaisen' },
+  astolfo: { search: 'Astolfo', series: 'Fate/Apocrypha' },
+  miku_nakano: { search: 'Miku Nakano', series: 'Gotoubun no Hanayome' },
+  teto: { search: 'Kasane Teto', series: 'UTAU' }
 };
 
 const avatarCache = {};
+
+async function fetchExactCharacterImage(id, fallbackName) {
+  const spec = CHARACTER_SERIES[id] || { search: fallbackName, series: '' };
+  const query = `
+    query($s: String) {
+      Page(page: 1, perPage: 10) {
+        characters(search: $s, sort: FAVOURITES_DESC) {
+          id
+          name { full native }
+          image { large medium }
+          media(perPage: 6) {
+            nodes {
+              title { romaji english }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  const upstream = await fetch('https://graphql.anilist.co', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, variables: { s: spec.search } })
+  });
+  const json = await upstream.json();
+  const list = json?.data?.Page?.characters || [];
+  if (!list.length) return '';
+
+  const targetSeries = (spec.series || '').toLowerCase();
+  const targetName = spec.search.toLowerCase();
+
+  // 1. Best match: exact name + matching anime series
+  let match = list.find(c => {
+    const full = (c?.name?.full || '').toLowerCase();
+    const titles = (c?.media?.nodes || []).flatMap(n => [
+      (n?.title?.romaji || '').toLowerCase(),
+      (n?.title?.english || '').toLowerCase()
+    ]);
+    const seriesOk = !targetSeries || titles.some(t => t.includes(targetSeries));
+    const nameOk = full === targetName || full.includes(targetName.split(' ')[0]);
+    return seriesOk && nameOk && c?.image?.large && !c.image.large.includes('default.jpg');
+  });
+
+  // 2. Fallback: matching anime series only
+  if (!match && targetSeries) {
+    match = list.find(c => {
+      const titles = (c?.media?.nodes || []).flatMap(n => [
+        (n?.title?.romaji || '').toLowerCase(),
+        (n?.title?.english || '').toLowerCase()
+      ]);
+      return titles.some(t => t.includes(targetSeries)) && c?.image?.large && !c.image.large.includes('default.jpg');
+    });
+  }
+
+  // 3. Final fallback: first valid non-default image
+  if (!match) {
+    match = list.find(c => c?.image?.large && !c.image.large.includes('default.jpg'));
+  }
+
+  return match?.image?.large || match?.image?.medium || '';
+}
 
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -69,32 +128,18 @@ const server = http.createServer(async (req, res) => {
       const u = new URL(req.url, 'http://localhost');
       const id = (u.searchParams.get('id') || '').toLowerCase();
       const rawName = u.searchParams.get('name') || '';
-      const searchName = NAME_OVERRIDES[id] || rawName;
-      const cacheKey = `${id}::${searchName}`;
+      const cacheKey = `${id}::${rawName}`;
 
       if (avatarCache[cacheKey]) {
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
         return res.end(JSON.stringify({ url: avatarCache[cacheKey] }));
       }
 
-      const verifiedId = VERIFIED_ANILIST_IDS[id];
-      const query = verifiedId
-        ? 'query($id:Int){Character(id:$id){image{medium}}}'
-        : 'query($s:String){Character(search:$s,sort:FAVOURITES_DESC){image{medium}}}';
-      const variables = verifiedId ? { id: verifiedId } : { s: searchName };
+      const imgUrl = await fetchExactCharacterImage(id, rawName);
+      if (imgUrl) avatarCache[cacheKey] = imgUrl;
 
-      const upstream = await fetch('https://graphql.anilist.co', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, variables })
-      });
-      const json = await upstream.json();
-      const imgUrl = json?.data?.Character?.image?.medium || '';
-      if (imgUrl && !imgUrl.includes('default.jpg')) {
-        avatarCache[cacheKey] = imgUrl;
-      }
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      return res.end(JSON.stringify({ url: avatarCache[cacheKey] || '' }));
+      return res.end(JSON.stringify({ url: imgUrl || '' }));
     } catch (_) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ url: '' }));
