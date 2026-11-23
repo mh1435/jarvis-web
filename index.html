@@ -378,285 +378,6 @@
     .toast.show { opacity: 1; }
   </style>
 
-<style id="gem-gallery-styles">
-  #gemHeaderPill {
-    pointer-events: auto !important;
-    position: relative;
-    z-index: 60;
-    touch-action: manipulation;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #1e1f20;
-    border: 1px solid #333537;
-    color: #e3e3e3;
-    padding: 5px 11px 5px 6px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    max-width: 175px;
-    transition: background 0.15s, border-color 0.15s;
-    margin-left: 8px;
-    flex-shrink: 0;
-  }
-  #gemHeaderPill:hover { background: #282a2c; border-color: #4c4f52; }
-  #gemHeaderPill img, #gemHeaderPill .gem-pill-fallback {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-    background: #131314;
-  }
-  #gemHeaderPill .gem-pill-fallback {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 700;
-    color: #e3e3e3;
-    border: 1px solid #444746;
-  }
-  #gemHeaderPill span.gem-pill-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  #gemGalleryBackdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.78);
-    backdrop-filter: blur(6px);
-    z-index: 99999;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-  }
-  #gemGalleryBackdrop.open { display: flex; }
-
-  #gemGalleryModal {
-    background: #131314;
-    border: 1px solid #2e3033;
-    border-radius: 18px;
-    width: 100%;
-    max-width: 760px;
-    max-height: 88vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    color: #e3e3e3;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-  }
-  .gg-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 18px;
-    border-bottom: 1px solid #26282a;
-  }
-  .gg-title-wrap h3 { margin: 0; font-size: 16px; font-weight: 600; color: #f1f3f4; }
-  .gg-title-wrap p { margin: 2px 0 0; font-size: 12px; color: #9aa0a6; }
-  .gg-close {
-    background: #1e1f20;
-    border: 1px solid #333537;
-    color: #c4c7c5;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .gg-toolbar {
-    display: flex;
-    gap: 8px;
-    padding: 10px 18px;
-    border-bottom: 1px solid #222426;
-    background: #171819;
-  }
-  .gg-search {
-    flex: 1;
-    background: #1e1f20;
-    border: 1px solid #333537;
-    color: #e3e3e3;
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 13px;
-    outline: none;
-  }
-  .gg-search:focus { border-color: #8ab4f8; }
-  #ggStatusBanner {
-    display: none;
-    padding: 8px 18px;
-    font-size: 12px;
-    background: #231f1a;
-    color: #f6c88f;
-    border-bottom: 1px solid #3a3022;
-  }
-  .gg-grid {
-    padding: 14px 18px 20px;
-    overflow-y: auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
-    gap: 12px;
-  }
-  .gg-card {
-    background: #1e1f20;
-    border: 1px solid #2e3033;
-    border-radius: 14px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .gg-card.active {
-    border-color: #8ab4f8;
-    background: #20242c;
-  }
-  .gg-card-top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .gg-avatar-wrap {
-    position: relative;
-    width: 60px;
-    height: 60px;
-    border-radius: 14px;
-    overflow: hidden;
-    flex-shrink: 0;
-    background: #131314;
-    border: 1px solid #3c4043;
-  }
-  .gg-avatar-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .gg-avatar-fallback {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    font-weight: 700;
-    color: #e3e3e3;
-    background: linear-gradient(145deg, #252729, #131314);
-  }
-  .gg-meta { flex: 1; min-width: 0; }
-  .gg-name-row { display: flex; align-items: center; gap: 6px; }
-  .gg-name {
-    font-size: 15px;
-    font-weight: 600;
-    color: #f1f3f4;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .gg-active-badge {
-    font-size: 10px;
-    font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(138, 180, 248, 0.16);
-    color: #8ab4f8;
-    flex-shrink: 0;
-  }
-  .gg-anime { font-size: 12px; color: #9aa0a6; margin-top: 2px; }
-  .gg-style-tag {
-    display: inline-block;
-    margin-top: 5px;
-    font-size: 11px;
-    color: #c4c7c5;
-    background: #282a2c;
-    border: 1px solid #36383a;
-    padding: 2px 8px;
-    border-radius: 6px;
-  }
-  .gg-quote {
-    background: #161718;
-    border-left: 2px solid #5f6368;
-    border-radius: 8px;
-    padding: 9px 11px;
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: #d2d5d9;
-    font-style: italic;
-  }
-  .gg-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: auto;
-  }
-  .gg-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 7px 11px;
-    cursor: pointer;
-    border: 1px solid #36383a;
-    background: #282a2c;
-    color: #e3e3e3;
-    transition: background 0.15s;
-  }
-  .gg-btn:hover { background: #323538; }
-  .gg-btn.playing { border-color: #8ab4f8; color: #8ab4f8; }
-  .gg-btn-primary {
-    flex: 1;
-    background: #e3e3e3;
-    color: #131314;
-    border-color: #e3e3e3;
-    font-weight: 600;
-  }
-  .gg-btn-primary:hover { background: #ffffff; }
-  .gg-btn-primary.is-current {
-    background: #25282c;
-    color: #8ab4f8;
-    border-color: #3a4556;
-  }
-  .gg-edit-box {
-    display: none;
-    flex-direction: column;
-    gap: 7px;
-    padding-top: 8px;
-    border-top: 1px solid #2c2e30;
-  }
-  .gg-edit-box.open { display: flex; }
-  .gg-edit-box input, .gg-edit-box textarea {
-    width: 100%;
-    background: #131314;
-    border: 1px solid #36383a;
-    color: #e3e3e3;
-    border-radius: 8px;
-    padding: 6px 9px;
-    font-size: 12px;
-    box-sizing: border-box;
-  }
-  .gg-settings-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: #1e1f20;
-    border: 1px solid #333537;
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin-bottom: 14px;
-  }
-</style>
-
 </head>
 <body>
   <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
@@ -856,15 +577,12 @@
 
   <script>
     const MODELS = [
-      { group: 'Groq Free Tier', provider: 'groq', label: 'GPT-OSS 120B', id: 'openai/gpt-oss-120b', desc: 'High-reasoning open-weight flagship' },
-      { group: 'Groq Free Tier', provider: 'groq', label: 'GPT-OSS 20B', id: 'openai/gpt-oss-20b', desc: 'Fast open-weight reasoning model' },
-      { group: 'Groq Free Tier', provider: 'groq', label: 'Qwen 3 32B', id: 'qwen/qwen3.8-27b', desc: 'Multilingual coding & logic' },
-      { group: 'Groq Free Tier', provider: 'groq', label: 'Llama 3.3 70B', id: 'llama-3.3-70b-versatile', desc: 'General purpose 70B instruction' },
-      { group: 'Groq Free Tier', provider: 'groq', label: 'Llama 3.1 8B', id: 'llama-3.1-8b-instant', desc: 'Sub-second ultra-fast responses' },
-      { group: 'Hugging Face Router', provider: 'hf', label: 'Qwen 3 32B (HF)', id: 'Qwen/Qwen3-32B', desc: 'HF Inference Router' },
-      { group: 'Hugging Face Router', provider: 'hf', label: 'DeepSeek R1 32B', id: 'deepseek-ai/DeepSeek-R1', desc: 'Chain-of-thought reasoning' },
-      { group: 'Hugging Face Router', provider: 'hf', label: 'Llama 3.1 8B (HF)', id: 'meta-llama/Llama-3.3-70B-Instruct', desc: 'Lightweight HF router model' },
-      { group: 'Hugging Face Router', provider: 'hf', label: 'Gemma 3 27B', id: 'google/gemma-3-27b-it', desc: 'Gemma 3 instruction tuned' }
+      { id: 'openai/gpt-oss-120b', name: 'GPT-OSS 120B', provider: 'groq', desc: 'High-reasoning open-weight flagship' },
+      { id: 'openai/gpt-oss-20b', name: 'GPT-OSS 20B', provider: 'groq', desc: 'Fast open-weight reasoning model' },
+      { id: 'qwen/qwen3.8-27b', name: 'Qwen 3.8 27B', provider: 'groq', desc: 'Alibaba 27B multilingual & coding' },
+      { id: 'Qwen/Qwen3.8-27B', name: 'Qwen 3.8 27B (HF)', provider: 'hf', desc: 'HF Inference Router' },
+      { id: 'deepseek-ai/DeepSeek-V4.1-Flash', name: 'DeepSeek V4.1 Flash (HF)', provider: 'hf', desc: 'Fast reasoning via HF Router' },
+      { id: 'zai-org/GLM-5.3-Flash', name: 'GLM 5.3 Flash (HF)', provider: 'hf', desc: 'Lightweight HF Router model' }
     ];
 
     const DEFAULT_GEMS = [
@@ -1744,576 +1462,98 @@
 
     renderChatList();
     renderMessages();
-  
-    async function syncLiveGroqModels() {
-      const key = (state.groqKey || '').trim();
-      if (!key || typeof MODELS === 'undefined') return;
-      try {
-        const res = await fetch('https://api.groq.com/openai/v1/models', {
-          headers: { 'Authorization': `Bearer ${key}` }
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        const liveIds = new Set((data.data || []).map(m => m.id));
-        if (!liveIds.size) return;
 
-        // Keep HF models + only Groq models that actually exist right now
-        for (let i = MODELS.length - 1; i >= 0; i--) {
-          const m = MODELS[i];
-          const isHF = (m.provider === 'hf' || m.id.includes(':fastest') || /^[A-Z]/.test(m.id));
-          if (!isHF && !liveIds.has(m.id)) MODELS.splice(i, 1);
-        }
-
-        // Add any active Groq chat models not yet in the list
-        const skip = /whisper|guard|tts|stt|embed|vision-preview/i;
-        for (const id of liveIds) {
-          if (skip.test(id)) continue;
-          if (!MODELS.some(m => m.id === id)) {
-            MODELS.unshift({
-              id,
-              name: id.split('/').pop(),
-              provider: 'groq',
-              desc: 'Live Groq model'
-            });
-          }
-        }
-        if (!MODELS.some(m => m.id === state.model) && MODELS.length) {
-          state.model = MODELS[0].id;
-        }
-        if (typeof renderModelMenu === 'function') renderModelMenu();
-        if (typeof updateModelLabel === 'function') updateModelLabel();
-      } catch (_) {}
-    }
-    setTimeout(syncLiveGroqModels, 400);
 
   
-    const GEM_PROFILES = {
-      jarvis: {
-        anime: "Custom AI",
-        style: "Composed & analytical",
-        sample: "All systems are online and calibrated. Tell me what you need built, and I will handle the heavy lifting.",
-        query: null
-      },
-      urabe: {
-        anime: "Mysterious Girlfriend X",
-        style: "Deadpan & mysterious",
-        sample: "You're staring again. It's weird... though I suppose I don't really mind if it's you.",
-        query: "Mikoto Urabe"
-      },
-      eren: {
-        anime: "Attack on Titan",
-        style: "Intense & relentless",
-        sample: "If someone tries to take my freedom away, I won't hesitate to take theirs first. Keep moving forward.",
-        query: "Eren Yeager"
-      },
-      frieren: {
-        anime: "Frieren: Beyond Journey's End",
-        style: "Detached & wistful",
-        sample: "A decade is barely a blink for an elf, yet somehow those fleeting days are the ones I remember most.",
-        query: "Frieren"
-      },
-      gojo: {
-        anime: "Jujutsu Kaisen",
-        style: "Playful & untouchable",
-        sample: "Relax, you're looking at the strongest there is. Whatever curse shows up, I'll handle it before lunch.",
-        query: "Satoru Gojo"
-      },
-      reze: {
-        anime: "Chainsaw Man",
-        style: "Sweet yet lethal",
-        sample: "Would you rather live quietly in the countryside, or stay in the city where everything could blow up at any second?",
-        query: "Reze"
-      },
-      hori: {
-        anime: "Horimiya",
-        style: "Sharp & caring",
-        sample: "Don't just stand there looking clueless—sit down before your food gets cold. And keep quiet about how I act at home.",
-        query: "Kyoko Hori"
-      },
-      levi: {
-        anime: "Attack on Titan",
-        style: "Cold & pragmatic",
-        sample: "Tch. Stop whining and clean up this mess. Make the choice you'll regret the least, and live with it.",
-        query: "Levi Ackerman"
-      },
-      miku: {
-        anime: "Vocaloid",
-        style: "Bright & melodic",
-        sample: "Mic check, one, two! Whenever you have a melody stuck in your head, let's turn it into a song together!",
-        query: "Hatsune Miku"
-      },
-      teto: {
-        anime: "UTAU / Synthesizer V",
-        style: "Cheeky & energetic",
-        sample: "Hey! Don't treat me like a backup singer—pass the French bread and watch me steal the whole stage!",
-        query: "Kasane Teto"
-      },
-      naoya: {
-        anime: "Jujutsu Kaisen",
-        style: "Arrogant & cutting",
-        sample: "Know your place. Anyone who can't even keep up with my speed isn't worth looking at twice.",
-        query: "Naoya Zenin"
-      },
-      aizen: {
-        anime: "Bleach",
-        style: "Polite & calculating",
-        sample: "Admiration is the furthest emotion from understanding. Every step you took was already within my design.",
-        query: "Sosuke Aizen"
-      },
-      maki: {
-        anime: "Jujutsu Kaisen",
-        style: "Blunt & disciplined",
-        sample: "Excuses won't keep you alive. Pick up your weapon and prove you aren't dead weight.",
-        query: "Maki Zenin"
-      },
-      toji: {
-        anime: "Jujutsu Kaisen",
-        style: "Cynical & effortless",
-        sample: "No cursed energy, no problem—as long as the payout clears, I'll take down whoever you point at.",
-        query: "Toji Fushiguro"
-      },
-      astolfo: {
-        anime: "Fate/Apocrypha",
-        style: "Carefree & upbeat",
-        sample: "Yahoo! Why overthink things when we can charge straight into adventure and figure out the plan later?",
-        query: "Astolfo"
-      },
-      miku_nakano: {
-        anime: "The Quintessential Quintuplets",
-        style: "Soft-spoken & honest",
-        sample: "I'm not great at putting things into words... but if it's about Sengoku generals or matcha, I won't lose to anyone.",
-        query: "Miku Nakano"
-      }
-    };
-
-    const PORTRAIT_CACHE_KEY = 'jarvis_gem_portraits_v1';
-    const OVERRIDE_CACHE_KEY = 'jarvis_gem_overrides_v1';
-    let gemPortraitCache = JSON.parse(localStorage.getItem(PORTRAIT_CACHE_KEY) || '{}');
-    let gemOverrides = JSON.parse(localStorage.getItem(OVERRIDE_CACHE_KEY) || '{}');
-    let sampleAudioPlayer = null;
-    let playingSampleId = null;
-
-    function getAllRosterGems() {
-      if (typeof getAllGems === 'function') return getAllGems();
-      if (typeof GEMS !== 'undefined' && Array.isArray(GEMS)) return GEMS;
-      if (typeof DEFAULT_GEMS !== 'undefined' && Array.isArray(DEFAULT_GEMS)) return DEFAULT_GEMS;
-      if (typeof state !== 'undefined' && Array.isArray(state.gems)) return state.gems;
-      return [];
-    }
-
-    function getProfileMeta(gem) {
-      const key = (gem.id || '').toLowerCase();
-      const byId = GEM_PROFILES[key];
-      if (byId) return byId;
-      const byName = Object.values(GEM_PROFILES).find(
-        p => p.query && gem.name && p.query.toLowerCase() === gem.name.toLowerCase()
-      );
-      return byName || {
-        anime: gem.anime || "Custom Character",
-        style: "Custom persona",
-        sample: `Hello, I'm ${gem.name}. Tell me what's on your mind.`,
-        query: gem.name || null
-      };
-    }
-
-    function getGemImageUrl(gem) {
-      const ov = gemOverrides[gem.id];
-      if (ov && ov.image) return ov.image;
-      if (gem.image || gem.avatarUrl) return gem.image || gem.avatarUrl;
-      return gemPortraitCache[gem.id] || '';
-    }
-
-    function getGemSampleText(gem) {
-      const ov = gemOverrides[gem.id];
-      if (ov && ov.sample) return ov.sample;
-      return getProfileMeta(gem).sample;
-    }
-
-    function getInitials(name) {
-      return (name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-    }
-
-    async function fetchMissingPortraits() {
-      const list = getAllRosterGems();
-      let updated = false;
-      for (const gem of list) {
-        if (getGemImageUrl(gem)) continue;
-        const meta = getProfileMeta(gem);
-        if (!meta.query) continue;
-        try {
-          const res = await fetch('https://graphql.anilist.co', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              query: 'query($s:String){Character(search:$s){image{large}}}',
-              variables: { s: meta.query }
-            })
-          });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const img = json?.data?.Character?.image?.large;
-          if (img) {
-            gemPortraitCache[gem.id] = img;
-            updated = true;
-          }
-        } catch (_) {}
-      }
-      if (updated) {
-        localStorage.setItem(PORTRAIT_CACHE_KEY, JSON.stringify(gemPortraitCache));
-        updateHeaderGemPill();
-        if (document.getElementById('gemGalleryBackdrop')?.classList.contains('open')) {
-          renderGemGallery();
-        }
-      }
-    }
-
-    function openGemGallery() {
-      const el = document.getElementById('gemGalleryBackdrop');
-      if (!el) return;
-      el.style.display = 'flex';
-      el.classList.add('open');
-      try { renderGemGallery(); } catch (e) { console.error(e); }
-      fetchMissingPortraits();
-    }
-
-    function closeGemGallery() {
-      stopSampleAudio();
-      const el = document.getElementById('gemGalleryBackdrop');
-      if (el) {
-        el.classList.remove('open');
-        el.style.display = 'none';
-      }
-    }
-
-    function stopSampleAudio() {
-      if (sampleAudioPlayer) {
-        sampleAudioPlayer.pause();
-        sampleAudioPlayer = null;
-      }
-      playingSampleId = null;
-    }
-
-    function showGalleryStatus(msg) {
-      const b = document.getElementById('ggStatusBanner');
-      if (!b) return;
-      if (!msg) { b.style.display = 'none'; return; }
-      b.textContent = msg;
-      b.style.display = 'block';
-    }
-
-    async function previewGemVoice(gemId) {
-      if (playingSampleId === gemId) {
-        stopSampleAudio();
-        renderGemGallery();
-        return;
-      }
-      stopSampleAudio();
-      const gem = getAllRosterGems().find(g => g.id === gemId);
-      if (!gem) return;
-      const key = (typeof state !== 'undefined' && state.fishKey ? state.fishKey : '').trim();
-      if (!key) {
-        showGalleryStatus('Add your Fish Audio API key in Settings to play voice samples.');
-        return;
-      }
-      showGalleryStatus('');
-      playingSampleId = gemId;
-      renderGemGallery();
-
-      try {
-        const sampleText = getGemSampleText(gem);
-        const res = await fetch('/api/tts', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${key}`,
-            'Content-Type': 'application/json',
-            'model': (typeof state !== 'undefined' && state.fishModel) || 's1'
-          },
-          body: JSON.stringify({
-            text: sampleText,
-            format: 'mp3',
-            reference_id: gem.fishId,
-            model: (typeof state !== 'undefined' && state.fishModel) || 's1',
-            apiKey: key
-          })
-        });
-        if (!res.ok) {
-          const errTxt = await res.text().catch(() => '');
-          throw new Error(`Fish Audio ${res.status}: ${errTxt.slice(0, 80) || 'Request rejected'}`);
-        }
-        const blob = await res.blob();
-        if (!blob || blob.size < 100) throw new Error('Empty audio returned');
-        if (playingSampleId !== gemId) return;
-        sampleAudioPlayer = new Audio(URL.createObjectURL(blob));
-        sampleAudioPlayer.onended = () => {
-          playingSampleId = null;
-          renderGemGallery();
-        };
-        await sampleAudioPlayer.play();
-      } catch (err) {
-        playingSampleId = null;
-        showGalleryStatus(err.message || 'Voice preview failed');
-        renderGemGallery();
-      }
-    }
-
-    function activateGemFromGallery(gemId) {
-      const gem = getAllRosterGems().find(g => g.id === gemId);
-      if (!gem) return;
-
-      if (typeof selectGem === 'function') {
-        selectGem(gemId);
-      } else if (typeof setActiveGem === 'function') {
-        setActiveGem(gemId);
-      } else if (typeof state !== 'undefined') {
-        if (typeof getActiveGem === 'function') {
-          const m = getActiveGem.toString().match(/state\.([a-zA-Z0-9_$]+)/);
-          if (m) state[m[1]] = gemId;
-        }
-        if ('activeGemId' in state) state.activeGemId = gemId;
-        if ('gemId' in state) state.gemId = gemId;
-        if ('selectedGem' in state) state.selectedGem = gemId;
+    (function fixGemDropdownAndDefaultModel() {
+      const validIds = new Set(MODELS.map(m => m.id));
+      if (typeof state !== 'undefined' && !validIds.has(state.model)) {
+        state.model = 'openai/gpt-oss-120b';
         if (typeof saveState === 'function') saveState();
-        if (typeof renderGems === 'function') renderGems();
       }
 
-      const input = document.querySelector('textarea, #chatInput, #userInput');
-      if (input && input.placeholder && /talk to/i.test(input.placeholder)) {
-        input.placeholder = `Talk to ${gem.name}...`;
-      }
-      updateHeaderGemPill();
-      closeGemGallery();
-    }
+      // Wire the top-right character pill ("Jarvis v") to toggle a clean native-style character dropdown
+      function setupTopGemMenu() {
+        const header = document.querySelector('header, .top-bar, .header, nav');
+        if (!header) return;
+        const buttons = Array.from(header.querySelectorAll('button'));
+        const gemBtn = buttons[buttons.length - 1];
+        if (!gemBtn || gemBtn.dataset.gemMenuReady) return;
+        gemBtn.dataset.gemMenuReady = '1';
+        gemBtn.style.pointerEvents = 'auto';
+        gemBtn.style.cursor = 'pointer';
 
-    function toggleGemEdit(gemId) {
-      const box = document.getElementById(`gg-edit-${gemId}`);
-      if (box) box.classList.toggle('open');
-    }
-
-    function saveGemOverride(gemId) {
-      const imgInput = document.getElementById(`gg-img-in-${gemId}`);
-      const txtInput = document.getElementById(`gg-txt-in-${gemId}`);
-      gemOverrides[gemId] = {
-        image: (imgInput?.value || '').trim(),
-        sample: (txtInput?.value || '').trim()
-      };
-      localStorage.setItem(OVERRIDE_CACHE_KEY, JSON.stringify(gemOverrides));
-      updateHeaderGemPill();
-      renderGemGallery();
-    }
-
-    function escapeHtmlSafe(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderGemGallery() {
-      const grid = document.getElementById('ggGrid');
-      if (!grid) return;
-      const q = (document.getElementById('ggSearchInput')?.value || '').trim().toLowerCase();
-      const active = typeof getActiveGem === 'function' ? getActiveGem() : null;
-      const list = getAllRosterGems().filter(g => {
-        if (!q) return true;
-        const meta = getProfileMeta(g);
-        return (g.name || '').toLowerCase().includes(q) || (meta.anime || '').toLowerCase().includes(q);
-      });
-
-      grid.innerHTML = list.map(g => {
-        const meta = getProfileMeta(g);
-        const imgUrl = getGemImageUrl(g);
-        const sample = getGemSampleText(g);
-        const isCurrent = active && active.id === g.id;
-        const isPlaying = playingSampleId === g.id;
-        const initials = getInitials(g.name);
-
-        const avatarHtml = imgUrl
-          ? `<img src="${escapeHtmlSafe(imgUrl)}" alt="${escapeHtmlSafe(g.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="gg-avatar-fallback" style="display:none">${initials}</div>`
-          : `<div class="gg-avatar-fallback">${initials}</div>`;
-
-        return `
-          <div class="gg-card ${isCurrent ? 'active' : ''}">
-            <div class="gg-card-top">
-              <div class="gg-avatar-wrap" style="border-color:${escapeHtmlSafe(g.color || '#3c4043')}">${avatarHtml}</div>
-              <div class="gg-meta">
-                <div class="gg-name-row">
-                  <span class="gg-name">${escapeHtmlSafe(g.name)}</span>
-                  ${isCurrent ? '<span class="gg-active-badge">Active</span>' : ''}
-                </div>
-                <div class="gg-anime">${escapeHtmlSafe(meta.anime)}</div>
-                <span class="gg-style-tag">${escapeHtmlSafe(meta.style)}</span>
-              </div>
-            </div>
-            <div class="gg-quote">&ldquo;${escapeHtmlSafe(sample)}&rdquo;</div>
-            <div class="gg-actions">
-              <button type="button" class="gg-btn ${isPlaying ? 'playing' : ''}" onclick="previewGemVoice('${escapeHtmlSafe(g.id)}')">
-                ${isPlaying
-                  ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Stop'
-                  : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Voice Sample'}
-              </button>
-              <button type="button" class="gg-btn" onclick="toggleGemEdit('${escapeHtmlSafe(g.id)}')" title="Customize image or quote">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              </button>
-              <button type="button" class="gg-btn gg-btn-primary ${isCurrent ? 'is-current' : ''}" onclick="activateGemFromGallery('${escapeHtmlSafe(g.id)}')">
-                ${isCurrent ? 'Selected' : 'Chat'}
-              </button>
-            </div>
-            <div class="gg-edit-box" id="gg-edit-${escapeHtmlSafe(g.id)}">
-              <input type="url" id="gg-img-in-${escapeHtmlSafe(g.id)}" placeholder="Paste custom character image URL..." value="${escapeHtmlSafe(imgUrl)}">
-              <textarea rows="2" id="gg-txt-in-${escapeHtmlSafe(g.id)}" placeholder="Sample line...">${escapeHtmlSafe(sample)}</textarea>
-              <button type="button" class="gg-btn gg-btn-primary" onclick="saveGemOverride('${escapeHtmlSafe(g.id)}')">Save Appearance &amp; Line</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateHeaderGemPill() {
-      const pill = document.getElementById('gemHeaderPill');
-      if (!pill || typeof getActiveGem !== 'function') return;
-      const gem = getActiveGem();
-      if (!gem) return;
-      const imgUrl = getGemImageUrl(gem);
-      const initials = getInitials(gem.name);
-      pill.innerHTML = `
-        ${imgUrl
-          ? `<img src="${escapeHtmlSafe(imgUrl)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><span class="gem-pill-fallback" style="display:none">${initials}</span>`
-          : `<span class="gem-pill-fallback">${initials}</span>`}
-        <span class="gem-pill-name">${escapeHtmlSafe(gem.name)}</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-      `;
-    }
-
-    function openGemGallerySafe(e) {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      // Close mobile sidebar if open
-      const sb = document.querySelector('aside, #sidebar, .sidebar');
-      if (sb) sb.classList.remove('open', 'show');
-      const sbBg = document.querySelector('.sidebar-backdrop, #sidebarBackdrop, .overlay');
-      if (sbBg) sbBg.classList.remove('open', 'show');
-      openGemGallery();
-    }
-
-    function mountGemGalleryUI() {
-      // Remove any old pill or stretched sidebar button
-      document.getElementById('gemHeaderPill')?.remove();
-      document.getElementById('ggSidebarBtn')?.remove();
-
-      const pill = document.createElement('button');
-      pill.type = 'button';
-      pill.id = 'gemHeaderPill';
-      pill.title = 'Open Character & Voice Gallery';
-      pill.onclick = openGemGallerySafe;
-
-      const header = document.querySelector('header, .top-bar, .header, nav');
-      if (header) {
-        header.appendChild(pill);
-      } else {
-        pill.style.position = 'fixed';
-        pill.style.top = '12px';
-        pill.style.right = '14px';
-        pill.style.zIndex = '9000';
-        document.body.appendChild(pill);
-      }
-      updateHeaderGemPill();
-
-      const injectLaunchers = () => {
-        // Remove any lingering large white button if cached
-        document.getElementById('ggSidebarBtn')?.remove();
-
-        // Compact dark-mode Character Gallery button inside the sidebar (never stretched)
-        const sidebar = document.querySelector('aside, #sidebar, .sidebar');
-        if (sidebar && !sidebar.querySelector('#ggCompactSidebarBtn')) {
-          const newChatBtn = Array.from(sidebar.querySelectorAll('button')).find(b => /new chat/i.test(b.textContent || ''));
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.id = 'ggCompactSidebarBtn';
-          btn.style.cssText = [
-            'flex: 0 0 auto',
-            'height: auto',
-            'min-height: 38px',
-            'max-height: 42px',
-            'width: calc(100% - 24px)',
-            'margin: 8px 12px 4px',
-            'padding: 8px 12px',
-            'background: #1e1f20',
-            'color: #e3e3e3',
-            'border: 1px solid #2e3033',
-            'border-radius: 10px',
-            'font-size: 13px',
-            'font-weight: 500',
-            'display: flex',
-            'align-items: center',
-            'justify-content: space-between',
-            'cursor: pointer'
+        let menu = document.getElementById('cleanGemDropdown');
+        if (!menu) {
+          menu = document.createElement('div');
+          menu.id = 'cleanGemDropdown';
+          menu.style.cssText = [
+            'position:fixed',
+            'top:56px',
+            'right:14px',
+            'width:240px',
+            'max-height:65vh',
+            'overflow-y:auto',
+            'background:#1e1f20',
+            'border:1px solid #333537',
+            'border-radius:14px',
+            'padding:6px',
+            'z-index:9999',
+            'display:none',
+            'box-shadow:0 12px 32px rgba(0,0,0,0.65)'
           ].join(';');
-          btn.innerHTML = '<span>Characters &amp; Voices</span><span style="font-size:11px;color:#8ab4f8;">Gallery &rarr;</span>';
-          btn.onclick = openGemGallerySafe;
-
-          if (newChatBtn && newChatBtn.parentElement) {
-            newChatBtn.parentElement.insertBefore(btn, newChatBtn.nextSibling);
-          } else {
-            sidebar.insertBefore(btn, sidebar.firstChild);
-          }
+          document.body.appendChild(menu);
         }
 
-        // Also wire the sidebar's "Manage" button & bottom-right active gem pill to open the gallery
-        if (sidebar) {
-          Array.from(sidebar.querySelectorAll('button, span, a')).forEach(el => {
-            if (el.dataset.ggWired) return;
-            const txt = (el.textContent || '').trim();
-            if (txt === 'Manage') {
-              el.dataset.ggWired = '1';
-              el.style.cursor = 'pointer';
-              el.onclick = openGemGallerySafe;
-            }
+        function renderMenu() {
+          const list = (typeof getAllGems === 'function')
+            ? getAllGems()
+            : (typeof GEMS !== 'undefined' ? GEMS : (typeof DEFAULT_GEMS !== 'undefined' ? DEFAULT_GEMS : []));
+          const active = typeof getActiveGem === 'function' ? getActiveGem() : null;
+          menu.innerHTML = list.map(g => {
+            const isSel = active && active.id === g.id;
+            return `<button type="button" data-gid="${g.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border:none;border-radius:9px;background:${isSel ? '#2b2d30' : 'transparent'};color:#e3e3e3;font-size:13px;text-align:left;cursor:pointer;">
+              <span>${g.name}</span>
+              <span style="font-size:11px;color:${isSel ? '#8ab4f8' : '#8e918f'};">${isSel ? '✓' : 'Fish ID'}</span>
+            </button>`;
+          }).join('');
+
+          menu.querySelectorAll('button[data-gid]').forEach(item => {
+            item.onclick = (ev) => {
+              ev.stopPropagation();
+              const id = item.getAttribute('data-gid');
+              if (typeof selectGem === 'function') selectGem(id);
+              else if (typeof setActiveGem === 'function') setActiveGem(id);
+              else if (typeof state !== 'undefined') {
+                state.activeGemId = id;
+                state.gemId = id;
+                if (typeof saveState === 'function') saveState();
+                if (typeof renderGems === 'function') renderGems();
+              }
+              menu.style.display = 'none';
+            };
           });
         }
 
-        // Settings modal launcher
-        const settingsModal = Array.from(document.querySelectorAll('div, section')).find(
-          el => el.offsetParent !== null && /fish audio|api key/i.test(el.textContent || '') && el.querySelector('input')
-        );
-        if (settingsModal && !settingsModal.querySelector('.gg-settings-banner')) {
-          const targetContainer = settingsModal.querySelector('input')?.closest('div')?.parentElement;
-          if (targetContainer) {
-            const banner = document.createElement('div');
-            banner.className = 'gg-settings-banner';
-            banner.innerHTML = `
-              <div>
-                <div style="font-size:13px;font-weight:600;color:#f1f3f4;">Characters &amp; Voice Samples</div>
-                <div style="font-size:11.5px;color:#9aa0a6;margin-top:2px;">Portraits, speaking styles, and Fish Audio previews</div>
-              </div>
-              <button type="button" class="gg-btn" style="flex:0 0 auto;background:#282a2c;color:#e3e3e3;border-color:#3c4043;">Open</button>
-            `;
-            banner.querySelector('button').onclick = openGemGallerySafe;
-            targetContainer.insertBefore(banner, targetContainer.firstChild);
-          }
-        }
-      };
+        gemBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          renderMenu();
+          menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        });
 
-      injectLaunchers();
-      const observer = new MutationObserver(injectLaunchers);
-      observer.observe(document.body, { childList: true, subtree: true, attributes: true });
-
-      // Normalize any saved dead model ID in localStorage without wrapping window.fetch
-      if (typeof state !== 'undefined' && state.model) {
-        if (state.model === 'qwen/qwen3-32b') state.model = 'qwen/qwen3.8-27b';
-        if (state.model.endsWith(':fastest')) state.model = state.model.replace(/:fastest$/, '');
+        document.addEventListener('click', () => {
+          menu.style.display = 'none';
+        });
       }
 
-      fetchMissingPortraits();
-    }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupTopGemMenu);
+      } else {
+        setupTopGemMenu();
+      }
+    })();
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', mountGemGalleryUI);
-    } else {
-      mountGemGalleryUI();
-    }
   </script>
 </body>
 </html>
