@@ -1474,19 +1474,34 @@
       if (typeof renderModelMenu === 'function') renderModelMenu();
       if (typeof updateModelLabel === 'function') updateModelLabel();
 
-      const header = document.querySelector('header, .top-bar, .header, nav');
-      if (header) {
-        const headerBtns = Array.from(header.querySelectorAll('button'));
-        if (headerBtns.length > 2) {
-          headerBtns[headerBtns.length - 1].remove();
-        }
-      }
+      // 1. Automatic /api/chat relay fallback if direct browser fetch to Groq/HF fails
+      const nativeFetch = window.fetch.bind(window);
+      window.fetch = async function(input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const isLLM = url.includes('api.groq.com') || url.includes('router.huggingface.co');
+        if (!isLLM) return nativeFetch(input, init);
 
+        try {
+          return await nativeFetch(input, init);
+        } catch (directErr) {
+          const headers = new Headers((init && init.headers) || {});
+          headers.set('x-target-url', url);
+          return nativeFetch('/api/chat', {
+            method: (init && init.method) || 'POST',
+            headers,
+            body: init && init.body
+          });
+        }
+      };
+
+      // 2. Mount Claude-style character selector pill right next to the + button in the bottom toolbar
       function mountBottomGemPicker() {
-        const plusBtn = Array.from(document.querySelectorAll('button')).find(
-          b => (b.textContent || '').trim() === '+' || b.id === 'attachBtn' || b.classList.contains('attach-btn')
-        );
-        if (!plusBtn || !plusBtn.parentElement) return;
+        const textarea = document.querySelector('textarea');
+        if (!textarea) return;
+        const inputBox = textarea.closest('div');
+        const toolbar = inputBox && (inputBox.querySelector('div:last-of-type') || inputBox);
+        const firstBtn = toolbar && toolbar.querySelector('button');
+        if (!firstBtn || !firstBtn.parentElement) return;
 
         let pill = document.getElementById('bottomGemPill');
         if (!pill) {
@@ -1499,19 +1514,21 @@
             'gap:6px',
             'height:34px',
             'padding:0 11px',
-            'margin-left:6px',
+            'margin-left:8px',
             'border-radius:999px',
-            'background:#1e1f20',
-            'border:1px solid #333537',
+            'background:#252729',
+            'border:1px solid #3c4043',
             'color:#e3e3e3',
             'font-size:12.5px',
             'font-weight:500',
             'cursor:pointer',
             'max-width:165px',
             'white-space:nowrap',
-            'flex-shrink:0'
+            'flex-shrink:0',
+            'pointer-events:auto',
+            'z-index:20'
           ].join(';');
-          plusBtn.parentElement.insertBefore(pill, plusBtn.nextSibling);
+          firstBtn.parentElement.insertBefore(pill, firstBtn.nextSibling);
         }
 
         let menu = document.getElementById('bottomGemMenu');
@@ -1520,7 +1537,7 @@
           menu.id = 'bottomGemMenu';
           menu.style.cssText = [
             'position:fixed',
-            'bottom:78px',
+            'bottom:84px',
             'left:16px',
             'width:255px',
             'max-height:55vh',
@@ -1529,9 +1546,9 @@
             'border:1px solid #333537',
             'border-radius:14px',
             'padding:6px',
-            'z-index:9999',
+            'z-index:99999',
             'display:none',
-            'box-shadow:0 12px 32px rgba(0,0,0,0.75)'
+            'box-shadow:0 12px 32px rgba(0,0,0,0.8)'
           ].join(';');
           document.body.appendChild(menu);
         }
@@ -1601,15 +1618,6 @@
       }
     })();
   
-  
-    (function sanitizeKeysAndLogFetch() {
-      if (typeof state !== 'undefined') {
-        if (state.groqKey) state.groqKey = state.groqKey.replace(/[^\x21-\x7E]/g, '').trim();
-        if (state.hfKey) state.hfKey = state.hfKey.replace(/[^\x21-\x7E]/g, '').trim();
-        if (typeof saveState === 'function') saveState();
-      }
-    })();
-
   </script>
 </body>
 </html>

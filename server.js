@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, model');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, model, x-target-url');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -45,6 +45,35 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       res.writeHead(502, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ error: err.message }));
+    }
+  }
+
+  if (req.method === 'POST' && req.url === '/api/chat') {
+    try {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const rawBody = Buffer.concat(chunks).toString('utf8') || '{}';
+      const parsed = JSON.parse(rawBody);
+      const targetUrl = req.headers['x-target-url'] || 'https://api.groq.com/openai/v1/chat/completions';
+      const auth = req.headers['authorization'] || '';
+
+      const upstream = await fetch(targetUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': auth,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(parsed)
+      });
+
+      const text = await upstream.text();
+      res.writeHead(upstream.status, {
+        'Content-Type': upstream.headers.get('content-type') || 'application/json'
+      });
+      return res.end(text);
+    } catch (err) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: { message: err.message } }));
     }
   }
 
