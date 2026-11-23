@@ -1646,24 +1646,14 @@
       }
 
       // --- D. OFFICIAL ANIME CHARACTER PORTRAITS (VIA /api/avatar) ---
-      const HARDCODED_PICS = {
-  "urabe": "https://s4.anilist.co/file/anilistcdn/character/large/n7089-URQPMAn9I03h.jpg",
-  "eren": "https://s4.anilist.co/file/anilistcdn/character/large/b40882-dsj7IP943WFF.jpg",
-  "frieren": "https://s4.anilist.co/file/anilistcdn/character/large/b176754-PCnpqIOkjhFk.png",
-  "gojo": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
-  "reze": "https://s4.anilist.co/file/anilistcdn/character/large/b148740-ceAibPxLW8rR.png",
-  "hori": "https://s4.anilist.co/file/anilistcdn/character/large/b66171-o2vk3689wWFK.png",
-  "levi": "https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddGG.png",
-  "miku": "https://s4.anilist.co/file/anilistcdn/character/large/b7156-DUwViOmpWw2B.jpg",
-  "naoya": "https://s4.anilist.co/file/anilistcdn/character/large/b208204-1CoWbBOC2Jqr.jpg",
-  "aizen": "https://s4.anilist.co/file/anilistcdn/character/large/b1086-qR9218BjZTC0.png",
-  "maki": "https://s4.anilist.co/file/anilistcdn/character/large/b134167-5TCytk45YByD.png",
-  "toji": "https://s4.anilist.co/file/anilistcdn/character/large/b162722-btzdghBizxKS.jpg",
-  "astolfo": "https://s4.anilist.co/file/anilistcdn/character/large/n79995-UtAWfXTwgTMf.jpg",
-  "miku_nakano": "https://s4.anilist.co/file/anilistcdn/character/large/b126373-CWeyXb822uDN.png",
-  "teto": "https://s4.anilist.co/file/anilistcdn/character/large/b24552-stXFqL7wVmSY.png"
-};
-      let charPics = { ...HARDCODED_PICS };
+      const PIC_STORE = 'jarvis_official_pics_v6';
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.includes('pics_v')) localStorage.removeItem(k);
+      }
+      rawRemoveItem('jarvis_char_pics_v1');
+      rawRemoveItem('jarvis_official_pics_v2'); rawRemoveItem('jarvis_official_pics_v3');
+      let charPics = JSON.parse(rawGetItem(PIC_STORE) || '{}');
 
       function getList() {
         if (typeof getAllGems === 'function') return getAllGems();
@@ -1692,7 +1682,18 @@
         return initialsBadge(gem, sizePx, '#8ab4f8', false);
       }
 
-      async function loadCharacterPics(onDone) { if (onDone) onDone(); }
+      async function loadCharacterPics(onDone) {
+        let changed = false;
+        for (const g of getList()) {
+          if (!g || g.id === 'jarvis' || charPics[g.id]) continue;
+          try {
+            const res = await nativeFetch(`/api/avatar?id=${encodeURIComponent(g.id)}&name=${encodeURIComponent(g.name || '')}`);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.url) {
+              charPics[g.id] = data.url;
+              changed = true;
+            }
           } catch (_) {}
         }
         if (changed) {
