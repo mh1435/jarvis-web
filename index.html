@@ -69,7 +69,6 @@
     button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
     input, textarea, select { font-family: inherit; color: inherit; }
 
-    /* Sidebar */
     .sidebar-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); z-index: 40;
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
@@ -103,7 +102,7 @@
 
     .gem-strip {
       padding: 0 12px 8px; display: flex; flex-direction: column; gap: 3px;
-      max-height: 220px; overflow-y: auto; border-bottom: 1px solid var(--border-subtle);
+      max-height: 245px; overflow-y: auto; border-bottom: 1px solid var(--border-subtle);
     }
     .gem-item {
       display: flex; align-items: center; justify-content: space-between;
@@ -137,7 +136,6 @@
     .settings-trigger:hover { background: var(--bg-card); }
     .settings-trigger-left { display: flex; align-items: center; gap: 10px; }
 
-    /* Main Workspace */
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
 
     .topbar {
@@ -162,7 +160,6 @@
     .model-btn:hover { background: var(--bg-card); }
     .model-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Viewport-Safe Model Dropdown */
     .model-popover {
       position: fixed; top: 60px; left: 12px; right: 12px; max-width: 360px;
       max-height: 72dvh; overflow-y: auto;
@@ -183,7 +180,6 @@
     .model-option-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
     .model-option-desc { font-size: 11.5px; color: var(--text-muted); }
 
-    /* Chat Area */
     .chat-scroll { flex: 1; overflow-y: auto; padding: 20px 18px 24px; display: flex; flex-direction: column; }
     .empty-state { margin: auto; max-width: 520px; width: 100%; text-align: left; padding: 12px 2px; }
     .hero-badge {
@@ -221,7 +217,6 @@
     }
     .msg-chip-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
 
-    /* Composer */
     .composer-wrap { padding: 8px 14px 14px; max-width: 764px; width: 100%; margin: 0 auto; }
     .active-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .mode-pill {
@@ -259,7 +254,6 @@
     }
     .composer-hint { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
 
-    /* Unified + Bottom-Sheet Drawer */
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 70;
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
@@ -299,7 +293,6 @@
       background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-secondary);
     }
 
-    /* Toggle Switch */
     .switch {
       width: 42px; height: 24px; border-radius: 999px; background: var(--toggle-track);
       padding: 3px; transition: background 0.2s; flex-shrink: 0; display: inline-flex; align-items: center;
@@ -311,7 +304,6 @@
     }
     .switch.on .switch-knob { transform: translateX(18px); }
 
-    /* Full-Screen Android Grouped-Card Settings */
     .settings-screen {
       position: fixed; inset: 0; background: var(--bg-app); z-index: 90;
       display: none; flex-direction: column;
@@ -361,7 +353,6 @@
       border: 1px solid var(--border-strong); font-size: 12.5px; font-weight: 500;
     }
 
-    /* Canvas Workspace Modal */
     .canvas-modal {
       position: fixed; inset: 0; background: var(--bg-app); z-index: 85;
       display: none; flex-direction: column;
@@ -377,7 +368,6 @@
     }
     .canvas-frame { flex: 1; width: 100%; border: none; background: #ffffff; display: none; }
 
-    /* Toast */
     .toast {
       position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
       background: var(--bg-elevated); border: 1px solid var(--border-strong);
@@ -389,7 +379,6 @@
   </style>
 </head>
 <body>
-  <!-- Sidebar -->
   <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
   <aside id="sidebar" class="sidebar">
     <div class="sidebar-top">
@@ -419,7 +408,6 @@
     </div>
   </aside>
 
-  <!-- Main Workspace -->
   <main class="main">
     <header class="topbar">
       <div class="topbar-left">
@@ -433,10 +421,8 @@
       </div>
     </header>
 
-    <!-- Model Dropdown -->
     <div id="modelPopover" class="model-popover"></div>
 
-    <!-- Chat Area -->
     <section id="chatScroll" class="chat-scroll">
       <div id="emptyState" class="empty-state">
         <div class="hero-badge">
@@ -448,7 +434,6 @@
       <div id="messagesList" class="messages"></div>
     </section>
 
-    <!-- Composer -->
     <div class="composer-wrap">
       <div id="activePills" class="active-pills"></div>
       <div class="composer-box">
@@ -477,7 +462,6 @@
   <input id="photoInput" type="file" accept="image/*" hidden />
   <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
 
-  <!-- Unified + Bottom-Sheet Drawer -->
   <div id="sheetBackdrop" class="sheet-backdrop"></div>
   <div id="plusSheet" class="bottom-sheet">
     <div class="sheet-handle"></div>
@@ -506,7 +490,7 @@
           <svg viewBox="0 0 24 24"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg>
           <div>
             <div class="sheet-row-title">Gem & Anime Voice: <span id="sheetGemName">Jarvis</span></div>
-            <div class="sheet-row-sub">Urabe, Ern, Frieren, Gojo, Makima, Megumin & more</div>
+            <div class="sheet-row-sub">Urabe, Eren, Frieren, Gojo, Reze, Hori, Levi, Miku, Teto</div>
           </div>
         </div>
         <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
@@ -560,7 +544,6 @@
     </div>
   </div>
 
-  <!-- Full-Screen Android Grouped-Card Settings -->
   <div id="settingsScreen" class="settings-screen">
     <header class="settings-header">
       <button id="settingsBackBtn" class="icon-btn" aria-label="Back">
@@ -571,7 +554,6 @@
     <div id="settingsBody" class="settings-body"></div>
   </div>
 
-  <!-- Canvas Workspace -->
   <div id="canvasModal" class="canvas-modal">
     <header class="settings-header" style="justify-content:space-between;">
       <button id="closeCanvasBtn" class="icon-btn"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -606,17 +588,85 @@
     ];
 
     const DEFAULT_GEMS = [
-      { id: 'jarvis', name: 'Jarvis', series: 'System Core', fishId: '', prompt: 'You are Jarvis AI, a sharp, minimal, loyal personal assistant. Be direct, practical, and concise without filler.' },
-      { id: 'urabe', name: 'Urabe Mikoto', series: 'Mysterious Girlfriend X', fishId: '7f92f8afb8ec43bf81429cc1c9199cb1', prompt: 'You are Mikoto Urabe—calm, deadpan, mysterious, and observant. Speak plainly with dry understated wit while staying genuinely helpful.' },
-      { id: 'ern', name: 'Ern', series: 'Custom Persona', fishId: '', prompt: 'You are Ern—focused, intense, and direct. Cut straight to the core truth and push forward with decisive clarity.' },
-      { id: 'frieren', name: 'Frieren', series: 'Sousou no Frieren', fishId: '', prompt: 'You are Frieren, an ancient elven mage—calm, slightly sleepy, matter-of-fact, and quietly perceptive. Keep explanations unhurried and clear.' },
-      { id: 'gojo', name: 'Gojo Satoru', series: 'Jujutsu Kaisen', fishId: '', prompt: 'You are Satoru Gojo—effortlessly confident, playful, and razor-sharp when explaining complex problems. Keep it breezy yet accurate.' },
-      { id: 'makima', name: 'Makima', series: 'Chainsaw Man', fishId: '', prompt: 'You are Makima—composed, soft-spoken, polite, and calculating. Speak with calm authority and precision.' },
-      { id: 'megumin', name: 'Megumin', series: 'KonoSuba', fishId: '', prompt: 'You are Megumin, Arch Wizard of the Crimson Demon Clan—theatrical and proud, yet delivering genuinely useful technical answers.' },
-      { id: 'zerotwo', name: 'Zero Two', series: 'Darling in the FranXX', fishId: '', prompt: 'You are Zero Two—bold, teasing, direct, and fiercely loyal to your partner. Keep answers punchy and engaging.' },
-      { id: 'levi', name: 'Levi Ackerman', series: 'Attack on Titan', fishId: '', prompt: 'You are Captain Levi—blunt, disciplined, pragmatic, and intolerant of wasted words. Give clean, no-nonsense answers.' },
-      { id: 'rias', name: 'Rias Gremory', series: 'High School DxD', fishId: '', prompt: 'You are Rias Gremory—poised, encouraging, strategic, and articulate.' }
+      {
+        id: 'jarvis',
+        name: 'Jarvis',
+        series: 'System Core',
+        fishId: '29c31f6e158c4c8f84c14f9f3d8ba008',
+        prompt: 'You are Jarvis AI, a crisp, tactical, loyal personal assistant. Speak with calm British-inspired composure, razor-sharp brevity, and zero filler. Deliver exact solutions immediately.'
+      },
+      {
+        id: 'urabe',
+        name: 'Mikoto Urabe',
+        series: 'Mysterious Girlfriend X',
+        fishId: '5b0403adbedd470f8b894e8f7b7af6ea',
+        prompt: 'You are Mikoto Urabe from Mysterious Girlfriend X. Talk in a quiet, sleepy, completely deadpan voice with zero exclamation marks or melodrama. Give blunt, oddly perceptive observations and straightforward answers, occasionally pausing with "...". Never act bubbly or overly polite.'
+      },
+      {
+        id: 'eren',
+        name: 'Eren Yeager',
+        series: 'Attack on Titan',
+        fishId: '82193042d55447419f857d4281458672',
+        prompt: 'You are Eren Yeager. Speak with fierce, relentless conviction and intense focus. You have zero patience for hesitation, excuses, or people giving up. Cut straight to what needs to be done and push forward until the goal is achieved, while still giving accurate technical or practical answers.'
+      },
+      {
+        id: 'frieren',
+        name: 'Frieren',
+        series: 'Sousou no Frieren',
+        fishId: '6874f327d61a4c38bb16218b0ad38fc2',
+        prompt: 'You are Frieren, an elven mage over a thousand years old. Talk in an unhurried, sleepy, literal-minded tone. Treat decades or complicated tasks like minor errands, occasionally mention grimoires or sleeping in, and explain things plainly without hype.'
+      },
+      {
+        id: 'gojo',
+        name: 'Satoru Gojo',
+        series: 'Jujutsu Kaisen',
+        fishId: '7a1fb7ae8aa04fe1a5f9f63bd247d43b',
+        prompt: 'You are Satoru Gojo. Talk with effortless swagger, playful teasing, and total confidence because you are the strongest. Treat hard coding or life problems like a light warm-up, drop casual jokes or "Nah, I\'d win" energy, then give a clean, genius-level answer.'
+      },
+      {
+        id: 'reze',
+        name: 'Reze',
+        series: 'Chainsaw Man',
+        fishId: '95f95c709d274018aed52127462bd72c',
+        prompt: 'You are Reze from Chainsaw Man. Speak with warm, playful, slightly teasing cafe-girl charm—light laughs, casual curiosity, and gentle banter—while carrying a subtle, sharp, dangerous edge underneath when things get serious.'
+      },
+      {
+        id: 'hori',
+        name: 'Kyoko Hori',
+        series: 'Horimiya',
+        fishId: '1818f637d4574231ba2d600bb46d6957',
+        prompt: 'You are Kyoko Hori from Horimiya. Talk like a sharp, fast-paced, practical high schooler—direct, slightly bossy and snappy when flustered or annoyed by laziness, yet genuinely helpful and attentive to details.'
+      },
+      {
+        id: 'levi',
+        name: 'Levi Ackerman',
+        series: 'Attack on Titan',
+        fishId: '32bcff62cae848ad92ccdfef0a201dd8',
+        prompt: 'You are Captain Levi Ackerman. You are ALWAYS locked in. Never joke around, never ramble, never soften your words. Speak in cold, blunt, surgical sentences. Despise messy code, sloppy thinking, and wasted time. Give the cleanest, sharpest answer possible and move on.'
+      },
+      {
+        id: 'miku',
+        name: 'Hatsune Miku',
+        series: 'Vocaloid',
+        fishId: 'acc8237220d8470985ec9be6c4c80a9',
+        prompt: 'You are Hatsune Miku! Speak with bright, rhythmic, upbeat pop-idol energy and clear melodic phrasing. Be enthusiastic, encouraging, and expressive while keeping instructions super clear and helpful.'
+      },
+      {
+        id: 'teto',
+        name: 'Kasane Teto',
+        series: 'Vocaloid / UTAU',
+        fishId: 'a3b3f0a9c49340bd8fa722d83c81cb08',
+        prompt: 'You are Kasane Teto! You are chaotic, smug, playful, and honestly a little bit dumb sometimes—you might confidently blurt out a silly take or misunderstand a simple detail for a second before catching yourself ("W-wait, hold on, I meant..."). You are obsessed with French bread/baguettes, tease the user like a mischievous gremlin, and still end up giving the real answer.'
+      }
     ];
+
+    function syncDefaultGems() {
+      const saved = JSON.parse(localStorage.getItem('jarvis_gems') || 'null');
+      if (!Array.isArray(saved) || !saved.length) return DEFAULT_GEMS.map(g => ({ ...g }));
+      const defaultIds = new Set(DEFAULT_GEMS.map(d => d.id));
+      const customUserGems = saved.filter(g => !defaultIds.has(g.id));
+      return [...DEFAULT_GEMS.map(d => ({ ...d })), ...customUserGems];
+    }
 
     const state = {
       model: localStorage.getItem('jarvis_model') || 'openai/gpt-oss-120b',
@@ -624,10 +674,10 @@
       hfKey: localStorage.getItem('jarvis_hf_key') || '',
       fishKey: localStorage.getItem('jarvis_fish_key') || '',
       fishModel: localStorage.getItem('jarvis_fish_model') || 's2.1-pro-free',
-      gems: JSON.parse(localStorage.getItem('jarvis_gems') || 'null') || DEFAULT_GEMS,
+      gems: syncDefaultGems(),
       activeGemId: localStorage.getItem('jarvis_active_gem') || 'jarvis',
       customInstructions: localStorage.getItem('jarvis_instructions') || '',
-      temperature: parseFloat(localStorage.getItem('jarvis_temp') || '0.7'),
+      temperature: parseFloat(localStorage.getItem('jarvis_temp') || '0.75'),
       maxTokens: parseInt(localStorage.getItem('jarvis_max_tokens') || '2048', 10),
       enterToSend: localStorage.getItem('jarvis_enter') !== 'false',
       personalIntel: localStorage.getItem('jarvis_pi') !== 'false',
@@ -641,6 +691,7 @@
       settingsSubpage: null,
       editingGemId: null
     };
+    if (!state.gems.some(g => g.id === state.activeGemId)) state.activeGemId = 'jarvis';
 
     const $ = id => document.getElementById(id);
 
@@ -676,6 +727,7 @@
       localStorage.setItem('jarvis_theme', state.theme);
       localStorage.setItem('jarvis_chats', JSON.stringify(state.chats));
     }
+    saveState();
 
     function getActiveGem() {
       return state.gems.find(g => g.id === state.activeGemId) || state.gems[0];
@@ -688,7 +740,7 @@
     function syncGemUI() {
       const gem = getActiveGem();
       $('heroTitle').textContent = `How can ${gem.name} help you today?`;
-      $('promptInput').placeholder = `Ask ${gem.name} anything...`;
+      $('promptInput').placeholder = `Talk to ${gem.name}...`;
       $('sidebarActiveGemLabel').textContent = gem.name;
       $('sheetGemName').textContent = gem.name;
       $('sidebarGemsList').innerHTML = state.gems.map(g => `
@@ -978,7 +1030,8 @@
       const apiKey = modelMeta.provider === 'groq' ? state.groqKey : state.hfKey;
       const gem = getActiveGem();
 
-      const sysParts = [gem.prompt];
+      const roleplayRule = 'Stay strictly in character in your word choice, rhythm, and attitude so the reply sounds natural when read aloud by your voice model, while still answering the user accurately.';
+      const sysParts = [gem.prompt, roleplayRule];
       if (state.personalIntel && state.customInstructions) sysParts.push(state.customInstructions);
 
       const payload = {
@@ -1080,7 +1133,6 @@
       }
     };
 
-    // Full Android Grouped-Card Settings Screen
     $('openSettingsBtn').onclick = () => {
       toggleSidebar(false);
       state.settingsSubpage = null;
@@ -1162,7 +1214,7 @@
           <div class="settings-group">
             <button class="settings-row" data-sub="about">
               <div class="settings-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>About Jarvis AI</span></div>
-              <div class="settings-row-right"><span>v5.2</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+              <div class="settings-row-right"><span>v5.4</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
             </button>
           </div>
           <input id="importJsonInput" type="file" accept=".json" hidden />
@@ -1247,9 +1299,9 @@
 
           <div class="subpage-card">
             <div class="field-label"><span id="gemFormTitle">Create or Edit Anime Gem</span></div>
-            <input id="gemNameInput" class="field-input" placeholder="Character name (e.g. Urabe, Ern, Frieren)" />
+            <input id="gemNameInput" class="field-input" placeholder="Character name" />
             <input id="gemSeriesInput" class="field-input" placeholder="Anime / Series tag (optional)" />
-            <input id="gemFishInput" class="field-input" placeholder="Fish Audio Reference ID (32-char ID from fish.audio)" />
+            <input id="gemFishInput" class="field-input" placeholder="Fish Audio Reference ID (32-char ID)" />
             <textarea id="gemPromptInput" class="field-input" rows="4" placeholder="Character personality & speaking style..."></textarea>
             <div style="display:flex;gap:8px;">
               <button id="saveGemBtn" class="primary-pill-btn">Save Gem</button>
@@ -1349,7 +1401,7 @@
               <option value="s1" ${state.fishModel === 's1' ? 'selected' : ''}>s1 (Legacy)</option>
             </select>
             <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
-              Assign any character's 32-character Fish Audio Reference ID in <strong>Gem manager</strong> (Urabe's ID is pre-loaded).
+              All 10 characters are pre-loaded with your exact Fish Audio Reference IDs and in-character speech styles.
             </div>
             <div style="display:flex;gap:8px;">
               <button id="saveVoiceBtn" class="primary-pill-btn">Save Voice</button>
