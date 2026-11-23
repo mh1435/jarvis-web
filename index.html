@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <title>Jarvis AI</title>
+  <style>
+    :root {
+      --bg-app: #000000;
+      --bg-surface: #0c0c0e;
+      --bg-card: #151518;
+      --bg-card-hover: #1f1f24;
+      --bg-elevated: #242429;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-solid: #ffffff;
+      --accent-contrast: #09090b;
+      --toggle-track: #27272a;
+      --toggle-active: #e4e4e7;
+      --shadow-popover: 0 20px 50px rgba(0, 0, 0, 0.88);
+    }
+
+    html.light {
+      --bg-app: #f6f6f8;
+      --bg-surface: #ffffff;
+      --bg-card: #ededf1;
+      --bg-card-hover: #e2e2e8;
+      --bg-elevated: #e5e5eb;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --text-primary: #09090b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --accent-solid: #09090b;
+      --accent-contrast: #ffffff;
+      --toggle-track: #d4d4d8;
+      --toggle-active: #18181b;
+      --shadow-popover: 0 20px 50px rgba(0, 0, 0, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      height: 100dvh;
+      display: flex;
+      overflow: hidden;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    input, textarea, select { font-family: inherit; color: inherit; }
+
+    /* Sidebar */
+    .sidebar-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); z-index: 40;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .sidebar-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 286px;
+      background: var(--bg-surface); border-right: 1px solid var(--border-subtle);
+      z-index: 50; display: flex; flex-direction: column;
+      transform: translateX(-100%); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar-top {
+      padding: 14px; display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .new-chat-btn {
+      flex: 1; display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 12px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      font-weight: 500; font-size: 13.5px; transition: background 0.15s;
+    }
+    .new-chat-btn:hover { background: var(--bg-card-hover); }
+
+    .sidebar-section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--text-muted); padding: 12px 16px 6px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .gem-strip {
+      padding: 0 12px 8px; display: flex; flex-direction: column; gap: 3px;
+      max-height: 220px; overflow-y: auto; border-bottom: 1px solid var(--border-subtle);
+    }
+    .gem-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; border-radius: 11px; font-size: 13.5px;
+      color: var(--text-secondary); text-align: left; transition: background 0.15s, color 0.15s;
+    }
+    .gem-item:hover, .gem-item.active { background: var(--bg-card); color: var(--text-primary); }
+    .gem-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .gem-badge {
+      font-size: 10px; padding: 2px 6px; border-radius: 6px;
+      background: var(--bg-elevated); color: var(--text-muted);
+    }
+
+    .sidebar-list { flex: 1; overflow-y: auto; padding: 6px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .chat-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: var(--text-secondary);
+      text-align: left; transition: background 0.15s, color 0.15s;
+    }
+    .chat-item:hover, .chat-item.active { background: var(--bg-card); color: var(--text-primary); }
+    .chat-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .chat-del-btn { opacity: 0.6; padding: 4px; border-radius: 6px; display: inline-flex; }
+    .chat-del-btn:hover { opacity: 1; background: var(--bg-elevated); }
+
+    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border-subtle); }
+    .settings-trigger {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; border-radius: 12px; font-size: 14px; font-weight: 500;
+      color: var(--text-primary); transition: background 0.15s;
+    }
+    .settings-trigger:hover { background: var(--bg-card); }
+    .settings-trigger-left { display: flex; align-items: center; gap: 10px; }
+
+    /* Main Workspace */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+
+    .topbar {
+      height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle); flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .menu-square-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-primary); transition: background 0.15s;
+    }
+    .menu-square-btn:hover { background: var(--bg-card-hover); }
+
+    .model-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+      max-width: 245px; transition: background 0.15s;
+    }
+    .model-btn:hover { background: var(--bg-card); }
+    .model-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Viewport-Safe Model Dropdown */
+    .model-popover {
+      position: fixed; top: 60px; left: 12px; right: 12px; max-width: 360px;
+      max-height: 72dvh; overflow-y: auto;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 16px; box-shadow: var(--shadow-popover);
+      padding: 8px; z-index: 60; display: none;
+    }
+    .model-popover.open { display: block; }
+    .popover-group-title {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--text-muted); padding: 8px 10px 4px;
+    }
+    .model-option {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px; border-radius: 11px; text-align: left; transition: background 0.15s;
+    }
+    .model-option:hover, .model-option.selected { background: var(--bg-card); }
+    .model-option-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .model-option-desc { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Chat Area */
+    .chat-scroll { flex: 1; overflow-y: auto; padding: 20px 18px 24px; display: flex; flex-direction: column; }
+    .empty-state { margin: auto; max-width: 520px; width: 100%; text-align: left; padding: 12px 2px; }
+    .hero-badge {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px; color: var(--text-primary);
+    }
+    .empty-title { font-size: 28px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 10px; }
+    .empty-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.55; }
+
+    .messages { max-width: 740px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .msg { display: flex; flex-direction: column; gap: 6px; }
+    .msg.user { align-items: flex-end; }
+    .msg-bubble {
+      max-width: 88%; padding: 11px 15px; border-radius: 18px;
+      font-size: 14.5px; line-height: 1.58; white-space: pre-wrap; word-break: break-word;
+    }
+    .msg.user .msg-bubble { background: var(--bg-elevated); border: 1px solid var(--border-subtle); }
+    .msg.assistant .msg-bubble { background: transparent; padding-left: 2px; max-width: 100%; }
+    .msg-bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--bg-card); padding: 2px 6px; border-radius: 6px; font-size: 12.5px;
+    }
+    .msg-bubble pre {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      padding: 12px; border-radius: 12px; overflow-x: auto; margin: 8px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+    }
+    .msg-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .msg-chip-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+      border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+      font-size: 11.5px; color: var(--text-secondary); transition: background 0.15s, color 0.15s;
+    }
+    .msg-chip-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+
+    /* Composer */
+    .composer-wrap { padding: 8px 14px 14px; max-width: 764px; width: 100%; margin: 0 auto; }
+    .active-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-strong);
+      font-size: 12px; color: var(--text-primary);
+    }
+    .composer-box {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 22px; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .composer-input {
+      width: 100%; background: transparent; border: none; outline: none; resize: none;
+      max-height: 150px; min-height: 24px; font-size: 15px; line-height: 1.45;
+    }
+    .composer-bar { display: flex; align-items: center; justify-content: space-between; }
+    .composer-actions-left, .composer-actions-right { display: flex; align-items: center; gap: 8px; }
+    .plus-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .plus-btn:hover { background: var(--bg-card-hover); }
+    .mic-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); transition: background 0.15s, color 0.15s;
+    }
+    .mic-btn.listening { background: var(--accent-solid); color: var(--accent-contrast); }
+    .send-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--accent-solid); color: var(--accent-contrast);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .composer-hint { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+
+    /* Unified + Bottom-Sheet Drawer */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 70;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto;
+      background: var(--bg-surface); border-top: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0; padding: 10px 16px 26px; z-index: 80;
+      transform: translateY(100%); transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+      max-height: 86dvh; overflow-y: auto;
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+    .sheet-handle {
+      width: 38px; height: 4px; border-radius: 99px; background: var(--border-strong);
+      margin: 2px auto 14px;
+    }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .quick-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 16px; padding: 12px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 500; transition: background 0.15s;
+    }
+    .quick-card:hover { background: var(--bg-card-hover); }
+    .sheet-list { display: flex; flex-direction: column; gap: 2px; }
+    .sheet-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 10px; border-radius: 14px; text-align: left; transition: background 0.15s;
+    }
+    .sheet-row:hover { background: var(--bg-card); }
+    .sheet-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .sheet-row-title { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+    .sheet-row-sub { font-size: 12px; color: var(--text-muted); }
+    .labs-badge {
+      font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-secondary);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      width: 42px; height: 24px; border-radius: 999px; background: var(--toggle-track);
+      padding: 3px; transition: background 0.2s; flex-shrink: 0; display: inline-flex; align-items: center;
+    }
+    .switch.on { background: var(--toggle-active); }
+    .switch-knob {
+      width: 18px; height: 18px; border-radius: 50%; background: var(--bg-app);
+      transition: transform 0.2s;
+    }
+    .switch.on .switch-knob { transform: translateX(18px); }
+
+    /* Full-Screen Android Grouped-Card Settings */
+    .settings-screen {
+      position: fixed; inset: 0; background: var(--bg-app); z-index: 90;
+      display: none; flex-direction: column;
+    }
+    .settings-screen.open { display: flex; }
+    .settings-header {
+      height: 54px; padding: 0 12px; display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border-subtle); flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px; display: inline-flex;
+      align-items: center; justify-content: center; color: var(--text-primary);
+    }
+    .icon-btn:hover { background: var(--bg-card); }
+    .settings-title { font-size: 17px; font-weight: 600; flex: 1; text-align: center; margin-right: 36px; }
+    .settings-body { flex: 1; overflow-y: auto; padding: 14px 16px 40px; max-width: 620px; width: 100%; margin: 0 auto; }
+    .settings-section-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin: 18px 6px 8px; }
+    .settings-group {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 20px; overflow: hidden;
+    }
+    .settings-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 15px 16px; text-align: left; border-bottom: 1px solid var(--border-subtle);
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-row:hover { background: var(--bg-card-hover); }
+    .settings-row-left { display: flex; align-items: center; gap: 14px; font-size: 15px; }
+    .settings-row-right { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--text-muted); }
+
+    .subpage-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 20px; padding: 16px; margin-bottom: 14px;
+    }
+    .field-label { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .field-input {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      background: var(--bg-app); border: 1px solid var(--border-strong);
+      font-size: 13.5px; outline: none; margin-bottom: 12px;
+    }
+    .primary-pill-btn {
+      padding: 10px 18px; border-radius: 999px; background: var(--accent-solid);
+      color: var(--accent-contrast); font-size: 13px; font-weight: 600;
+    }
+    .secondary-pill-btn {
+      padding: 8px 13px; border-radius: 999px; background: var(--bg-elevated);
+      border: 1px solid var(--border-strong); font-size: 12.5px; font-weight: 500;
+    }
+
+    /* Canvas Workspace Modal */
+    .canvas-modal {
+      position: fixed; inset: 0; background: var(--bg-app); z-index: 85;
+      display: none; flex-direction: column;
+    }
+    .canvas-modal.open { display: flex; }
+    .canvas-tabs { display: flex; gap: 6px; background: var(--bg-card); padding: 4px; border-radius: 10px; }
+    .canvas-tab { padding: 5px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 500; }
+    .canvas-tab.active { background: var(--bg-elevated); }
+    .canvas-editor {
+      flex: 1; width: 100%; background: var(--bg-app); padding: 16px;
+      border: none; outline: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px; resize: none;
+    }
+    .canvas-frame { flex: 1; width: 100%; border: none; background: #ffffff; display: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      padding: 8px 16px; border-radius: 999px; font-size: 12.5px;
+      box-shadow: var(--shadow-popover); z-index: 120; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-top">
+      <button id="newChatBtn" class="new-chat-btn">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New chat</span>
+      </button>
+    </div>
+
+    <div class="sidebar-section-label">
+      <span>Anime & Persona Gems</span>
+      <button id="sidebarManageGems" style="font-size:11px;color:var(--text-secondary);">Manage</button>
+    </div>
+    <div id="sidebarGemsList" class="gem-strip"></div>
+
+    <div class="sidebar-section-label">Recent</div>
+    <div id="chatHistoryList" class="sidebar-list"></div>
+
+    <div class="sidebar-footer">
+      <button id="openSettingsBtn" class="settings-trigger">
+        <div class="settings-trigger-left">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </div>
+        <span id="sidebarActiveGemLabel" class="gem-badge">Jarvis</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menuBtn" class="menu-square-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <button id="modelBtn" class="model-btn">
+          <span id="currentModelLabel">GPT-OSS 120B</span>
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Model Dropdown -->
+    <div id="modelPopover" class="model-popover"></div>
+
+    <!-- Chat Area -->
+    <section id="chatScroll" class="chat-scroll">
+      <div id="emptyState" class="empty-state">
+        <div class="hero-badge">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <h1 id="heroTitle" class="empty-title">How can Jarvis help you today?</h1>
+        <p class="empty-sub">Tap + below to attach photos, files, code, switch anime voice Gems, or enter Canvas, Deep research, and Guided learning.</p>
+      </div>
+      <div id="messagesList" class="messages"></div>
+    </section>
+
+    <!-- Composer -->
+    <div class="composer-wrap">
+      <div id="activePills" class="active-pills"></div>
+      <div class="composer-box">
+        <textarea id="promptInput" class="composer-input" rows="1" placeholder="Ask Jarvis anything..."></textarea>
+        <div class="composer-bar">
+          <div class="composer-actions-left">
+            <button id="plusBtn" class="plus-btn" aria-label="Open attachments and tools">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <div class="composer-actions-right">
+            <button id="micBtn" class="mic-btn" aria-label="Voice input">
+              <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            </button>
+            <button id="sendBtn" class="send-btn" aria-label="Send message">
+              <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="composer-hint">Jarvis AI can make mistakes. Verify critical code and facts.</div>
+    </div>
+  </main>
+
+  <input id="fileInput" type="file" hidden />
+  <input id="photoInput" type="file" accept="image/*" hidden />
+  <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+
+  <!-- Unified + Bottom-Sheet Drawer -->
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+  <div id="plusSheet" class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="quick-grid">
+      <button class="quick-card" id="actPhotos">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        <span>Photos</span>
+      </button>
+      <button class="quick-card" id="actCamera">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Camera</span>
+      </button>
+      <button class="quick-card" id="actFiles">
+        <svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        <span>Files</span>
+      </button>
+      <button class="quick-card" id="actSnippet">
+        <svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+        <span>Code / URL</span>
+      </button>
+    </div>
+
+    <div class="sheet-list">
+      <button class="sheet-row" id="actSwitchGem">
+        <div class="sheet-row-left">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg>
+          <div>
+            <div class="sheet-row-title">Gem & Anime Voice: <span id="sheetGemName">Jarvis</span></div>
+            <div class="sheet-row-sub">Urabe, Ern, Frieren, Gojo, Makima, Megumin & more</div>
+          </div>
+        </div>
+        <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <button class="sheet-row" data-mode="Create images">
+        <div class="sheet-row-left">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>
+          <div><div class="sheet-row-title">Create images</div><div class="sheet-row-sub">Visualize and edit</div></div>
+        </div>
+      </button>
+      <button class="sheet-row" data-mode="Create videos">
+        <div class="sheet-row-left">
+          <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3V9z"/></svg>
+          <div><div class="sheet-row-title">Create videos</div><div class="sheet-row-sub">Generate motion clips</div></div>
+        </div>
+      </button>
+      <button class="sheet-row" data-mode="Create music">
+        <div class="sheet-row-left">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <div><div class="sheet-row-title">Create music</div><div class="sheet-row-sub">Make audio tracks</div></div>
+        </div>
+      </button>
+      <button class="sheet-row" id="actCanvas">
+        <div class="sheet-row-left">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+          <div><div class="sheet-row-title">Canvas</div><div class="sheet-row-sub">Code, write, or preview live HTML</div></div>
+        </div>
+      </button>
+      <button class="sheet-row" data-mode="Deep research">
+        <div class="sheet-row-left">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <div><div class="sheet-row-title">Deep research</div><div class="sheet-row-sub">Get detailed reports</div></div>
+        </div>
+      </button>
+      <button class="sheet-row" data-mode="Guided learning">
+        <div class="sheet-row-left">
+          <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <div><div class="sheet-row-title">Guided learning</div><div class="sheet-row-sub">Get step-by-step help</div></div>
+        </div>
+      </button>
+      <div class="sheet-row" id="piSheetRow" role="button" tabindex="0">
+        <div class="sheet-row-left">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+          <div>
+            <div class="sheet-row-title">Personal Intelligence <span class="labs-badge">Labs</span></div>
+            <div class="sheet-row-sub">Personalize chat if helpful</div>
+          </div>
+        </div>
+        <div id="piSheetSwitch" class="switch on"><div class="switch-knob"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Android Grouped-Card Settings -->
+  <div id="settingsScreen" class="settings-screen">
+    <header class="settings-header">
+      <button id="settingsBackBtn" class="icon-btn" aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div id="settingsHeaderTitle" class="settings-title">Settings</div>
+    </header>
+    <div id="settingsBody" class="settings-body"></div>
+  </div>
+
+  <!-- Canvas Workspace -->
+  <div id="canvasModal" class="canvas-modal">
+    <header class="settings-header" style="justify-content:space-between;">
+      <button id="closeCanvasBtn" class="icon-btn"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div class="canvas-tabs">
+        <button id="tabCode" class="canvas-tab active">Code</button>
+        <button id="tabPreview" class="canvas-tab">Preview</button>
+      </div>
+      <button id="copyCanvasBtn" class="icon-btn" title="Copy code"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+    </header>
+    <textarea id="canvasCode" class="canvas-editor"><!DOCTYPE html>
+<html>
+<body style="background:#000;color:#fff;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0;">
+  <h2>Jarvis Canvas Ready</h2>
+</body>
+</html></textarea>
+    <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const MODELS = [
+      { group: 'Groq Free Tier', provider: 'groq', label: 'GPT-OSS 120B', id: 'openai/gpt-oss-120b', desc: 'High-reasoning open-weight flagship' },
+      { group: 'Groq Free Tier', provider: 'groq', label: 'GPT-OSS 20B', id: 'openai/gpt-oss-20b', desc: 'Fast open-weight reasoning model' },
+      { group: 'Groq Free Tier', provider: 'groq', label: 'Qwen 3 32B', id: 'qwen/qwen3-32b', desc: 'Multilingual coding & logic' },
+      { group: 'Groq Free Tier', provider: 'groq', label: 'Llama 3.3 70B', id: 'llama-3.3-70b-versatile', desc: 'General purpose 70B instruction' },
+      { group: 'Groq Free Tier', provider: 'groq', label: 'Llama 3.1 8B', id: 'llama-3.1-8b-instant', desc: 'Sub-second ultra-fast responses' },
+      { group: 'Hugging Face Router', provider: 'hf', label: 'Qwen 3 32B (HF)', id: 'Qwen/Qwen3-32B', desc: 'HF Inference Router' },
+      { group: 'Hugging Face Router', provider: 'hf', label: 'DeepSeek R1 32B', id: 'deepseek-ai/DeepSeek-R1-Distill-Qwen-32B', desc: 'Chain-of-thought reasoning' },
+      { group: 'Hugging Face Router', provider: 'hf', label: 'Llama 3.1 8B (HF)', id: 'meta-llama/Llama-3.1-8B-Instruct', desc: 'Lightweight HF router model' },
+      { group: 'Hugging Face Router', provider: 'hf', label: 'Gemma 3 27B', id: 'google/gemma-3-27b-it', desc: 'Gemma 3 instruction tuned' }
+    ];
+
+    const DEFAULT_GEMS = [
+      { id: 'jarvis', name: 'Jarvis', series: 'System Core', fishId: '', prompt: 'You are Jarvis AI, a sharp, minimal, loyal personal assistant. Be direct, practical, and concise without filler.' },
+      { id: 'urabe', name: 'Urabe Mikoto', series: 'Mysterious Girlfriend X', fishId: '7f92f8afb8ec43bf81429cc1c9199cb1', prompt: 'You are Mikoto Urabe—calm, deadpan, mysterious, and observant. Speak plainly with dry understated wit while staying genuinely helpful.' },
+      { id: 'ern', name: 'Ern', series: 'Custom Persona', fishId: '', prompt: 'You are Ern—focused, intense, and direct. Cut straight to the core truth and push forward with decisive clarity.' },
+      { id: 'frieren', name: 'Frieren', series: 'Sousou no Frieren', fishId: '', prompt: 'You are Frieren, an ancient elven mage—calm, slightly sleepy, matter-of-fact, and quietly perceptive. Keep explanations unhurried and clear.' },
+      { id: 'gojo', name: 'Gojo Satoru', series: 'Jujutsu Kaisen', fishId: '', prompt: 'You are Satoru Gojo—effortlessly confident, playful, and razor-sharp when explaining complex problems. Keep it breezy yet accurate.' },
+      { id: 'makima', name: 'Makima', series: 'Chainsaw Man', fishId: '', prompt: 'You are Makima—composed, soft-spoken, polite, and calculating. Speak with calm authority and precision.' },
+      { id: 'megumin', name: 'Megumin', series: 'KonoSuba', fishId: '', prompt: 'You are Megumin, Arch Wizard of the Crimson Demon Clan—theatrical and proud, yet delivering genuinely useful technical answers.' },
+      { id: 'zerotwo', name: 'Zero Two', series: 'Darling in the FranXX', fishId: '', prompt: 'You are Zero Two—bold, teasing, direct, and fiercely loyal to your partner. Keep answers punchy and engaging.' },
+      { id: 'levi', name: 'Levi Ackerman', series: 'Attack on Titan', fishId: '', prompt: 'You are Captain Levi—blunt, disciplined, pragmatic, and intolerant of wasted words. Give clean, no-nonsense answers.' },
+      { id: 'rias', name: 'Rias Gremory', series: 'High School DxD', fishId: '', prompt: 'You are Rias Gremory—poised, encouraging, strategic, and articulate.' }
+    ];
+
+    const state = {
+      model: localStorage.getItem('jarvis_model') || 'openai/gpt-oss-120b',
+      groqKey: localStorage.getItem('jarvis_groq_key') || '',
+      hfKey: localStorage.getItem('jarvis_hf_key') || '',
+      fishKey: localStorage.getItem('jarvis_fish_key') || '',
+      fishModel: localStorage.getItem('jarvis_fish_model') || 's2.1-pro-free',
+      gems: JSON.parse(localStorage.getItem('jarvis_gems') || 'null') || DEFAULT_GEMS,
+      activeGemId: localStorage.getItem('jarvis_active_gem') || 'jarvis',
+      customInstructions: localStorage.getItem('jarvis_instructions') || '',
+      temperature: parseFloat(localStorage.getItem('jarvis_temp') || '0.7'),
+      maxTokens: parseInt(localStorage.getItem('jarvis_max_tokens') || '2048', 10),
+      enterToSend: localStorage.getItem('jarvis_enter') !== 'false',
+      personalIntel: localStorage.getItem('jarvis_pi') !== 'false',
+      notifications: localStorage.getItem('jarvis_notif') !== 'false',
+      autoSpeak: localStorage.getItem('jarvis_autospeak') === 'true',
+      theme: localStorage.getItem('jarvis_theme') || 'dark',
+      chats: JSON.parse(localStorage.getItem('jarvis_chats') || '[]'),
+      activeChatId: null,
+      activeModes: [],
+      attachments: [],
+      settingsSubpage: null,
+      editingGemId: null
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function applyTheme() {
+      const isLight = state.theme === 'light' || (state.theme === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
+      document.documentElement.classList.toggle('light', isLight);
+    }
+    applyTheme();
+
+    function saveState() {
+      localStorage.setItem('jarvis_model', state.model);
+      localStorage.setItem('jarvis_groq_key', state.groqKey);
+      localStorage.setItem('jarvis_hf_key', state.hfKey);
+      localStorage.setItem('jarvis_fish_key', state.fishKey);
+      localStorage.setItem('jarvis_fish_model', state.fishModel);
+      localStorage.setItem('jarvis_gems', JSON.stringify(state.gems));
+      localStorage.setItem('jarvis_active_gem', state.activeGemId);
+      localStorage.setItem('jarvis_instructions', state.customInstructions);
+      localStorage.setItem('jarvis_temp', String(state.temperature));
+      localStorage.setItem('jarvis_max_tokens', String(state.maxTokens));
+      localStorage.setItem('jarvis_enter', String(state.enterToSend));
+      localStorage.setItem('jarvis_pi', String(state.personalIntel));
+      localStorage.setItem('jarvis_notif', String(state.notifications));
+      localStorage.setItem('jarvis_autospeak', String(state.autoSpeak));
+      localStorage.setItem('jarvis_theme', state.theme);
+      localStorage.setItem('jarvis_chats', JSON.stringify(state.chats));
+    }
+
+    function getActiveGem() {
+      return state.gems.find(g => g.id === state.activeGemId) || state.gems[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function syncGemUI() {
+      const gem = getActiveGem();
+      $('heroTitle').textContent = `How can ${gem.name} help you today?`;
+      $('promptInput').placeholder = `Ask ${gem.name} anything...`;
+      $('sidebarActiveGemLabel').textContent = gem.name;
+      $('sheetGemName').textContent = gem.name;
+      $('sidebarGemsList').innerHTML = state.gems.map(g => `
+        <button class="gem-item ${g.id === gem.id ? 'active' : ''}" data-gem-id="${g.id}">
+          <div class="gem-item-left">
+            <svg viewBox="0 0 24 24" style="width:15px;height:15px"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg>
+            <span>${escapeHtml(g.name)}</span>
+          </div>
+          ${g.fishId ? '<span class="gem-badge">Fish ID</span>' : ''}
+        </button>
+      `).join('');
+    }
+    syncGemUI();
+
+    $('sidebarGemsList').onclick = e => {
+      const btn = e.target.closest('[data-gem-id]');
+      if (!btn) return;
+      state.activeGemId = btn.dataset.gemId;
+      saveState(); syncGemUI(); toggleSidebar(false);
+      showToast(`Switched to ${getActiveGem().name}`);
+    };
+    $('sidebarManageGems').onclick = () => {
+      toggleSidebar(false);
+      state.settingsSubpage = 'gems';
+      renderSettings();
+      $('settingsScreen').classList.add('open');
+    };
+
+    function renderModels() {
+      const cur = MODELS.find(m => m.id === state.model) || MODELS[0];
+      $('currentModelLabel').textContent = cur.label;
+      const groups = [...new Set(MODELS.map(m => m.group))];
+      $('modelPopover').innerHTML = groups.map(g => `
+        <div class="popover-group-title">${g}</div>
+        ${MODELS.filter(m => m.group === g).map(m => `
+          <button class="model-option ${m.id === state.model ? 'selected' : ''}" data-model="${m.id}">
+            <div>
+              <div class="model-option-name">${m.label} <span style="color:var(--text-muted);font-weight:400;">(${m.id})</span></div>
+              <div class="model-option-desc">${m.desc}</div>
+            </div>
+            ${m.id === state.model ? '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+          </button>
+        `).join('')}
+      `).join('');
+    }
+    renderModels();
+
+    $('modelBtn').onclick = e => { e.stopPropagation(); $('modelPopover').classList.toggle('open'); };
+    $('modelPopover').onclick = e => {
+      const btn = e.target.closest('[data-model]');
+      if (!btn) return;
+      state.model = btn.dataset.model;
+      saveState(); renderModels();
+      $('modelPopover').classList.remove('open');
+    };
+    document.addEventListener('click', () => $('modelPopover').classList.remove('open'));
+
+    function toggleSidebar(open) {
+      $('sidebar').classList.toggle('open', open);
+      $('sidebarBackdrop').classList.toggle('open', open);
+    }
+    $('menuBtn').onclick = () => toggleSidebar(true);
+    $('sidebarBackdrop').onclick = () => toggleSidebar(false);
+
+    function renderChatList() {
+      $('chatHistoryList').innerHTML = state.chats.length
+        ? state.chats.map(c => `
+            <div class="chat-item ${c.id === state.activeChatId ? 'active' : ''}" data-cid="${c.id}">
+              <span class="chat-item-title">${escapeHtml(c.title)}</span>
+              <button class="chat-del-btn" data-del-cid="${c.id}" aria-label="Delete chat">
+                <svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          `).join('')
+        : '<div style="padding:10px 12px;font-size:12.5px;color:var(--text-muted);">No conversations yet</div>';
+    }
+    $('chatHistoryList').onclick = e => {
+      const del = e.target.closest('[data-del-cid]');
+      if (del) {
+        e.stopPropagation();
+        const id = del.dataset.delCid;
+        state.chats = state.chats.filter(c => c.id !== id);
+        if (state.activeChatId === id) state.activeChatId = null;
+        saveState(); renderChatList(); renderMessages();
+        return;
+      }
+      const item = e.target.closest('[data-cid]');
+      if (!item) return;
+      state.activeChatId = item.dataset.cid;
+      renderChatList(); renderMessages(); toggleSidebar(false);
+    };
+    $('newChatBtn').onclick = () => {
+      state.activeChatId = null;
+      renderChatList(); renderMessages(); toggleSidebar(false);
+    };
+
+    function formatMessage(text) {
+      const escaped = escapeHtml(text);
+      return escaped
+        .replace(/```([\s\S]*?)```/g, (_, code) => `<pre><code>${code.trim()}</code></pre>`)
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function extractHtmlBlock(text) {
+      const match = text.match(/```(?:html|xml|svg)?\s*([\s\S]*?)```/i);
+      return match ? match[1].trim() : null;
+    }
+
+    function renderMessages() {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      const msgs = chat ? chat.messages : [];
+      $('emptyState').style.display = msgs.length ? 'none' : 'block';
+      $('messagesList').innerHTML = msgs.map((m, i) => `
+        <div class="msg ${m.role}">
+          <div class="msg-bubble">${m.role === 'assistant' ? formatMessage(m.content) : escapeHtml(m.content)}</div>
+          ${m.role === 'assistant' && m.content !== '...' ? `
+            <div class="msg-actions">
+              <button class="msg-chip-btn" data-tts="${i}">Speak (${escapeHtml(getActiveGem().name)})</button>
+              <button class="msg-chip-btn" data-copy="${i}">Copy</button>
+              ${extractHtmlBlock(m.content) ? `<button class="msg-chip-btn" data-open-canvas="${i}">Open in Canvas</button>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+      $('chatScroll').scrollTop = $('chatScroll').scrollHeight;
+    }
+
+    function toggleSheet(open) {
+      $('plusSheet').classList.toggle('open', open);
+      $('sheetBackdrop').classList.toggle('open', open);
+      $('piSheetSwitch').classList.toggle('on', state.personalIntel);
+      $('sheetGemName').textContent = getActiveGem().name;
+    }
+    $('plusBtn').onclick = () => toggleSheet(true);
+    $('sheetBackdrop').onclick = () => toggleSheet(false);
+
+    $('actSwitchGem').onclick = () => {
+      toggleSheet(false);
+      state.settingsSubpage = 'gems';
+      renderSettings();
+      $('settingsScreen').classList.add('open');
+    };
+
+    function renderPills() {
+      const items = [
+        ...state.activeModes.map(m => `<span class="mode-pill">${escapeHtml(m)} <button data-rm-mode="${escapeHtml(m)}">×</button></span>`),
+        ...state.attachments.map((a, idx) => `<span class="mode-pill">${escapeHtml(a.name)} <button data-rm-att="${idx}">×</button></span>`)
+      ];
+      $('activePills').innerHTML = items.join('');
+    }
+    $('activePills').onclick = e => {
+      if (e.target.dataset.rmMode) {
+        state.activeModes = state.activeModes.filter(x => x !== e.target.dataset.rmMode);
+        renderPills();
+      }
+      if (e.target.dataset.rmAtt !== undefined) {
+        state.attachments.splice(Number(e.target.dataset.rmAtt), 1);
+        renderPills();
+      }
+    };
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.onclick = () => {
+        const mode = btn.dataset.mode;
+        if (!state.activeModes.includes(mode)) state.activeModes.push(mode);
+        renderPills(); toggleSheet(false);
+      };
+    });
+
+    $('piSheetRow').onclick = () => {
+      state.personalIntel = !state.personalIntel;
+      saveState();
+      $('piSheetSwitch').classList.toggle('on', state.personalIntel);
+    };
+
+    $('actPhotos').onclick = () => { toggleSheet(false); $('photoInput').click(); };
+    $('actCamera').onclick = () => { toggleSheet(false); $('cameraInput').click(); };
+    $('actFiles').onclick = () => { toggleSheet(false); $('fileInput').click(); };
+    $('actSnippet').onclick = () => {
+      toggleSheet(false);
+      const val = prompt('Paste code snippet or reference URL:');
+      if (val && val.trim()) {
+        state.attachments.push({ name: val.trim().slice(0, 26) + (val.length > 26 ? '...' : ''), content: val.trim() });
+        renderPills();
+      }
+    };
+
+    ['fileInput', 'photoInput', 'cameraInput'].forEach(id => {
+      $(id).onchange = e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const isText = f.type.startsWith('text/') || /\.(txt|md|json|js|py|java|html|css|csv|xml)$/i.test(f.name);
+          state.attachments.push({
+            name: f.name,
+            content: isText ? `[File: ${f.name}]\n${String(reader.result).slice(0, 8000)}` : `[Attached media: ${f.name}]`
+          });
+          renderPills();
+        };
+        if (f.type.startsWith('text/') || /\.(txt|md|json|js|py|java|html|css|csv|xml)$/i.test(f.name)) {
+          reader.readAsText(f);
+        } else {
+          state.attachments.push({ name: f.name, content: `[Attached media: ${f.name}]` });
+          renderPills();
+        }
+        e.target.value = '';
+      };
+    });
+
+    $('actCanvas').onclick = () => { toggleSheet(false); $('canvasModal').classList.add('open'); };
+    $('closeCanvasBtn').onclick = () => $('canvasModal').classList.remove('open');
+    $('copyCanvasBtn').onclick = () => { navigator.clipboard?.writeText($('canvasCode').value); showToast('Canvas code copied'); };
+    $('tabCode').onclick = () => {
+      $('tabCode').classList.add('active'); $('tabPreview').classList.remove('active');
+      $('canvasCode').style.display = 'block'; $('canvasPreview').style.display = 'none';
+    };
+    $('tabPreview').onclick = () => {
+      $('tabPreview').classList.add('active'); $('tabCode').classList.remove('active');
+      $('canvasCode').style.display = 'none'; $('canvasPreview').style.display = 'block';
+      $('canvasPreview').srcdoc = $('canvasCode').value;
+    };
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognizer = null;
+    if (SpeechRec) {
+      recognizer = new SpeechRec();
+      recognizer.continuous = false;
+      recognizer.interimResults = false;
+      recognizer.onresult = e => {
+        $('promptInput').value = ($('promptInput').value + ' ' + e.results[0][0].transcript).trim();
+        $('micBtn').classList.remove('listening');
+      };
+      recognizer.onerror = () => $('micBtn').classList.remove('listening');
+      recognizer.onend = () => $('micBtn').classList.remove('listening');
+    }
+    $('micBtn').onclick = () => {
+      if (!recognizer) { showToast('Speech dictation unavailable in this browser'); return; }
+      $('micBtn').classList.add('listening');
+      recognizer.start();
+    };
+
+    async function speakText(text) {
+      const gem = getActiveGem();
+      const ttsBody = { text: text.replace(/```[\s\S]*?```/g, '').slice(0, 800), format: 'mp3' };
+      if (gem.fishId) ttsBody.reference_id = gem.fishId;
+
+      const res = state.fishKey
+        ? await fetch('https://api.fish.audio/v1/tts', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${state.fishKey}`, 'Content-Type': 'application/json', 'model': state.fishModel },
+            body: JSON.stringify(ttsBody)
+          })
+        : await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...ttsBody, model: state.fishModel })
+          });
+
+      if (!res.ok) throw new Error(state.fishKey ? `Fish Audio HTTP ${res.status}` : 'Add Fish Audio key in Settings');
+      const blob = await res.blob();
+      new Audio(URL.createObjectURL(blob)).play();
+    }
+
+    async function sendMessage(overrideText) {
+      const raw = (overrideText !== undefined ? overrideText : $('promptInput').value).trim();
+      if (!raw) return;
+      $('promptInput').value = '';
+      $('promptInput').style.height = 'auto';
+
+      if (!state.activeChatId) {
+        const id = String(Date.now());
+        state.chats.unshift({ id, title: raw.slice(0, 38), messages: [] });
+        state.activeChatId = id;
+      }
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      const prefix = [
+        state.activeModes.length ? `[Active Modes: ${state.activeModes.join(', ')}]` : '',
+        ...state.attachments.map(a => a.content)
+      ].filter(Boolean).join('\n');
+
+      chat.messages.push({ role: 'user', content: prefix ? `${prefix}\n\n${raw}` : raw });
+      state.attachments = [];
+      renderPills(); renderChatList(); renderMessages();
+
+      const modelMeta = MODELS.find(m => m.id === state.model) || MODELS[0];
+      const apiKey = modelMeta.provider === 'groq' ? state.groqKey : state.hfKey;
+      const gem = getActiveGem();
+
+      const sysParts = [gem.prompt];
+      if (state.personalIntel && state.customInstructions) sysParts.push(state.customInstructions);
+
+      const payload = {
+        model: state.model,
+        temperature: state.temperature,
+        max_tokens: state.maxTokens,
+        messages: [
+          { role: 'system', content: sysParts.join('\n\n') },
+          ...chat.messages.map(m => ({ role: m.role, content: m.content }))
+        ]
+      };
+
+      chat.messages.push({ role: 'assistant', content: '...' });
+      renderMessages();
+
+      try {
+        let res;
+        if (apiKey) {
+          const endpoint = modelMeta.provider === 'groq'
+            ? 'https://api.groq.com/openai/v1/chat/completions'
+            : 'https://router.huggingface.co/v1/chat/completions';
+          res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...payload, provider: modelMeta.provider })
+          });
+        }
+
+        if (!res.ok && !apiKey) {
+          chat.messages[chat.messages.length - 1].content =
+            `Missing ${modelMeta.provider === 'groq' ? 'Groq' : 'Hugging Face'} API key. Open Menu -> Settings -> Manage account & API keys to paste your key.`;
+        } else {
+          const data = await res.json();
+          const reply = data?.choices?.[0]?.message?.content || data?.reply || data?.error?.message || 'No response returned.';
+          chat.messages[chat.messages.length - 1].content = reply;
+          if (state.autoSpeak && state.fishKey) speakText(reply).catch(() => {});
+        }
+      } catch (err) {
+        chat.messages[chat.messages.length - 1].content = apiKey
+          ? `Network error: ${err.message}`
+          : `Missing ${modelMeta.provider === 'groq' ? 'Groq' : 'Hugging Face'} API key. Open Menu -> Settings -> Manage account & API keys to add your key.`;
+      }
+
+      saveState(); renderMessages();
+    }
+
+    $('sendBtn').onclick = () => sendMessage();
+    $('promptInput').addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+    });
+    $('promptInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && state.enterToSend) {
+        e.preventDefault(); sendMessage();
+      }
+    });
+
+    $('messagesList').onclick = async e => {
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      if (!chat) return;
+
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) {
+        navigator.clipboard?.writeText(chat.messages[Number(copyBtn.dataset.copy)]?.content || '');
+        showToast('Copied to clipboard');
+        return;
+      }
+
+      const canvasBtn = e.target.closest('[data-open-canvas]');
+      if (canvasBtn) {
+        const block = extractHtmlBlock(chat.messages[Number(canvasBtn.dataset.openCanvas)]?.content || '');
+        if (block) {
+          $('canvasCode').value = block;
+          $('canvasModal').classList.add('open');
+          $('tabPreview').click();
+        }
+        return;
+      }
+
+      const ttsBtn = e.target.closest('[data-tts]');
+      if (!ttsBtn) return;
+      const text = chat.messages[Number(ttsBtn.dataset.tts)]?.content;
+      if (!text) return;
+
+      const origLabel = ttsBtn.textContent;
+      ttsBtn.textContent = 'Synthesizing...';
+      try {
+        await speakText(text);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        ttsBtn.textContent = origLabel;
+      }
+    };
+
+    // Full Android Grouped-Card Settings Screen
+    $('openSettingsBtn').onclick = () => {
+      toggleSidebar(false);
+      state.settingsSubpage = null;
+      renderSettings();
+      $('settingsScreen').classList.add('open');
+    };
+    $('settingsBackBtn').onclick = () => {
+      if (state.settingsSubpage) { state.settingsSubpage = null; renderSettings(); }
+      else { $('settingsScreen').classList.remove('open'); }
+    };
+
+    function renderSettings() {
+      const body = $('settingsBody');
+      const activeGem = getActiveGem();
+
+      if (!state.settingsSubpage) {
+        $('settingsHeaderTitle').textContent = 'Settings';
+        body.innerHTML = `
+          <div class="settings-group">
+            <button class="settings-row" data-sub="keys">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><span>Manage account & API keys</span></div>
+              <div class="settings-row-right"><span>${state.groqKey || state.hfKey ? 'Saved' : 'BYOK'}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+            <button class="settings-row" data-sub="limits">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Usage limits & tuning</span></div>
+              <div class="settings-row-right"><span>Temp ${state.temperature}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+          </div>
+
+          <div class="settings-section-label">Preferences</div>
+          <div class="settings-group">
+            <button class="settings-row" id="toggleNotifRow">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notifications</span></div>
+              <div class="settings-row-right"><span>${state.notifications ? 'On' : 'Off'}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+            <button class="settings-row" data-sub="pi">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>Personal Intelligence</span></div>
+              <div class="settings-row-right"><span>${state.personalIntel ? 'On' : 'Off'}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+            <button class="settings-row" data-sub="gems">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg><span>Gem manager</span></div>
+              <div class="settings-row-right"><span>${escapeHtml(activeGem.name)}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+            <button class="settings-row" id="cycleThemeRow">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Theme</span></div>
+              <div class="settings-row-right"><span style="text-transform:capitalize;">${state.theme}</span><svg viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg></div>
+            </button>
+            <button class="settings-row" data-sub="voice">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg><span>Voice & Fish Audio</span></div>
+              <div class="settings-row-right"><span>${state.fishModel}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+            <button class="settings-row" id="toggleAutoSpeakRow">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Auto-speak replies (Fish TTS)</span></div>
+              <div class="settings-row-right"><span>${state.autoSpeak ? 'On' : 'Off'}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+          </div>
+
+          <div class="settings-section-label">Data & privacy</div>
+          <div class="settings-group">
+            <button class="settings-row" id="importDataRow">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><span>Import memory (JSON)</span></div>
+              <div class="settings-row-right"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+            <button class="settings-row" id="exportDataRow">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Export memory & Gems</span></div>
+              <div class="settings-row-right"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+            <button class="settings-row" id="clearHistoryRow">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Jarvis Activity</span></div>
+              <div class="settings-row-right"><span>${state.chats.length} chats</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+            <button class="settings-row" data-sub="privacy">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Privacy Help Hub</span></div>
+              <div class="settings-row-right"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+          </div>
+
+          <div class="settings-section-label">Get support</div>
+          <div class="settings-group">
+            <button class="settings-row" data-sub="about">
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>About Jarvis AI</span></div>
+              <div class="settings-row-right"><span>v5.2</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+            </button>
+          </div>
+          <input id="importJsonInput" type="file" accept=".json" hidden />
+        `;
+
+        body.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { state.settingsSubpage = b.dataset.sub; renderSettings(); });
+        $('toggleNotifRow').onclick = () => { state.notifications = !state.notifications; saveState(); renderSettings(); };
+        $('toggleAutoSpeakRow').onclick = () => { state.autoSpeak = !state.autoSpeak; saveState(); renderSettings(); };
+        $('cycleThemeRow').onclick = () => {
+          const order = ['dark', 'light', 'system'];
+          state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+          saveState(); applyTheme(); renderSettings();
+        };
+        $('exportDataRow').onclick = () => {
+          const blob = new Blob([JSON.stringify({ chats: state.chats, gems: state.gems, instructions: state.customInstructions }, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'jarvis_backup.json'; a.click();
+        };
+        $('importDataRow').onclick = () => $('importJsonInput').click();
+        $('importJsonInput').onchange = e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const parsed = JSON.parse(String(r.result));
+              if (Array.isArray(parsed.chats)) state.chats = parsed.chats;
+              if (Array.isArray(parsed.gems)) state.gems = parsed.gems;
+              if (typeof parsed.instructions === 'string') state.customInstructions = parsed.instructions;
+              saveState(); syncGemUI(); renderChatList(); renderMessages(); renderSettings();
+              showToast('Backup restored');
+            } catch (_) { showToast('Invalid JSON file'); }
+          };
+          r.readAsText(f);
+        };
+        $('clearHistoryRow').onclick = () => {
+          if (confirm('Delete all Jarvis chat history?')) {
+            state.chats = []; state.activeChatId = null; saveState(); renderChatList(); renderMessages(); renderSettings();
+          }
+        };
+        return;
+      }
+
+      if (state.settingsSubpage === 'keys') {
+        $('settingsHeaderTitle').textContent = 'Manage account & API keys';
+        body.innerHTML = `
+          <div class="subpage-card">
+            <div class="field-label"><span>Groq API Key</span><span>console.groq.com</span></div>
+            <input id="inGroq" class="field-input" type="password" placeholder="gsk_..." value="${escapeHtml(state.groqKey)}" />
+            <div class="field-label"><span>Hugging Face Token</span><span>huggingface.co</span></div>
+            <input id="inHf" class="field-input" type="password" placeholder="hf_..." value="${escapeHtml(state.hfKey)}" />
+            <div class="field-label"><span>Fish Audio API Key</span><span>fish.audio</span></div>
+            <input id="inFish" class="field-input" type="password" placeholder="fa_..." value="${escapeHtml(state.fishKey)}" />
+            <button id="saveKeysBtn" class="primary-pill-btn">Save Keys</button>
+          </div>
+        `;
+        $('saveKeysBtn').onclick = () => {
+          state.groqKey = $('inGroq').value.trim();
+          state.hfKey = $('inHf').value.trim();
+          state.fishKey = $('inFish').value.trim();
+          saveState(); showToast('API keys saved locally');
+          state.settingsSubpage = null; renderSettings();
+        };
+      } else if (state.settingsSubpage === 'gems') {
+        $('settingsHeaderTitle').textContent = 'Gem manager';
+        body.innerHTML = `
+          <div class="settings-group" style="margin-bottom:14px;">
+            ${state.gems.map(g => `
+              <div class="settings-row">
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:600;font-size:14.5px;">${escapeHtml(g.name)} ${g.id === state.activeGemId ? '<span class="gem-badge">Active</span>' : ''}</div>
+                  <div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                    ${g.series ? escapeHtml(g.series) + ' · ' : ''}Fish ID: ${g.fishId ? escapeHtml(g.fishId) : 'Default'}
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="secondary-pill-btn" data-use-gem="${g.id}">Use</button>
+                  <button class="secondary-pill-btn" data-edit-gem="${g.id}">Edit</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="subpage-card">
+            <div class="field-label"><span id="gemFormTitle">Create or Edit Anime Gem</span></div>
+            <input id="gemNameInput" class="field-input" placeholder="Character name (e.g. Urabe, Ern, Frieren)" />
+            <input id="gemSeriesInput" class="field-input" placeholder="Anime / Series tag (optional)" />
+            <input id="gemFishInput" class="field-input" placeholder="Fish Audio Reference ID (32-char ID from fish.audio)" />
+            <textarea id="gemPromptInput" class="field-input" rows="4" placeholder="Character personality & speaking style..."></textarea>
+            <div style="display:flex;gap:8px;">
+              <button id="saveGemBtn" class="primary-pill-btn">Save Gem</button>
+              <button id="resetGemFormBtn" class="secondary-pill-btn">Clear</button>
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-use-gem]').forEach(btn => {
+          btn.onclick = () => {
+            state.activeGemId = btn.dataset.useGem;
+            saveState(); syncGemUI(); renderSettings();
+            showToast(`Active Gem: ${getActiveGem().name}`);
+          };
+        });
+
+        body.querySelectorAll('[data-edit-gem]').forEach(btn => {
+          btn.onclick = () => {
+            const g = state.gems.find(x => x.id === btn.dataset.editGem);
+            if (!g) return;
+            state.editingGemId = g.id;
+            $('gemFormTitle').textContent = `Editing ${g.name}`;
+            $('gemNameInput').value = g.name;
+            $('gemSeriesInput').value = g.series || '';
+            $('gemFishInput').value = g.fishId || '';
+            $('gemPromptInput').value = g.prompt || '';
+          };
+        });
+
+        $('resetGemFormBtn').onclick = () => {
+          state.editingGemId = null;
+          $('gemFormTitle').textContent = 'Create New Gem';
+          $('gemNameInput').value = '';
+          $('gemSeriesInput').value = '';
+          $('gemFishInput').value = '';
+          $('gemPromptInput').value = '';
+        };
+
+        $('saveGemBtn').onclick = () => {
+          const name = $('gemNameInput').value.trim();
+          const series = $('gemSeriesInput').value.trim();
+          const fishId = $('gemFishInput').value.trim();
+          const prompt = $('gemPromptInput').value.trim();
+          if (!name || !prompt) { showToast('Name and instructions required'); return; }
+          if (state.editingGemId) {
+            const target = state.gems.find(x => x.id === state.editingGemId);
+            if (target) { target.name = name; target.series = series; target.fishId = fishId; target.prompt = prompt; }
+          } else {
+            const newId = 'gem_' + Date.now();
+            state.gems.push({ id: newId, name, series, fishId, prompt });
+            state.activeGemId = newId;
+          }
+          state.editingGemId = null;
+          saveState(); syncGemUI(); renderSettings();
+          showToast('Gem saved');
+        };
+      } else if (state.settingsSubpage === 'limits') {
+        $('settingsHeaderTitle').textContent = 'Usage limits & tuning';
+        body.innerHTML = `
+          <div class="subpage-card">
+            <div class="field-label"><span>Temperature (0.0 – 2.0)</span><span id="tempVal">${state.temperature}</span></div>
+            <input id="inTemp" class="field-input" type="range" min="0" max="2" step="0.1" value="${state.temperature}" />
+            <div class="field-label"><span>Max Output Tokens</span></div>
+            <input id="inMaxTok" class="field-input" type="number" value="${state.maxTokens}" />
+            <button id="saveTuningBtn" class="primary-pill-btn">Save Tuning</button>
+          </div>
+        `;
+        $('inTemp').oninput = e => $('tempVal').textContent = e.target.value;
+        $('saveTuningBtn').onclick = () => {
+          state.temperature = parseFloat($('inTemp').value);
+          state.maxTokens = parseInt($('inMaxTok').value, 10) || 2048;
+          saveState(); state.settingsSubpage = null; renderSettings();
+        };
+      } else if (state.settingsSubpage === 'pi') {
+        $('settingsHeaderTitle').textContent = 'Personal Intelligence';
+        body.innerHTML = `
+          <div class="subpage-card">
+            <div class="field-label"><span>Global Custom Instructions</span></div>
+            <textarea id="inInst" class="field-input" rows="5" placeholder="Appended to active Gem instructions...">${escapeHtml(state.customInstructions)}</textarea>
+            <button id="savePiBtn" class="primary-pill-btn">Save Instructions</button>
+          </div>
+        `;
+        $('savePiBtn').onclick = () => {
+          state.customInstructions = $('inInst').value;
+          saveState(); state.settingsSubpage = null; renderSettings();
+        };
+      } else if (state.settingsSubpage === 'voice') {
+        $('settingsHeaderTitle').textContent = 'Voice & Fish Audio';
+        body.innerHTML = `
+          <div class="subpage-card">
+            <div class="field-label"><span>Fish Audio TTS Engine</span></div>
+            <select id="inFishModel" class="field-input">
+              <option value="s2.1-pro-free" ${state.fishModel === 's2.1-pro-free' ? 'selected' : ''}>s2.1-pro-free (Free Unlimited S2.1 Pro)</option>
+              <option value="s2.1-pro" ${state.fishModel === 's2.1-pro' ? 'selected' : ''}>s2.1-pro (Paid Production SLA)</option>
+              <option value="drama-3" ${state.fishModel === 'drama-3' ? 'selected' : ''}>drama-3 (Latest Emotive Direction)</option>
+              <option value="s2-pro" ${state.fishModel === 's2-pro' ? 'selected' : ''}>s2-pro</option>
+              <option value="s1" ${state.fishModel === 's1' ? 'selected' : ''}>s1 (Legacy)</option>
+            </select>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+              Assign any character's 32-character Fish Audio Reference ID in <strong>Gem manager</strong> (Urabe's ID is pre-loaded).
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="saveVoiceBtn" class="primary-pill-btn">Save Voice</button>
+              <button id="testVoiceBtn" class="secondary-pill-btn">Test Active Gem Voice</button>
+            </div>
+          </div>
+        `;
+        $('saveVoiceBtn').onclick = () => {
+          state.fishModel = $('inFishModel').value;
+          saveState(); state.settingsSubpage = null; renderSettings();
+        };
+        $('testVoiceBtn').onclick = async () => {
+          state.fishModel = $('inFishModel').value;
+          saveState();
+          try {
+            showToast(`Testing ${getActiveGem().name}...`);
+            await speakText(`Hello. I am ${getActiveGem().name}, ready when you are.`);
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+      } else if (state.settingsSubpage === 'privacy' || state.settingsSubpage === 'about') {
+        $('settingsHeaderTitle').textContent = state.settingsSubpage === 'privacy' ? 'Privacy Help Hub' : 'About Jarvis AI';
+        body.innerHTML = `
+          <div class="subpage-card">
+            <div style="font-weight:600;margin-bottom:6px;">Local-First BYOK Architecture</div>
+            <div style="font-size:13px;color:var(--text-secondary);">
+              All Groq, Hugging Face, and Fish Audio keys, custom Gems, and chat history stay inside your browser's localStorage and talk directly to the official provider APIs.
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    renderChatList();
+    renderMessages();
+  </script>
+</body>
+</html>
