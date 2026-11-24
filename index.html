@@ -1743,6 +1743,77 @@
       }
 
       // --- E. BOTTOM BAR CHARACTER SELECTOR ---
+      
+      // --- MERGE EXTRA CHARACTERS INTO LIVE STATE & RESOLVERS ---
+      (function wireAllExtraCharacters() {
+        function collectAllExtra() {
+          const out = [];
+          if (typeof EXTRA_ANIME_ROSTER !== 'undefined' && Array.isArray(EXTRA_ANIME_ROSTER)) out.push(...EXTRA_ANIME_ROSTER);
+          if (typeof MEGA_ANIME_ROSTER_V2 !== 'undefined' && Array.isArray(MEGA_ANIME_ROSTER_V2)) out.push(...MEGA_ANIME_ROSTER_V2);
+          return out;
+        }
+
+        function syncIntoStateGems() {
+          const extras = collectAllExtra();
+          if (!extras.length) return;
+          if (typeof DEFAULT_GEMS !== 'undefined' && Array.isArray(DEFAULT_GEMS)) {
+            const s1 = new Set(DEFAULT_GEMS.map(g => g && g.id));
+            for (const c of extras) if (!s1.has(c.id)) DEFAULT_GEMS.push(c);
+          }
+          if (typeof state !== 'undefined' && state && Array.isArray(state.gems)) {
+            const s2 = new Set(state.gems.map(g => g && g.id));
+            let added = false;
+            for (const c of extras) {
+              if (!s2.has(c.id)) {
+                state.gems.push(c);
+                added = true;
+              }
+            }
+            if (added && typeof saveState === 'function') saveState();
+          }
+        }
+
+        syncIntoStateGems();
+
+        if (typeof getAllGems === 'function') {
+          const origGetAllGems = getAllGems;
+          window.getAllGems = function() {
+            syncIntoStateGems();
+            const base = origGetAllGems();
+            const seen = new Set(base.map(g => g && g.id));
+            for (const c of collectAllExtra()) {
+              if (!seen.has(c.id)) base.push(c);
+            }
+            return base;
+          };
+        }
+
+        if (typeof getActiveGem === 'function') {
+          const origGetActiveGem = getActiveGem;
+          window.getActiveGem = function() {
+            syncIntoStateGems();
+            const activeId = (typeof state !== 'undefined' && state) ? (state.activeGemId || state.gemId) : null;
+            if (activeId) {
+              const found = collectAllExtra().find(c => c.id === activeId);
+              if (found) return found;
+            }
+            return origGetActiveGem();
+          };
+        }
+
+        if (typeof selectGem === 'function') {
+          const origSelectGem = selectGem;
+          window.selectGem = function(id) {
+            syncIntoStateGems();
+            if (typeof state !== 'undefined' && state) {
+              state.activeGemId = id;
+              state.gemId = id;
+            }
+            return origSelectGem(id);
+          };
+        }
+      })();
+
       function mountBottomGemPicker() {
         hideSidebarGemsSection();
         const textarea = document.querySelector('textarea');
