@@ -190,21 +190,28 @@ const server = http.createServer(async (req, res) => {
       const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 
       const auth = req.headers['authorization'] || (parsed.apiKey ? `Bearer ${parsed.apiKey}` : '');
-      const model = req.headers['model'] || parsed.model || 's1';
+      const payload = {
+        text: parsed.text,
+        format: parsed.format || 'mp3'
+      };
+      if (parsed.reference_id && String(parsed.reference_id).trim()) {
+        payload.reference_id = String(parsed.reference_id).trim();
+      }
 
-      const upstream = await fetch('https://api.fish.audio/v1/tts', {
-        method: 'POST',
-        headers: {
-          'Authorization': auth,
-          'Content-Type': 'application/json',
-          'model': model
-        },
-        body: JSON.stringify({
-          text: parsed.text,
-          format: parsed.format || 'mp3',
-          reference_id: parsed.reference_id
-        })
-      });
+      const modelsToTry = ['speech-1.6', 'speech-1.5', 's1'];
+      let upstream = null;
+      for (const m of modelsToTry) {
+        upstream = await fetch('https://api.fish.audio/v1/tts', {
+          method: 'POST',
+          headers: {
+            'Authorization': auth,
+            'Content-Type': 'application/json',
+            'model': m
+          },
+          body: JSON.stringify(payload)
+        });
+        if (upstream.status !== 402) break;
+      }
 
       const buf = Buffer.from(await upstream.arrayBuffer());
       res.writeHead(upstream.status, {
