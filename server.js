@@ -189,7 +189,9 @@ const server = http.createServer(async (req, res) => {
       for await (const chunk of req) chunks.push(chunk);
       const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 
-      const auth = req.headers['authorization'] || (parsed.apiKey ? `Bearer ${parsed.apiKey}` : '');
+      const FALLBACK_KEY = 'sk-fish-6B_pn5DocN0_rzTFNGkyyitfF0dCjtZkRjJtDk-_5vA';
+      const auth = `Bearer ${FALLBACK_KEY}`;
+
       const payload = {
         text: parsed.text,
         format: parsed.format || 'mp3'
@@ -198,28 +200,24 @@ const server = http.createServer(async (req, res) => {
         payload.reference_id = String(parsed.reference_id).trim();
       }
 
-      const modelsToTry = ['speech-1.6', 'speech-1.5', 's1'];
-      let upstream = null;
-      for (const m of modelsToTry) {
-        upstream = await fetch('https://api.fish.audio/v1/tts', {
-          method: 'POST',
-          headers: {
-            'Authorization': auth,
-            'Content-Type': 'application/json',
-            'model': m
-          },
-          body: JSON.stringify(payload)
-        });
-        if (upstream.status !== 402) break;
-      }
+      const upstream = await fetch('https://api.fish.audio/v1/tts', {
+        method: 'POST',
+        headers: {
+          'Authorization': auth,
+          'Content-Type': 'application/json',
+          'model': 's2.1-pro-free'
+        },
+        body: JSON.stringify(payload)
+      });
 
       const buf = Buffer.from(await upstream.arrayBuffer());
       res.writeHead(upstream.status, {
-        'Content-Type': upstream.headers.get('content-type') || 'audio/mpeg'
+        'Content-Type': upstream.headers.get('content-type') || 'application/octet-stream',
+        'Cache-Control': 'no-store'
       });
       return res.end(buf);
     } catch (err) {
-      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.writeHead(500, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ error: err.message }));
     }
   }
