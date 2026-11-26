@@ -1878,6 +1878,7 @@
               height: 36px;
               padding: 0 13px;
               margin-left: auto;
+              margin-right: -8px;
               border-radius: 999px;
               border: 1px solid rgba(255,255,255,0.16);
               background: rgba(28, 28, 34, 0.92);
@@ -1892,7 +1893,8 @@
             #live-call-toggle-btn.lco-fixed-fallback {
               position: fixed;
               top: 12px;
-              right: 12px;
+              right: 8px;
+              margin-right: 0;
               z-index: 9990;
             }
             #live-call-overlay.open {
@@ -1962,7 +1964,7 @@
           }
           .lco-sub {
             font-size: 12.5px;
-            color: rgba(255,255,255,0.68);
+            color: rgba(255,255,255,0.72);
             margin-top: 2px;
           }
           .lco-stage-wrap {
@@ -1977,22 +1979,26 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            animation: lcoHeadSway 4.4s ease-in-out infinite;
+            animation: lcoHeadSway 3.6s ease-in-out infinite;
           }
           @keyframes lcoHeadSway {
             0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
-            25% { transform: translateY(-5px) rotate(1.3deg) scale(1.012); }
-            55% { transform: translateY(-2px) rotate(-1.1deg) scale(1.018); }
-            80% { transform: translateY(-6px) rotate(0.6deg) scale(1.008); }
+            25% { transform: translateY(-7px) rotate(1.7deg) scale(1.018); }
+            55% { transform: translateY(-3px) rotate(-1.5deg) scale(1.024); }
+            80% { transform: translateY(-8px) rotate(0.9deg) scale(1.012); }
           }
           .lco-aura {
             position: absolute;
-            inset: -14px;
-            border-radius: 36px;
-            background: radial-gradient(circle, rgba(168,85,247,0.55) 0%, rgba(236,72,153,0.2) 60%, transparent 76%);
+            inset: -16px;
+            border-radius: 38px;
+            background: radial-gradient(circle, rgba(168,85,247,0.58) 0%, rgba(236,72,153,0.24) 60%, transparent 76%);
             transform: scale(var(--lco-amp, 1));
             transition: transform 0.06s linear;
-            opacity: 0.72;
+            animation: lcoIdleGlow 2.8s ease-in-out infinite;
+          }
+          @keyframes lcoIdleGlow {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 0.9; }
           }
           .lco-card {
             position: relative;
@@ -2001,8 +2007,8 @@
             border-radius: 30px;
             overflow: hidden;
             background: #17171f;
-            border: 2.5px solid rgba(192,132,252,0.72);
-            box-shadow: 0 22px 50px rgba(0,0,0,0.75), 0 0 26px rgba(168,85,247,0.45);
+            border: 2.5px solid rgba(192,132,252,0.8);
+            box-shadow: 0 22px 50px rgba(0,0,0,0.75), 0 0 28px rgba(168,85,247,0.5);
           }
           .lco-avatar-img {
             width: 100%;
@@ -2011,42 +2017,41 @@
             object-position: center 20%;
             transform-origin: center 72%;
             transform:
-              translateY(calc((var(--lco-amp, 1) - 1) * -12px))
-              scaleY(calc(1 + (var(--lco-amp, 1) - 1) * 0.16))
-              scaleX(calc(1 - (var(--lco-amp, 1) - 1) * 0.05));
+              translateY(calc((var(--lco-amp, 1) - 1) * -14px))
+              scaleY(calc(1 + (var(--lco-amp, 1) - 1) * 0.18))
+              scaleX(calc(1 - (var(--lco-amp, 1) - 1) * 0.06));
             transition: transform 0.05s linear;
           }
-          /* Animated 2D anime mouth & chin expression overlay */
           .lco-mouth-rig {
             position: absolute;
             left: 50%;
             bottom: 24%;
             transform: translateX(-50%);
-            width: 34px;
-            height: 22px;
+            width: 36px;
+            height: 24px;
             display: flex;
             align-items: center;
             justify-content: center;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.12s ease;
+            transition: opacity 0.1s ease;
           }
           .lco-mouth-rig.active {
             opacity: 1;
           }
           .lco-mouth-shape {
-            width: calc(14px + var(--lco-mouth, 0) * 14px);
-            height: calc(3px + var(--lco-mouth, 0) * 15px);
+            width: calc(14px + var(--lco-mouth, 0) * 15px);
+            height: calc(4px + var(--lco-mouth, 0) * 16px);
             border-radius: 999px;
-            background: radial-gradient(ellipse at center, #7f1d1d 35%, #be123c 80%, rgba(255,228,230,0.85) 100%);
-            border: 1.5px solid rgba(45, 15, 25, 0.75);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+            background: radial-gradient(ellipse at center, #881337 35%, #e11d48 80%, rgba(255,228,230,0.9) 100%);
+            border: 1.5px solid rgba(45, 15, 25, 0.8);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
             transition: width 0.04s linear, height 0.04s linear;
           }
           .lco-eyelid-flash {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(16,14,24,0.35) 0%, rgba(16,14,24,0.5) 45%, transparent 65%);
+            background: linear-gradient(180deg, rgba(16,14,24,0.38) 0%, rgba(16,14,24,0.55) 45%, transparent 65%);
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.07s ease;
@@ -2064,7 +2069,7 @@
           }
           .lco-wave span {
             width: 4.5px;
-            height: 6px;
+            height: 7px;
             border-radius: 999px;
             background: linear-gradient(180deg, #f472b6, #818cf8);
             transition: height 0.06s linear;
@@ -2152,7 +2157,6 @@
         btn.type = 'button';
         btn.innerHTML = '<span>🎥</span><span>Live View</span>';
 
-        // Place button directly inside the top header flex bar aligned with ≡ and model selector
         function mountHeaderToggleButton() {
           const menuBtn = document.querySelector('#menuBtn, #sidebarToggle, button[aria-label*="Menu"]');
           const headerBar = menuBtn ? menuBtn.parentElement : document.querySelector('header, nav');
@@ -2203,15 +2207,36 @@
         `;
         document.body.appendChild(overlay);
 
+        // Persistent unlocked Audio element so Android Chrome never blocks async TTS playback
+        const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const lcoPlayer = new Audio();
+        lcoPlayer.playsInline = true;
+        let audioCtx = null;
+        let audioUnlocked = false;
+
+        function unlockMobileAudio() {
+          try {
+            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+          } catch (_) {}
+          if (!audioUnlocked) {
+            audioUnlocked = true;
+            try {
+              lcoPlayer.src = SILENT_WAV;
+              const p = lcoPlayer.play();
+              if (p && p.catch) p.catch(() => {});
+            } catch (_) {}
+          }
+        }
+
         // Natural eye blink timer
         setInterval(() => {
           const lid = document.getElementById('lco-eyelid-flash');
           if (!lid || !overlay.classList.contains('open')) return;
           lid.classList.add('blink');
           setTimeout(() => lid.classList.remove('blink'), 130);
-        }, 3600);
+        }, 3400);
 
-        // Portrait resolver & localStorage cache
         const cachedAvatars = JSON.parse(localStorage.getItem('lco_avatar_cache') || '{}');
         const fetchingIds = new Set();
 
@@ -2294,7 +2319,6 @@
           if (imgEl && pic && imgEl.src !== pic) imgEl.src = pic;
         }
 
-        // Download current portrait button
         document.getElementById('lco-dl-btn').addEventListener('click', async () => {
           const imgEl = document.getElementById('lco-avatar-img');
           const nameEl = document.getElementById('lco-char-name');
@@ -2311,16 +2335,19 @@
           }
         });
 
-        let audioCtx = null;
-        function unlockAudioContext() {
-          try {
-            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-          } catch (_) {}
-        }
+        let isSpeaking = false;
+        let waitingReply = false;
+        let chatFetchStarted = false;
+        let liveEnergy = 0;
+        let autoLoop = false;
+        let recognition = null;
+        let isListening = false;
+        let speechLang = 'en-US';
+        let lastSpokenReply = '';
+        let ttsCalledForCurrentReply = false;
 
         function openLiveCall() {
-          unlockAudioContext();
+          unlockMobileAudio();
           overlay.classList.add('open');
           btn.style.display = 'none';
           refreshOverlayCharacter();
@@ -2329,6 +2356,7 @@
         function closeLiveCall() {
           overlay.classList.remove('open');
           btn.style.display = '';
+          waitingReply = false;
           if (isListening && recognition) {
             try { recognition.stop(); } catch (_) {}
           }
@@ -2340,16 +2368,6 @@
         setInterval(() => {
           if (overlay.classList.contains('open')) refreshOverlayCharacter();
         }, 900);
-
-        let isSpeaking = false;
-        let waitingReply = false;
-        let liveEnergy = 0;
-        let autoLoop = false;
-        let recognition = null;
-        let isListening = false;
-        let speechLang = 'en-US';
-        let lastSpokenReply = '';
-        let ttsCalledForCurrentReply = false;
 
         const autoBtn = document.getElementById('lco-auto-btn');
         autoBtn.addEventListener('click', () => {
@@ -2364,7 +2382,7 @@
           langBtn.textContent = speechLang === 'en-US' ? 'EN' : 'AR';
         });
 
-        // 60fps animation loop for mouth, head aura, and equalizer bars
+        // 60fps animation loop (active speech lip-sync + gentle alive idle wave)
         function startAnimationLoop() {
           const bars = overlay.querySelectorAll('#lco-wave span');
           const mouthRig = document.getElementById('lco-mouth-rig');
@@ -2372,9 +2390,9 @@
           function frame() {
             const active = isSpeaking || (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking);
             if (active) {
-              phase += 0.34;
+              phase += 0.35;
               const syllable = Math.max(0, Math.sin(phase) * 0.65 + Math.sin(phase * 2.7) * 0.35);
-              const level = Math.max(liveEnergy, 0.22 + syllable * 0.72);
+              const level = Math.max(liveEnergy, 0.25 + syllable * 0.72);
               const amp = 1 + Math.min(0.45, level * 0.45);
               overlay.style.setProperty('--lco-amp', amp.toFixed(3));
               overlay.style.setProperty('--lco-mouth', Math.min(1, level * 1.15).toFixed(3));
@@ -2384,10 +2402,16 @@
                 b.style.height = Math.max(6, Math.min(28, 6 + level * 22 * (0.35 + mod * 0.65))) + 'px';
               });
             } else {
-              overlay.style.setProperty('--lco-amp', '1');
+              phase += 0.06;
+              overlay.style.setProperty('--lco-amp', (1 + Math.sin(phase) * 0.04).toFixed(3));
               overlay.style.setProperty('--lco-mouth', '0');
               if (mouthRig) mouthRig.classList.remove('active');
-              bars.forEach(b => b.style.height = '6px');
+              bars.forEach((b, i) => {
+                const idleH = waitingReply
+                  ? 7 + Math.abs(Math.sin(phase * 2.5 + i * 0.7)) * 11
+                  : 6 + Math.abs(Math.sin(phase + i * 0.6)) * 4;
+                b.style.height = idleH.toFixed(1) + 'px';
+              });
             }
             requestAnimationFrame(frame);
           }
@@ -2395,12 +2419,12 @@
         }
         startAnimationLoop();
 
-        // Direct Fish Audio TTS fallback so Live View ALWAYS speaks replies aloud
         async function speakReplyInLiveView(text) {
           const clean = (text || '').replace(/[*#`>_~]/g, '').trim();
           if (!clean || clean === lastSpokenReply) return;
           lastSpokenReply = clean;
           const cap = document.getElementById('lco-caption');
+          const subEl = document.getElementById('lco-char-sub');
           if (cap) cap.textContent = clean;
 
           const gem = (typeof getActiveGem === 'function') ? getActiveGem() : null;
@@ -2409,24 +2433,34 @@
             const res = await fetch('/api/tts', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'X-LCO-Internal': '1' },
-              body: JSON.stringify({ text: clean.slice(0, 700), voiceId, gemId: gem ? gem.id : '' })
+              body: JSON.stringify({
+                text: clean.slice(0, 700),
+                voiceId,
+                voice: voiceId,
+                reference_id: voiceId,
+                gemId: gem ? gem.id : ''
+              })
             });
             if (!res.ok) throw new Error('TTS HTTP ' + res.status);
             const blob = await res.blob();
             const url = URL.createObjectURL(blob);
-            const audio = new Audio(url);
-            await audio.play();
+            lcoPlayer.src = url;
+            await lcoPlayer.play();
           } catch (_) {
             if (typeof speechSynthesis !== 'undefined') {
               const u = new SpeechSynthesisUtterance(clean.slice(0, 500));
               isSpeaking = true;
+              if (subEl) subEl.textContent = 'Speaking...';
               u.onend = () => {
                 isSpeaking = false;
+                if (subEl) subEl.textContent = 'Connected';
                 if (autoLoop && overlay.classList.contains('open') && !isListening) {
                   setTimeout(() => startVoiceRecognition(), 450);
                 }
               };
               speechSynthesis.speak(u);
+            } else if (subEl) {
+              subEl.textContent = 'Connected';
             }
           }
         }
@@ -2434,7 +2468,7 @@
         // Hook HTMLAudioElement.play for real-time audio visualization
         const origPlay = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function(...args) {
-          if (this instanceof HTMLAudioElement) {
+          if (this instanceof HTMLAudioElement && this.src !== SILENT_WAV) {
             isSpeaking = true;
             waitingReply = false;
             const subEl = document.getElementById('lco-char-sub');
@@ -2455,7 +2489,6 @@
               const src = this.currentSrc || this.src || '';
               if ((src.startsWith('blob:') || src.startsWith(location.origin)) && !this._lcoAnalysed) {
                 this._lcoAnalysed = true;
-                unlockAudioContext();
                 if (audioCtx) {
                   const node = audioCtx.createMediaElementSource(this);
                   const analyser = audioCtx.createAnalyser();
@@ -2479,10 +2512,13 @@
           return origPlay.apply(this, args);
         };
 
-        // Intercept fetch safely (using res.clone()) to stream assistant text & detect TTS
+        // Intercept fetch to monitor /api/chat and /api/tts
         const origFetch = window.fetch;
         window.fetch = async function(input, init) {
           const url = typeof input === 'string' ? input : (input && input.url) || '';
+          if (url.includes('/api/chat')) {
+            chatFetchStarted = true;
+          }
           if (url.includes('/api/tts')) {
             ttsCalledForCurrentReply = true;
             if (init && typeof init.body === 'string') {
@@ -2529,7 +2565,7 @@
                     if (!ttsCalledForCurrentReply && !isSpeaking) {
                       speakReplyInLiveView(fullText);
                     }
-                  }, 350);
+                  }, 300);
                 }
               })();
             } catch (_) {}
@@ -2538,11 +2574,74 @@
           return response;
         };
 
-        // Submit recognized speech reliably through the main chat composer
+        // Direct chat API fallback if main UI composer button did not trigger /api/chat
+        async function directLiveChatFallback(userText) {
+          const gem = (typeof getActiveGem === 'function') ? getActiveGem() : null;
+          const sysPrompt = (gem && (gem.prompt || gem.systemPrompt || gem.instructions))
+            || ('You are ' + (gem?.name || 'an anime character') + '. Stay in character and reply concisely in 1-3 short sentences.');
+          try {
+            const res = await origFetch('/api/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                messages: [
+                  { role: 'system', content: sysPrompt },
+                  { role: 'user', content: userText }
+                ]
+              })
+            });
+            if (!res.ok) throw new Error('Chat HTTP ' + res.status);
+            const ctype = res.headers.get('content-type') || '';
+            let replyText = '';
+            if (ctype.includes('application/json')) {
+              const data = await res.json();
+              replyText = data.choices?.[0]?.message?.content || data.reply || data.text || '';
+            } else if (res.body) {
+              const reader = res.body.getReader();
+              const decoder = new TextDecoder();
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                const chunk = decoder.decode(value, { stream: true });
+                for (const line of chunk.split('\n')) {
+                  const t = line.trim();
+                  if (!t.startsWith('data:')) continue;
+                  const p = t.slice(5).trim();
+                  if (p === '[DONE]') continue;
+                  try {
+                    const j = JSON.parse(p);
+                    const d = j.choices?.[0]?.delta?.content || j.text || j.content || '';
+                    if (d) {
+                      replyText += d;
+                      const cap = document.getElementById('lco-caption');
+                      if (cap) cap.textContent = replyText;
+                    }
+                  } catch (_) {}
+                }
+              }
+            }
+            waitingReply = false;
+            if (replyText.trim()) {
+              await speakReplyInLiveView(replyText);
+            } else {
+              const subEl = document.getElementById('lco-char-sub');
+              if (subEl) subEl.textContent = 'Connected';
+            }
+          } catch (err) {
+            waitingReply = false;
+            const cap = document.getElementById('lco-caption');
+            const subEl = document.getElementById('lco-char-sub');
+            if (cap) cap.textContent = 'Could not reach chat server (' + err.message + ').';
+            if (subEl) subEl.textContent = 'Connected';
+          }
+        }
+
+        // Submit recognized speech via main composer, with guaranteed direct fallback
         function sendVoiceMessageToChat(text) {
           const clean = (text || '').trim();
           if (!clean) return;
           waitingReply = true;
+          chatFetchStarted = false;
           ttsCalledForCurrentReply = false;
 
           const cap = document.getElementById('lco-caption');
@@ -2550,7 +2649,7 @@
           if (cap) cap.textContent = 'You: ' + clean;
           if (subEl) subEl.textContent = 'Thinking...';
 
-          const inputEl = document.querySelector('textarea, input[placeholder*="Talk"], input[placeholder*="Ask"], input[placeholder*="Message"], .composer input, .input-box input');
+          const inputEl = document.querySelector('textarea, input[placeholder*="Talk"], input[placeholder*="Ask"], input[placeholder*="Message"]');
           if (inputEl) {
             const proto = inputEl.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
             const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
@@ -2560,31 +2659,44 @@
             inputEl.dispatchEvent(new Event('change', { bubbles: true }));
 
             setTimeout(() => {
-              const container = inputEl.closest('form, .composer, .input-wrap, div');
-              const buttons = container ? Array.from(container.querySelectorAll('button')) : [];
+              // Walk up DOM until we find the composer bar containing multiple buttons (including ↑ send)
+              let bar = inputEl.parentElement;
+              while (bar && bar !== document.body && bar.querySelectorAll('button').length < 2) {
+                bar = bar.parentElement;
+              }
+              const barBtns = bar ? Array.from(bar.querySelectorAll('button')).filter(b => b.offsetParent !== null) : [];
               const submitBtn = document.querySelector('#sendBtn, button[type="submit"], button[aria-label*="Send"]')
-                || (buttons.length ? buttons[buttons.length - 1] : null);
+                || (barBtns.length ? barBtns[barBtns.length - 1] : null);
 
               if (submitBtn && !submitBtn.disabled) {
                 submitBtn.click();
-              } else if (typeof sendMessage === 'function') {
-                sendMessage();
-              } else {
-                inputEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
               }
+              setTimeout(() => {
+                if (inputEl.value && inputEl.value.trim() === clean) {
+                  inputEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+                  inputEl.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+                }
+              }, 80);
             }, 90);
           }
+
+          // Guaranteed fallback if main UI did not start /api/chat within 1.1s
+          setTimeout(() => {
+            if (!chatFetchStarted && waitingReply && overlay.classList.contains('open')) {
+              directLiveChatFallback(clean);
+            }
+          }, 1100);
         }
 
         function startVoiceRecognition() {
-          unlockAudioContext();
+          unlockMobileAudio();
           const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           const micBtn = document.getElementById('lco-mic-btn');
           const cap = document.getElementById('lco-caption');
           const subEl = document.getElementById('lco-char-sub');
 
           if (!SpeechRec) {
-            if (cap) cap.textContent = 'Speech recognition unavailable here. Open in Chrome on Android.';
+            if (cap) cap.textContent = 'Speech recognition unavailable. Use Chrome on Android.';
             return;
           }
 
