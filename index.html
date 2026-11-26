@@ -1813,6 +1813,32 @@
           };
         }
       })();
+      
+      const DEME_ROSTER_ITEM = {"id": "demenishki", "name": "Demenishki", "subtitle": "Deme", "systemPrompt": "You are Demenishki (Deme). Speak with bright, witty, energetic VTuber charm\u2014playful, expressive, teasing, and sharp, while giving clear and helpful answers.", "prompt": "You are Demenishki (Deme). Speak with bright, witty, energetic VTuber charm\u2014playful, expressive, teasing, and sharp, while giving clear and helpful answers.", "refId": "18e5e10847f14191a7da4b04bd1ab44d", "referenceId": "18e5e10847f14191a7da4b04bd1ab44d", "voiceId": "18e5e10847f14191a7da4b04bd1ab44d", "fishId": "18e5e10847f14191a7da4b04bd1ab44d"};
+      (function addDemenishki() {
+        if (typeof charPics !== 'undefined' && charPics) {
+          charPics[DEME_ROSTER_ITEM.id] = "https://public-platform.r2.fish.audio/coverimage/18e5e10847f14191a7da4b04bd1ab44d";
+          if (typeof PIC_STORE !== 'undefined' && typeof rawSetItem === 'function') {
+            rawSetItem(PIC_STORE, JSON.stringify(charPics));
+          }
+        }
+        const pools = [];
+        if (typeof DEFAULT_GEMS !== 'undefined' && Array.isArray(DEFAULT_GEMS)) pools.push(DEFAULT_GEMS);
+        if (typeof GEMS !== 'undefined' && Array.isArray(GEMS)) pools.push(GEMS);
+        if (typeof state !== 'undefined' && state && Array.isArray(state.gems)) pools.push(state.gems);
+        let addedToState = false;
+        for (const arr of pools) {
+          const idx = arr.findIndex(x => x && x.id === DEME_ROSTER_ITEM.id);
+          if (idx >= 0) {
+            Object.assign(arr[idx], DEME_ROSTER_ITEM);
+          } else {
+            arr.push({ ...DEME_ROSTER_ITEM });
+            if (typeof state !== 'undefined' && arr === state.gems) addedToState = true;
+          }
+        }
+        if (addedToState && typeof saveState === 'function') saveState();
+      })();
+
       function mountBottomGemPicker() {
         hideSidebarGemsSection();
         const textarea = document.querySelector('textarea');
