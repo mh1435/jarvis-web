@@ -1860,6 +1860,330 @@
         if (updatedState && typeof saveState === 'function') saveState();
       })();
 
+      
+      // --- MOBILE-ONLY LIVE 2D TALKING-HEAD VIDEO CALL OVERLAY ---
+      (function initMobileLiveCallOverlay() {
+        if (document.getElementById('live-call-overlay')) return;
+
+        const style = document.createElement('style');
+        style.textContent = `
+          #live-call-toggle-btn,
+          #live-call-overlay {
+            display: none;
+          }
+          @media (max-width: 768px) {
+            #live-call-toggle-btn {
+              position: fixed;
+              top: 56px;
+              right: 12px;
+              z-index: 9998;
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
+              padding: 7px 13px;
+              border-radius: 999px;
+              border: 1px solid rgba(255,255,255,0.16);
+              background: rgba(24, 24, 28, 0.90);
+              backdrop-filter: blur(12px);
+              -webkit-backdrop-filter: blur(12px);
+              color: #f4f4f6;
+              font-size: 12px;
+              font-weight: 600;
+              cursor: pointer;
+              box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+              transition: all 0.2s ease;
+            }
+            #live-call-toggle-btn.active {
+              background: linear-gradient(135deg, #6366f1, #ec4899);
+              border-color: rgba(255,255,255,0.35);
+              color: #fff;
+            }
+            #live-call-overlay.open {
+              position: fixed;
+              inset: 0;
+              z-index: 9997;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: space-between;
+              padding: calc(env(safe-area-inset-top, 16px) + 58px) 18px calc(env(safe-area-inset-bottom, 16px) + 96px);
+              background: radial-gradient(circle at 50% 35%, rgba(45, 38, 75, 0.97), rgba(10, 10, 14, 0.99));
+              backdrop-filter: blur(18px);
+              -webkit-backdrop-filter: blur(18px);
+              pointer-events: none;
+            }
+          }
+          .lco-header {
+            text-align: center;
+            pointer-events: auto;
+          }
+          .lco-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #a5b4fc;
+            background: rgba(99,102,241,0.16);
+            border: 1px solid rgba(99,102,241,0.32);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+          }
+          .lco-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+          }
+          .lco-name {
+            font-size: 19px;
+            font-weight: 700;
+            color: #fff;
+          }
+          .lco-sub {
+            font-size: 12px;
+            color: rgba(255,255,255,0.62);
+            margin-top: 2px;
+          }
+          .lco-stage {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: lcoBreathe 3.8s ease-in-out infinite;
+          }
+          @keyframes lcoBreathe {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-6px) scale(1.015); }
+          }
+          .lco-aura {
+            position: absolute;
+            inset: -14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(168,85,247,0.45) 0%, rgba(236,72,153,0.14) 60%, transparent 75%);
+            transform: scale(var(--lco-amp, 1));
+            transition: transform 0.07s linear, opacity 0.12s ease;
+            opacity: 0.6;
+          }
+          .lco-ring {
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2.5px solid rgba(192,132,252,0.78);
+            box-shadow: 0 0 26px rgba(168,85,247,0.55);
+            transform: scale(calc(0.98 + (var(--lco-amp, 1) - 1) * 0.65));
+            transition: transform 0.07s linear;
+          }
+          .lco-avatar-wrap {
+            position: relative;
+            width: 196px;
+            height: 196px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #18181f;
+            border: 3px solid rgba(255,255,255,0.2);
+            box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+          }
+          .lco-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform-origin: center 65%;
+            transform: scaleY(calc(1 + (var(--lco-amp, 1) - 1) * 0.22)) scaleX(calc(1 - (var(--lco-amp, 1) - 1) * 0.08));
+            transition: transform 0.06s linear;
+          }
+          .lco-mouth-glow {
+            position: absolute;
+            left: 50%;
+            bottom: 24%;
+            width: 40px;
+            height: calc(4px + (var(--lco-amp, 1) - 1) * 44px);
+            max-height: 20px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: radial-gradient(ellipse at center, rgba(255,140,180,0.55), transparent 72%);
+            opacity: calc((var(--lco-amp, 1) - 1) * 3.5);
+            pointer-events: none;
+          }
+          .lco-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 26px;
+            margin-top: 12px;
+          }
+          .lco-wave span {
+            width: 4px;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #f472b6, #818cf8);
+            transition: height 0.07s linear;
+          }
+          .lco-bottom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            pointer-events: auto;
+          }
+          .lco-caption {
+            max-width: 420px;
+            width: 94%;
+            text-align: center;
+            color: rgba(255,255,255,0.92);
+            font-size: 13.5px;
+            line-height: 1.45;
+            background: rgba(20, 20, 28, 0.78);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 16px;
+            padding: 9px 13px;
+            max-height: 82px;
+            overflow-y: auto;
+          }
+          .lco-mic-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(99, 102, 241, 0.25);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+          }
+        `;
+        document.head.appendChild(style);
+
+        const btn = document.createElement('button');
+        btn.id = 'live-call-toggle-btn';
+        btn.type = 'button';
+        btn.innerHTML = '<span>🎥</span><span>Live View</span>';
+        document.body.appendChild(btn);
+
+        const overlay = document.createElement('div');
+        overlay.id = 'live-call-overlay';
+        overlay.innerHTML = `
+          <div class="lco-header">
+            <div class="lco-badge"><span class="lco-dot"></span><span>Live Character Call</span></div>
+            <div class="lco-name" id="lco-char-name">Character</div>
+            <div class="lco-sub" id="lco-char-sub">Ready to talk</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div class="lco-stage" id="lco-stage">
+              <div class="lco-aura"></div>
+              <div class="lco-ring"></div>
+              <div class="lco-avatar-wrap">
+                <img class="lco-avatar-img" id="lco-avatar-img" src="" alt="Character Avatar" />
+                <div class="lco-mouth-glow"></div>
+              </div>
+            </div>
+            <div class="lco-wave" id="lco-wave">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="lco-bottom">
+            <div class="lco-caption" id="lco-caption">Send a message or tap Speak while Live View is active.</div>
+            <button class="lco-mic-btn" id="lco-mic-btn" type="button"><span>🎙️</span><span>Tap to Talk</span></button>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+
+        function refreshOverlayCharacter() {
+          const gem = (typeof getActiveGem === 'function') ? getActiveGem() : null;
+          if (!gem) return;
+          const nameEl = document.getElementById('lco-char-name');
+          const subEl = document.getElementById('lco-char-sub');
+          const imgEl = document.getElementById('lco-avatar-img');
+          if (nameEl) nameEl.textContent = gem.name || 'Character';
+          if (subEl) subEl.textContent = gem.subtitle || 'Connected';
+          const pic = (typeof charPics !== 'undefined' && charPics && charPics[gem.id]) || gem.avatar || gem.image || '';
+          if (imgEl && pic && imgEl.src !== pic) imgEl.src = pic;
+        }
+
+        btn.addEventListener('click', () => {
+          const isOpen = overlay.classList.toggle('open');
+          btn.classList.toggle('active', isOpen);
+          btn.innerHTML = isOpen ? '<span>✕</span><span>Exit Live</span>' : '<span>🎥</span><span>Live View</span>';
+          if (isOpen) refreshOverlayCharacter();
+        });
+
+        const micBtn = document.getElementById('lco-mic-btn');
+        if (micBtn) {
+          micBtn.addEventListener('click', () => {
+            const nativeMic = document.querySelector('#micBtn, #voiceBtn, [aria-label*="Voice"], [title*="Voice"], button[id*="mic"]');
+            if (nativeMic) nativeMic.click();
+          });
+        }
+
+        setInterval(() => {
+          if (overlay.classList.contains('open')) refreshOverlayCharacter();
+        }, 700);
+
+        let audioCtx = null;
+        const connectedEls = new WeakSet();
+        const origPlay = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function(...args) {
+          try {
+            if (this instanceof HTMLAudioElement && !connectedEls.has(this)) {
+              connectedEls.add(this);
+              audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+              if (audioCtx.state === 'suspended') audioCtx.resume();
+              const srcNode = audioCtx.createMediaElementSource(this);
+              const analyser = audioCtx.createAnalyser();
+              analyser.fftSize = 64;
+              srcNode.connect(analyser);
+              analyser.connect(audioCtx.destination);
+              const data = new Uint8Array(analyser.frequencyBinCount);
+              const bars = overlay.querySelectorAll('#lco-wave span');
+
+              const tick = () => {
+                if (this.paused || this.ended) {
+                  overlay.style.setProperty('--lco-amp', '1');
+                  bars.forEach(b => b.style.height = '6px');
+                  return;
+                }
+                analyser.getByteFrequencyData(data);
+                let sum = 0;
+                for (let i = 0; i < data.length; i++) sum += data[i];
+                const avg = sum / data.length;
+                const amp = 1 + Math.min(0.42, (avg / 255) * 0.65);
+                overlay.style.setProperty('--lco-amp', amp.toFixed(3));
+                bars.forEach((b, idx) => {
+                  const v = data[idx * 2] || avg;
+                  b.style.height = Math.max(6, Math.min(24, 6 + (v / 255) * 20)) + 'px';
+                });
+                requestAnimationFrame(tick);
+              };
+              this.addEventListener('play', () => requestAnimationFrame(tick));
+              requestAnimationFrame(tick);
+            }
+          } catch (_) {}
+          return origPlay.apply(this, args);
+        };
+
+        const origFetch = window.fetch;
+        window.fetch = async function(input, init) {
+          const url = typeof input === 'string' ? input : (input && input.url) || '';
+          if (url.includes('/api/tts') && init && typeof init.body === 'string') {
+            try {
+              const body = JSON.parse(init.body);
+              const cap = document.getElementById('lco-caption');
+              if (cap && body.text) cap.textContent = body.text;
+            } catch (_) {}
+          }
+          return origFetch(input, init);
+        };
+      })();
+
       function mountBottomGemPicker() {
         hideSidebarGemsSection();
         const textarea = document.querySelector('textarea');
