@@ -598,6 +598,52 @@
 
 </div>
 
+
+<script>
+(function forceAizenVoice() {
+  const AIZEN_VOICE = "eda2fadcf6e84d738f90468a5765ec95";
+  try {
+    const saved = JSON.parse(localStorage.getItem('gems') || localStorage.getItem('customGems') || '[]');
+    if (Array.isArray(saved)) {
+      let changed = false;
+      saved.forEach(g => {
+        if (g && ((g.id || '').toLowerCase().includes('aizen') || (g.name || '').toLowerCase().includes('aizen'))) {
+          g.voiceId = AIZEN_VOICE;
+          g.voice = AIZEN_VOICE;
+          g.fishVoiceId = AIZEN_VOICE;
+          changed = true;
+        }
+      });
+      if (changed) {
+        if (localStorage.getItem('gems')) localStorage.setItem('gems', JSON.stringify(saved));
+        if (localStorage.getItem('customGems')) localStorage.setItem('customGems', JSON.stringify(saved));
+      }
+    }
+  } catch (_) {}
+
+  const origFetch = window.fetch;
+  window.fetch = function(input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.includes('/api/tts') && init && typeof init.body === 'string') {
+      try {
+        const gem = (typeof getActiveGem === 'function') ? getActiveGem() : null;
+        const body = JSON.parse(init.body);
+        const isAizen = (gem && ((gem.id || '').toLowerCase().includes('aizen') || (gem.name || '').toLowerCase().includes('aizen')))
+          || (body.gemId || '').toLowerCase().includes('aizen')
+          || (body.character || '').toLowerCase().includes('aizen');
+        if (isAizen) {
+          body.voiceId = AIZEN_VOICE;
+          body.voice = AIZEN_VOICE;
+          body.reference_id = AIZEN_VOICE;
+          init.body = JSON.stringify(body);
+        }
+      } catch (_) {}
+    }
+    return origFetch.apply(this, arguments);
+  };
+})();
+</script>
+
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
