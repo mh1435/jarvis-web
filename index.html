@@ -2257,6 +2257,7 @@
               <button class="lco-pill-btn" id="lco-cam-btn" type="button">📷 Cam</button>
               <button class="lco-pill-btn" id="lco-auto-btn" type="button">Loop: ON</button>
               <button class="lco-pill-btn" id="lco-lang-btn" type="button">EN</button>
+          <button id="lco-vrm-btn" onclick="window.promptLocalVrmFile()" class="lco-pill-btn" title="Load custom .vrm 3D character">3D Model</button>
               <button class="lco-end-btn" id="lco-end-btn" type="button"><span>✕</span><span>End</span></button>
             </div>
           </div>
@@ -2405,19 +2406,58 @@
               loadedVrmUrl = url;
               setVrmStatus('', false);
 
-              // Rotate VRM0 vs VRM1 so character always faces camera
-              const isVrm0 = String(vrm.meta?.metaVersion || '').startsWith('0');
-              vrm.scene.rotation.y = isVrm0 ? 0 : Math.PI;
+              // Normalize VRM0 forward axis and face camera (+Z)
+                const isVrm0 = String(vrm.meta?.metaVersion || '').startsWith('0');
+                if (isVrm0 && typeof VRMUtils.rotateVRM0 === 'function') {
+                  VRMUtils.rotateVRM0(vrm);
+                }
+                vrm.scene.rotation.y = 0;
 
-              // Relax T-pose arms down to natural sides
-              try {
-                const lArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
-                const rArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
-                if (lArm) lArm.rotation.z = isVrm0 ? -1.18 : 1.18;
-                if (rArm) rArm.rotation.z = isVrm0 ? 1.18 : -1.18;
-              } catch (_) {}
+                // Relax arms down naturally to her sides
+                try {
+                  const lArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
+                  const rArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
+                  if (lArm) lArm.rotation.z = -1.25;
+                  if (rArm) rArm.rotation.z = 1.25;
+                } catch (_) {}
 
-              scene3d.add(vrm.scene);
+                // Tint VRM hair & eye materials to match the active character palette (e.g. Frieren silver-white hair & green eyes)
+                try {
+                  const gem = (typeof getActiveGem === 'function') ? getActiveGem() : null;
+                  const cid = (gem && gem.id ? gem.id : 'frieren').toLowerCase();
+                  const PALETTES = {
+                    frieren: { hair: 0xeaf0f8, eye: 0x10b981 },
+                    gojo:    { hair: 0xf8fafc, eye: 0x38bdf8 },
+                    miku:    { hair: 0x2dd4bf, eye: 0x06b6d4 },
+                    urabe:   { hair: 0x1e293b, eye: 0x38bdf8 },
+                    reze:    { hair: 0x581c87, eye: 0x10b981 },
+                    rei:     { hair: 0x93c5fd, eye: 0xef4444 },
+                    asuka:   { hair: 0xea580c, eye: 0x3b82f6 },
+                    rem:     { hair: 0x60a5fa, eye: 0x3b82f6 },
+                    kaneki:  { hair: 0xf8fafc, eye: 0xef4444 },
+                    makima:  { hair: 0xd97706, eye: 0xfacc15 },
+                    power:   { hair: 0xfde047, eye: 0xef4444 },
+                    yor:     { hair: 0x111827, eye: 0xdc2626 }
+                  };
+                  const pal = PALETTES[cid];
+                  if (pal) {
+                    vrm.scene.traverse((obj) => {
+                      if (!obj.isMesh || !obj.material) return;
+                      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                      mats.forEach((m) => {
+                        const n = ((m.name || '') + ' ' + (obj.name || '')).toLowerCase();
+                        if (n.includes('hair')) {
+                          if (m.color) m.color.setHex(pal.hair);
+                          if (m.shadeColorFactor) m.shadeColorFactor.setHex(pal.hair).multiplyScalar(0.78);
+                        } else if (n.includes('iris') || n.includes('eye') && !n.includes('white') && !n.includes('highlight') && !n.includes('lash') && !n.includes('brow')) {
+                          if (m.color) m.color.setHex(pal.eye);
+                        }
+                      });
+                    });
+                  }
+                } catch (_) {}
+
+                scene3d.add(vrm.scene);
             },
             (xhr) => {
               if (xhr && xhr.total > 0) {
