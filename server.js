@@ -42,7 +42,7 @@ const CHARACTER_SERIES = {
   miku: { search: 'Miku Hatsune', series: 'Vocaloid' },
   naoya: { search: 'Naoya Zenin', series: 'Jujutsu Kaisen' },
   aizen: { search: 'Sousuke Aizen', series: 'Bleach' },
-  dio: { search: 'Dio Brando', series: 'JoJo's Bizarre Adventure' },
+  dio: { search: 'Dio Brando', series: "JoJo's Bizarre Adventure" },
   madara: { search: 'Madara Uchiha', series: 'Naruto Shippuden' },
   light: { search: 'Light Yagami', series: 'Death Note' },
   choso: { search: 'Choso', series: 'Jujutsu Kaisen' },
