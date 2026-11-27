@@ -2248,95 +2248,105 @@
         `;
         document.body.appendChild(overlay);
 
-        // --- REAL RIGGED 3D ANIME CHARACTER ENGINE (ARTICULATED JAW, EYES, LIDS, HAIR) ---
+        // --- REAL RIGGED 3D ANIME CHARACTER ENGINE (SCULPTED 3D SHADING & ARTICULATED FACE) ---
         const glCanvas = document.getElementById('lco-gl-canvas');
         let renderer3d = null, scene3d = null, camera3d = null;
-        let headGroup = null, jawGroup = null, upperLip = null, lowerLip = null;
+        let headGroup = null, jawGroup = null;
         let lidTopL = null, lidTopR = null, pupilL = null, pupilR = null, browL = null, browR = null;
-        let hairGroup = null, outfitMesh = null, rimLight = null, particles3d = null;
+        let hairGroup = null, outfitMesh = null, collarMesh = null, rimLight = null, particles3d = null;
         let currentCharKey = '', targetRotX = 0, targetRotY = 0, isDragging3d = false, prevX = 0, prevY = 0;
 
-        // Character-accurate 3D appearance palettes (hair color, eye color, skin tone, outfit color, hair style)
         const CHAR_3D_STYLES = {
-          frieren:   { hair: 0xeef2f7, eye: 0x34d399, skin: 0xffe8d6, outfit: 0xf8fafc, trim: 0xfbbf24, style: 'twintails' },
-          urabe:     { hair: 0x1e293b, eye: 0x38bdf8, skin: 0xffe4d2, outfit: 0x1e3a8a, trim: 0xf8fafc, style: 'messy_bob' },
-          eren:      { hair: 0x291d18, eye: 0x10b981, skin: 0xf5d0b5, outfit: 0x111827, trim: 0x4b5563, style: 'medium' },
-          gojo:      { hair: 0xf8fafc, eye: 0x38bdf8, skin: 0xffe8d6, outfit: 0x0f172a, trim: 0x1e293b, style: 'spiky' },
-          reze:      { hair: 0x4c1d95, eye: 0x10b981, skin: 0xffe4d2, outfit: 0xf8fafc, trim: 0x111827, style: 'bob' },
-          hori:      { hair: 0x7c2d12, eye: 0xd97706, skin: 0xffe4d2, outfit: 0x1e3a8a, trim: 0xf8fafc, style: 'long' },
-          levi:      { hair: 0x111827, eye: 0x64748b, skin: 0xf5d5c0, outfit: 0x3f6212, trim: 0xf8fafc, style: 'undercut' },
-          miku:      { hair: 0x2dd4bf, eye: 0x06b6d4, skin: 0xffe8d8, outfit: 0x334155, trim: 0x2dd4bf, style: 'twintails' },
-          naoya:     { hair: 0xd4b483, eye: 0xd97706, skin: 0xf5d0b5, outfit: 0x1f2937, trim: 0x9ca3af, style: 'medium' },
-          aizen:     { hair: 0x451a03, eye: 0x78350f, skin: 0xf5d0b5, outfit: 0xf8fafc, trim: 0x111827, style: 'slick' },
-          rei:       { hair: 0x93c5fd, eye: 0xef4444, skin: 0xfff1e6, outfit: 0xf8fafc, trim: 0x3b82f6, style: 'bob' },
-          asuka:     { hair: 0xea580c, eye: 0x3b82f6, skin: 0xffe4d2, outfit: 0xdc2626, trim: 0x111827, style: 'twintails' },
-          lelouch:   { hair: 0x0f172a, eye: 0x8b5cf6, skin: 0xf5d5c0, outfit: 0x111827, trim: 0xeab308, style: 'medium' },
-          sukuna:    { hair: 0xf472b6, eye: 0xef4444, skin: 0xf5d0b5, outfit: 0xf8fafc, trim: 0x111827, style: 'spiky' },
-          urahara:   { hair: 0xfde047, eye: 0x4b5563, skin: 0xf5d0b5, outfit: 0x14532d, trim: 0xf8fafc, style: 'medium' },
-          yoruichi:  { hair: 0x6d28d9, eye: 0xf59e0b, skin: 0x8d5524, outfit: 0x111827, trim: 0xf97316, style: 'long' },
-          cc:        { hair: 0x4ade80, eye: 0xfacc15, skin: 0xffe8d6, outfit: 0xf8fafc, trim: 0x111827, style: 'long' },
-          megumi:    { hair: 0x0f172a, eye: 0x1e3a8a, skin: 0xf5d5c0, outfit: 0x111827, trim: 0x374151, style: 'spiky' },
-          megumin:   { hair: 0x291d18, eye: 0xef4444, skin: 0xffe4d2, outfit: 0x991b1b, trim: 0xfbbf24, style: 'bob' },
-          choso:     { hair: 0x111827, eye: 0x4b5563, skin: 0xf5d5c0, outfit: 0x312e81, trim: 0xf8fafc, style: 'twintails' },
-          light:     { hair: 0x78350f, eye: 0x92400e, skin: 0xf5d5c0, outfit: 0x1f2937, trim: 0xdc2626, style: 'medium' },
-          l:         { hair: 0x090d16, eye: 0x1f2937, skin: 0xf8fafc, outfit: 0xf8fafc, trim: 0x94a3b8, style: 'messy_bob' },
-          madara:    { hair: 0x090d16, eye: 0xdc2626, skin: 0xf1c8a8, outfit: 0x7f1d1d, trim: 0x111827, style: 'spiky' },
-          dio:       { hair: 0xfacc15, eye: 0xd97706, skin: 0xf5d0b5, outfit: 0x111827, trim: 0xfacc15, style: 'spiky' },
-          jotaro:    { hair: 0x111827, eye: 0x10b981, skin: 0xeab696, outfit: 0x111827, trim: 0xfbbf24, style: 'medium' },
-          ayano:     { hair: 0x111827, eye: 0x374151, skin: 0xffe8d8, outfit: 0x1e3a8a, trim: 0xf8fafc, style: 'long' },
-          geto:      { hair: 0x0f172a, eye: 0x374151, skin: 0xf5d5c0, outfit: 0x111827, trim: 0xd97706, style: 'long' },
-          kaneki:    { hair: 0xf8fafc, eye: 0xef4444, skin: 0xf8fafc, outfit: 0x111827, trim: 0x4b5563, style: 'medium' },
-          dante:     { hair: 0xe2e8f0, eye: 0x38bdf8, skin: 0xf5d0b5, outfit: 0x991b1b, trim: 0x111827, style: 'medium' },
-          vergil:    { hair: 0xf1f5f9, eye: 0x38bdf8, skin: 0xf5d0b5, outfit: 0x1e3a8a, trim: 0x94a3b8, style: 'slick' },
-          mai:       { hair: 0x1e1b4b, eye: 0x3b82f6, skin: 0xffe8d8, outfit: 0x374151, trim: 0xf8fafc, style: 'long' },
-          nobara:    { hair: 0xb45309, eye: 0xd97706, skin: 0xffe4d2, outfit: 0x111827, trim: 0xfbbf24, style: 'bob' },
-          grimmjow:  { hair: 0x38bdf8, eye: 0x0284c7, skin: 0xf5d0b5, outfit: 0xf8fafc, trim: 0x111827, style: 'spiky' },
-          rukia:     { hair: 0x0f172a, eye: 0x6366f1, skin: 0xffe8d8, outfit: 0x111827, trim: 0xf8fafc, style: 'bob' },
-          lucy:      { hair: 0xe0e7ff, eye: 0xec4899, skin: 0xffe8d8, outfit: 0xf8fafc, trim: 0x111827, style: 'bob' },
-          subaru:    { hair: 0x111827, eye: 0x4b5563, skin: 0xf5d0b5, outfit: 0x111827, trim: 0xf97316, style: 'spiky' },
-          rem:       { hair: 0x60a5fa, eye: 0x3b82f6, skin: 0xffe8d8, outfit: 0x111827, trim: 0xf8fafc, style: 'bob' },
-          demenishki:{ hair: 0xf1f5f9, eye: 0xf43f5e, skin: 0xffe8d8, outfit: 0x1f2937, trim: 0xf43f5e, style: 'long' }
+          frieren:   { hair: 0xdce4f0, eye: 0x10b981, skin: 0xf6d5be, outfit: 0xf1f5f9, trim: 0xd97706, style: 'twintails' },
+          urabe:     { hair: 0x1e293b, eye: 0x0284c7, skin: 0xf5d0b8, outfit: 0x1e3a8a, trim: 0xf8fafc, style: 'messy_bob' },
+          eren:      { hair: 0x2b1d16, eye: 0x059669, skin: 0xebc2a6, outfit: 0x111827, trim: 0x4b5563, style: 'medium' },
+          gojo:      { hair: 0xe2e8f0, eye: 0x0ea5e9, skin: 0xf6d5be, outfit: 0x0f172a, trim: 0x334155, style: 'spiky' },
+          reze:      { hair: 0x4c1d95, eye: 0x059669, skin: 0xf5d0b8, outfit: 0xf8fafc, trim: 0x111827, style: 'bob' },
+          hori:      { hair: 0x7c2d12, eye: 0xb45309, skin: 0xf5d0b8, outfit: 0x1e3a8a, trim: 0xf8fafc, style: 'long' },
+          levi:      { hair: 0x111827, eye: 0x475569, skin: 0xebc5ac, outfit: 0x365314, trim: 0xf8fafc, style: 'undercut' },
+          miku:      { hair: 0x14b8a6, eye: 0x0891b2, skin: 0xf6d8c4, outfit: 0x334155, trim: 0x14b8a6, style: 'twintails' },
+          naoya:     { hair: 0xc2a06b, eye: 0xb45309, skin: 0xebc2a6, outfit: 0x1f2937, trim: 0x9ca3af, style: 'medium' },
+          aizen:     { hair: 0x451a03, eye: 0x78350f, skin: 0xebc2a6, outfit: 0xf1f5f9, trim: 0x111827, style: 'slick' },
+          rei:       { hair: 0x60a5fa, eye: 0xdc2626, skin: 0xf8dfd0, outfit: 0xe2e8f0, trim: 0x2563eb, style: 'bob' },
+          asuka:     { hair: 0xd9480f, eye: 0x2563eb, skin: 0xf5d0b8, outfit: 0xb91c1c, trim: 0x111827, style: 'twintails' },
+          lelouch:   { hair: 0x0f172a, eye: 0x7c3aed, skin: 0xebc5ac, outfit: 0x111827, trim: 0xca8a04, style: 'medium' },
+          sukuna:    { hair: 0xec4899, eye: 0xdc2626, skin: 0xebc2a6, outfit: 0xf1f5f9, trim: 0x111827, style: 'spiky' },
+          urahara:   { hair: 0xeab308, eye: 0x4b5563, skin: 0xebc2a6, outfit: 0x14532d, trim: 0xf8fafc, style: 'medium' },
+          yoruichi:  { hair: 0x5b21b6, eye: 0xd97706, skin: 0x8d5524, outfit: 0x111827, trim: 0xea580c, style: 'long' },
+          cc:        { hair: 0x22c55e, eye: 0xeab308, skin: 0xf6d5be, outfit: 0xf1f5f9, trim: 0x111827, style: 'long' },
+          megumi:    { hair: 0x0f172a, eye: 0x1d4ed8, skin: 0xebc5ac, outfit: 0x111827, trim: 0x374151, style: 'spiky' },
+          megumin:   { hair: 0x2b1d16, eye: 0xdc2626, skin: 0xf5d0b8, outfit: 0x991b1b, trim: 0xd97706, style: 'bob' },
+          choso:     { hair: 0x111827, eye: 0x4b5563, skin: 0xebc5ac, outfit: 0x312e81, trim: 0xf8fafc, style: 'twintails' },
+          light:     { hair: 0x78350f, eye: 0x92400e, skin: 0xebc5ac, outfit: 0x1f2937, trim: 0xb91c1c, style: 'medium' },
+          l:         { hair: 0x090d16, eye: 0x1f2937, skin: 0xf4dfd2, outfit: 0xe2e8f0, trim: 0x64748b, style: 'messy_bob' },
+          madara:    { hair: 0x090d16, eye: 0xb91c1c, skin: 0xe6b898, outfit: 0x7f1d1d, trim: 0x111827, style: 'spiky' },
+          dio:       { hair: 0xeab308, eye: 0xb45309, skin: 0xebc2a6, outfit: 0x111827, trim: 0xeab308, style: 'spiky' },
+          jotaro:    { hair: 0x111827, eye: 0x059669, skin: 0xe0a988, outfit: 0x111827, trim: 0xd97706, style: 'medium' },
+          ayano:     { hair: 0x111827, eye: 0x374151, skin: 0xf6d8c4, outfit: 0x1e3a8a, trim: 0xf8fafc, style: 'long' },
+          geto:      { hair: 0x0f172a, eye: 0x374151, skin: 0xebc5ac, outfit: 0x111827, trim: 0xb45309, style: 'long' },
+          kaneki:    { hair: 0xe2e8f0, eye: 0xdc2626, skin: 0xf4dfd2, outfit: 0x111827, trim: 0x4b5563, style: 'medium' },
+          dante:     { hair: 0xcbd5e1, eye: 0x0284c7, skin: 0xebc2a6, outfit: 0x991b1b, trim: 0x111827, style: 'medium' },
+          vergil:    { hair: 0xdbeafe, eye: 0x0284c7, skin: 0xebc2a6, outfit: 0x1e3a8a, trim: 0x64748b, style: 'slick' },
+          mai:       { hair: 0x1e1b4b, eye: 0x2563eb, skin: 0xf6d8c4, outfit: 0x374151, trim: 0xf8fafc, style: 'long' },
+          nobara:    { hair: 0xb45309, eye: 0xb45309, skin: 0xf5d0b8, outfit: 0x111827, trim: 0xd97706, style: 'bob' },
+          grimmjow:  { hair: 0x0ea5e9, eye: 0x0369a1, skin: 0xebc2a6, outfit: 0xf1f5f9, trim: 0x111827, style: 'spiky' },
+          rukia:     { hair: 0x0f172a, eye: 0x4f46e5, skin: 0xf6d8c4, outfit: 0x111827, trim: 0xf8fafc, style: 'bob' },
+          lucy:      { hair: 0xc7d2fe, eye: 0xdb2777, skin: 0xf6d8c4, outfit: 0xf1f5f9, trim: 0x111827, style: 'bob' },
+          subaru:    { hair: 0x111827, eye: 0x4b5563, skin: 0xebc2a6, outfit: 0x111827, trim: 0xea580c, style: 'spiky' },
+          rem:       { hair: 0x3b82f6, eye: 0x2563eb, skin: 0xf6d8c4, outfit: 0x111827, trim: 0xf8fafc, style: 'bob' },
+          demenishki:{ hair: 0xe2e8f0, eye: 0xe11d48, skin: 0xf6d8c4, outfit: 0x1f2937, trim: 0xe11d48, style: 'long' }
         };
 
         function buildCharacterHair(group, styleObj) {
           while (group.children.length) group.remove(group.children[0]);
-          const hairMat = new THREE.MeshToonMaterial({ color: styleObj.hair });
+          const hairMat = new THREE.MeshStandardMaterial({ color: styleObj.hair, roughness: 0.55, metalness: 0.08 });
+          const hairShadowMat = new THREE.MeshStandardMaterial({ color: styleObj.hair, roughness: 0.72, metalness: 0.05 });
+          hairShadowMat.color.multiplyScalar(0.84);
 
-          // Crown cap
-          const crown = new THREE.Mesh(new THREE.SphereGeometry(0.76, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
-          crown.position.set(0, 0.14, -0.04);
-          crown.scale.set(1.02, 1.06, 1.04);
+          // Back hair volume & crown cap
+          const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.76, 32, 24), hairShadowMat);
+          backHair.position.set(0, 0.08, -0.14);
+          backHair.scale.set(1.04, 1.12, 0.96);
+          group.add(backHair);
+
+          const crown = new THREE.Mesh(new THREE.SphereGeometry(0.73, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+          crown.position.set(0, 0.16, 0.0);
           group.add(crown);
 
-          // Front anime bangs
+          // Sculpted front bangs above the eyebrows (so eyes are completely unobstructed!)
           const bangCount = 7;
           for (let i = 0; i < bangCount; i++) {
             const frac = (i / (bangCount - 1)) - 0.5;
-            const bang = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.52, 12), hairMat);
-            bang.position.set(frac * 0.92, 0.34 - Math.abs(frac) * 0.08, 0.64 - Math.abs(frac) * 0.18);
-            bang.rotation.x = Math.PI + 0.22;
-            bang.rotation.z = -frac * 0.35;
+            const bang = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.36, 12), hairMat);
+            bang.position.set(frac * 0.82, 0.44 - Math.abs(frac) * 0.06, 0.62 - Math.abs(frac) * 0.16);
+            bang.rotation.x = Math.PI + 0.18;
+            bang.rotation.z = -frac * 0.28;
             group.add(bang);
           }
 
-          // Side framing locks
+          // Side framing locks & character-specific silhouette
           [-1, 1].forEach(side => {
-            const lockLen = (styleObj.style === 'long' || styleObj.style === 'twintails') ? 1.35 : 0.85;
-            const sideLock = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.04, lockLen, 12), hairMat);
-            sideLock.position.set(side * 0.68, 0.05 - lockLen * 0.28, 0.28);
-            sideLock.rotation.z = side * 0.08;
+            const lockLen = (styleObj.style === 'long' || styleObj.style === 'twintails') ? 1.25 : 0.78;
+            const sideLock = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.035, lockLen, 14), hairMat);
+            sideLock.position.set(side * 0.64, 0.08 - lockLen * 0.26, 0.24);
+            sideLock.rotation.z = side * 0.06;
             group.add(sideLock);
 
             if (styleObj.style === 'twintails') {
-              const tail = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.45, 16), hairMat);
-              tail.position.set(side * 0.96, -0.25, -0.15);
-              tail.rotation.z = side * 0.24;
+              const tie = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.025, 10, 20), new THREE.MeshStandardMaterial({ color: styleObj.trim, roughness: 0.3 }));
+              tie.position.set(side * 0.72, 0.32, -0.06);
+              tie.rotation.y = side * 0.5;
+              group.add(tie);
+
+              const tail = new THREE.Mesh(new THREE.ConeGeometry(0.15, 1.35, 16), hairShadowMat);
+              tail.position.set(side * 0.88, -0.26, -0.14);
+              tail.rotation.z = side * 0.22;
               tail.rotation.x = Math.PI;
               group.add(tail);
             } else if (styleObj.style === 'spiky') {
-              const spike = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.55, 10), hairMat);
-              spike.position.set(side * 0.52, 0.78, -0.05);
-              spike.rotation.z = -side * 0.55;
+              const spike = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.48, 10), hairMat);
+              spike.position.set(side * 0.48, 0.76, -0.04);
+              spike.rotation.z = -side * 0.52;
               group.add(spike);
             }
           });
@@ -2354,92 +2364,116 @@
 
           scene3d = new THREE.Scene();
           camera3d = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
-          camera3d.position.set(0, 0.04, 3.65);
+          camera3d.position.set(0, -0.05, 4.25);
 
-          // Soft anime studio lighting
-          const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.05);
+          // Balanced 3-point studio lighting with real shadow gradient (no white blowout!)
+          const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.62);
           scene3d.add(hemi);
-          const key = new THREE.DirectionalLight(0xfff7ed, 0.95);
-          key.position.set(1.6, 2.2, 3.0);
+
+          const key = new THREE.DirectionalLight(0xfff1e6, 0.68);
+          key.position.set(1.8, 2.4, 3.2);
           scene3d.add(key);
-          rimLight = new THREE.PointLight(0x60a5fa, 1.6, 8);
-          rimLight.position.set(-1.5, 0.9, -1.3);
+
+          const fill = new THREE.DirectionalLight(0xbfdbfe, 0.28);
+          fill.position.set(-2.2, 0.4, 2.0);
+          scene3d.add(fill);
+
+          rimLight = new THREE.PointLight(0x38bdf8, 1.2, 8);
+          rimLight.position.set(-1.4, 1.0, -1.4);
           scene3d.add(rimLight);
 
-          // Neck & Torso Bust
-          const skinMat = new THREE.MeshToonMaterial({ color: 0xffe8d6 });
-          const outfitMat = new THREE.MeshToonMaterial({ color: 0x1e293b });
+          // Sculpted Skin, Outfit & Trim Materials
+          const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6d5be, roughness: 0.62, metalness: 0.02 });
+          const outfitMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.68, metalness: 0.06 });
+          const trimMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.45 });
 
-          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.55, 24), skinMat);
-          neck.position.set(0, -0.78, -0.05);
+          // Neck & Shoulders
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.55, 24), skinMat);
+          neck.position.set(0, -0.76, -0.04);
           scene3d.add(neck);
 
-          outfitMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.95, 0.85, 32), outfitMat);
-          outfitMesh.position.set(0, -1.25, -0.05);
-          outfitMesh.scale.set(1.15, 1.0, 0.65);
+          outfitMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.92, 0.85, 32), outfitMat);
+          outfitMesh.position.set(0, -1.22, -0.05);
+          outfitMesh.scale.set(1.18, 1.0, 0.65);
           scene3d.add(outfitMesh);
+
+          collarMesh = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.045, 12, 32), trimMat);
+          collarMesh.position.set(0, -0.86, 0.02);
+          collarMesh.rotation.x = Math.PI * 0.42;
+          scene3d.add(collarMesh);
 
           // Articulated Head Group
           headGroup = new THREE.Group();
           headGroup.position.set(0, 0.06, 0);
           scene3d.add(headGroup);
 
-          // Upper Cranium & Cheekbones
-          const craniumGeo = new THREE.SphereGeometry(0.70, 36, 28);
-          const cranium = new THREE.Mesh(craniumGeo, skinMat);
-          cranium.scale.set(0.96, 1.04, 0.94);
+          const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.68, 36, 28), skinMat);
+          cranium.scale.set(0.95, 1.04, 0.94);
           headGroup.add(cranium);
 
-          // Subtle anime nose bridge
-          const nose = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.14, 12), skinMat);
-          nose.position.set(0, -0.04, 0.67);
+          // Subtle anime nose & soft cheek blush
+          const nose = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.12, 12), skinMat);
+          nose.position.set(0, -0.03, 0.65);
           nose.rotation.x = 0.35;
           headGroup.add(nose);
 
-          // Articulated 3D Eyes (sclera + colored iris + pupil + specular catchlight + animated upper eyelid)
-          const scleraMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-          const irisMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+          const blushMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.16 });
+          [-1, 1].forEach(side => {
+            const blush = new THREE.Mesh(new THREE.CircleGeometry(0.085, 20), blushMat);
+            blush.position.set(side * 0.32, -0.07, 0.56);
+            blush.rotation.y = side * 0.38;
+            headGroup.add(blush);
+          });
+
+          // Articulated 3D Anime Eyes with Lash Line, Iris, Pupil, Catchlight & Upper Eyelid
+          const scleraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+          const irisMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
           const pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
           const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-          const browMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+          const lashMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+          const browMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
 
           [-1, 1].forEach(side => {
             const eyeSocket = new THREE.Group();
-            eyeSocket.position.set(side * 0.25, 0.08, 0.58);
+            eyeSocket.position.set(side * 0.24, 0.08, 0.56);
             eyeSocket.rotation.y = side * 0.22;
             headGroup.add(eyeSocket);
 
-            const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 20), scleraMat);
-            sclera.scale.set(1.12, 0.95, 0.55);
+            const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 20), scleraMat);
+            sclera.scale.set(1.12, 0.96, 0.55);
             eyeSocket.add(sclera);
+
+            // Upper dark anime eyeliner arch
+            const lash = new THREE.Mesh(new THREE.TorusGeometry(0.136, 0.015, 8, 24, Math.PI * 0.85), lashMat);
+            lash.position.set(0, 0.01, 0.055);
+            lash.rotation.z = Math.PI * 0.08;
+            eyeSocket.add(lash);
 
             const irisGroup = new THREE.Group();
             irisGroup.position.set(0, 0, 0.072);
             eyeSocket.add(irisGroup);
 
-            const iris = new THREE.Mesh(new THREE.CircleGeometry(0.088, 24), irisMat);
+            const iris = new THREE.Mesh(new THREE.CircleGeometry(0.082, 24), irisMat);
             irisGroup.add(iris);
 
-            const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.042, 20), pupilMat);
+            const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.038, 20), pupilMat);
             pupil.position.z = 0.004;
             irisGroup.add(pupil);
 
             const shine = new THREE.Mesh(new THREE.CircleGeometry(0.022, 14), shineMat);
-            shine.position.set(-0.028, 0.032, 0.008);
+            shine.position.set(-0.026, 0.030, 0.008);
             irisGroup.add(shine);
 
-            // Animated Upper Eyelid (rotates down smoothly for real blinks!)
             const lid = new THREE.Mesh(
-              new THREE.SphereGeometry(0.156, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
+              new THREE.SphereGeometry(0.146, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
               skinMat
             );
             lid.scale.set(1.16, 1.0, 0.62);
-            lid.rotation.x = -Math.PI * 0.36; // open resting position
+            lid.rotation.x = -Math.PI * 0.36;
             eyeSocket.add(lid);
 
-            // Expressive Eyebrow
-            const brow = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.022, 0.02), browMat);
-            brow.position.set(side * 0.25, 0.26, 0.62);
+            const brow = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.018, 0.02), browMat);
+            brow.position.set(side * 0.24, 0.25, 0.60);
             brow.rotation.y = side * 0.2;
             brow.rotation.z = -side * 0.06;
             headGroup.add(brow);
@@ -2448,56 +2482,63 @@
             else { pupilR = irisGroup; lidTopR = lid; browR = brow; }
           });
 
-          // --- ARTICULATED LOWER JAW & REAL 3D MOUTH CAVITY (OPENS & CLOSES IN 3D) ---
-          const mouthCavityMat = new THREE.MeshBasicMaterial({ color: 0x4c0519 });
-          const tongueMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
-          const teethMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-
-          // Dark interior mouth cavity on upper head
-          const cavity = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 16), mouthCavityMat);
-          cavity.position.set(0, -0.25, 0.54);
-          cavity.scale.set(1.15, 0.72, 0.6);
+          // Articulated Lower Jaw & Interior Mouth Cavity
+          const cavity = new THREE.Mesh(
+            new THREE.SphereGeometry(0.135, 20, 16),
+            new THREE.MeshBasicMaterial({ color: 0x4c0519 })
+          );
+          cavity.position.set(0, -0.23, 0.52);
+          cavity.scale.set(1.1, 0.72, 0.6);
           headGroup.add(cavity);
 
-          // Upper teeth row
-          const upperTeeth = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.05), teethMat);
-          upperTeeth.position.set(0, -0.21, 0.61);
+          const upperTeeth = new THREE.Mesh(
+            new THREE.BoxGeometry(0.15, 0.028, 0.04),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+          );
+          upperTeeth.position.set(0, -0.195, 0.59);
           headGroup.add(upperTeeth);
 
-          // Pivoting 3D Lower Jaw + Chin + Tongue
           jawGroup = new THREE.Group();
-          jawGroup.position.set(0, -0.18, 0.15); // anatomical TMJ hinge pivot
+          jawGroup.position.set(0, -0.17, 0.14);
           headGroup.add(jawGroup);
 
-          const chinMesh = new THREE.Mesh(new THREE.SphereGeometry(0.46, 28, 22), skinMat);
-          chinMesh.position.set(0, -0.19, 0.18);
-          chinMesh.scale.set(0.98, 0.85, 0.92);
+          const chinMesh = new THREE.Mesh(new THREE.SphereGeometry(0.45, 28, 22), skinMat);
+          chinMesh.position.set(0, -0.18, 0.17);
+          chinMesh.scale.set(0.96, 0.85, 0.92);
           jawGroup.add(chinMesh);
 
-          const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), tongueMat);
-          tongue.position.set(0, -0.11, 0.44);
+          const lowerLipLine = new THREE.Mesh(
+            new THREE.BoxGeometry(0.11, 0.014, 0.03),
+            new THREE.MeshBasicMaterial({ color: 0xd97777 })
+          );
+          lowerLipLine.position.set(0, -0.065, 0.48);
+          jawGroup.add(lowerLipLine);
+
+          const tongue = new THREE.Mesh(
+            new THREE.SphereGeometry(0.075, 16, 12),
+            new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+          );
+          tongue.position.set(0, -0.095, 0.42);
           tongue.scale.set(1.1, 0.45, 1.1);
           jawGroup.add(tongue);
 
-          // Hair Group
           hairGroup = new THREE.Group();
           headGroup.add(hairGroup);
 
-          headGroup.userData.mats = { skinMat, outfitMat, irisMat, browMat };
+          headGroup.userData.mats = { skinMat, outfitMat, trimMat, irisMat, browMat };
 
           // Ambient floating 3D light motes
           const pGeo = new THREE.BufferGeometry();
           const pArr = new Float32Array(45 * 3);
           for (let i = 0; i < 45; i++) {
-            pArr[i * 3] = (Math.random() - 0.5) * 3.8;
-            pArr[i * 3 + 1] = (Math.random() - 0.5) * 4.4;
+            pArr[i * 3] = (Math.random() - 0.5) * 4.0;
+            pArr[i * 3 + 1] = (Math.random() - 0.5) * 4.6;
             pArr[i * 3 + 2] = (Math.random() - 0.5) * 2.0 - 0.5;
           }
           pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
-          particles3d = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.035, transparent: true, opacity: 0.5 }));
+          particles3d = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.035, transparent: true, opacity: 0.45 }));
           scene3d.add(particles3d);
 
-          // Touch/pointer interactive 3D head & eye tracking
           glCanvas.addEventListener('pointerdown', (e) => { isDragging3d = true; prevX = e.clientX; prevY = e.clientY; });
           window.addEventListener('pointermove', (e) => {
             const r = glCanvas.getBoundingClientRect();
@@ -2522,11 +2563,13 @@
           currentCharKey = key;
 
           const st = CHAR_3D_STYLES[key] || CHAR_3D_STYLES.frieren;
-          const { skinMat, outfitMat, irisMat, browMat } = headGroup.userData.mats;
+          const { skinMat, outfitMat, trimMat, irisMat, browMat } = headGroup.userData.mats;
           skinMat.color.setHex(st.skin);
           outfitMat.color.setHex(st.outfit);
+          trimMat.color.setHex(st.trim);
           irisMat.color.setHex(st.eye);
           browMat.color.setHex(st.hair);
+          browMat.color.multiplyScalar(0.65);
           if (rimLight) rimLight.color.setHex(st.eye);
           buildCharacterHair(hairGroup, st);
         }
@@ -2541,28 +2584,24 @@
           applyActiveCharacter3DStyle();
           if (!renderer3d || !scene3d || !camera3d || !headGroup) return;
 
-          // 1. Real 3D Articulated Jaw Rotation + Lip Width/Round Visemes
           if (jawGroup) {
-            jawGroup.rotation.x = smoothOpen * 0.34; // rotates lower jaw downward revealing interior mouth/teeth/tongue!
+            jawGroup.rotation.x = smoothOpen * 0.34;
             jawGroup.scale.x = 1.0 + smoothWide * 0.08 - smoothRound * 0.12;
           }
 
-          // 2. Real 3D Eyelid Blinking
           const lidAngle = -Math.PI * 0.36 + smoothBlink * (Math.PI * 0.42);
           if (lidTopL) lidTopL.rotation.x = lidAngle;
           if (lidTopR) lidTopR.rotation.x = lidAngle;
 
-          // 3. Subtle Eye Gaze & Eyebrow Expression while speaking
           const gazeX = Math.sin(t * 0.9) * 0.014 + targetRotY * 0.03;
           const gazeY = Math.cos(t * 0.75) * 0.010 - targetRotX * 0.025;
           if (pupilL) { pupilL.position.x = gazeX; pupilL.position.y = gazeY; }
           if (pupilR) { pupilR.position.x = gazeX; pupilR.position.y = gazeY; }
 
           const browLift = smoothOpen * 0.022 + Math.sin(t * 1.4) * 0.005;
-          if (browL) browL.position.y = 0.26 + browLift;
-          if (browR) browR.position.y = 0.26 + browLift;
+          if (browL) browL.position.y = 0.25 + browLift;
+          if (browR) browR.position.y = 0.25 + browLift;
 
-          // 4. Natural 3D Head Sway, Breathing & Speech Nods
           const autoYaw = Math.sin(t * 0.85) * 0.12 + Math.sin(t * 2.8) * 0.045 * smoothOpen;
           const autoPitch = Math.cos(t * 0.7) * 0.055 - smoothOpen * 0.05;
           const autoRoll = Math.sin(t * 0.65) * 0.04;
@@ -2572,7 +2611,7 @@
           headGroup.rotation.z += (autoRoll - headGroup.rotation.z) * 0.12;
           headGroup.position.y = 0.06 + Math.sin(t * 1.9) * 0.028;
 
-          if (rimLight) rimLight.intensity = 1.4 + smoothOpen * 2.4;
+          if (rimLight) rimLight.intensity = 1.1 + smoothOpen * 2.0;
           if (particles3d) particles3d.rotation.y = t * 0.08;
 
           renderer3d.render(scene3d, camera3d);
