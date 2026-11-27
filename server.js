@@ -42,6 +42,8 @@ const CHARACTER_SERIES = {
   miku: { search: 'Miku Hatsune', series: 'Vocaloid' },
   naoya: { search: 'Naoya Zenin', series: 'Jujutsu Kaisen' },
   aizen: { search: 'Sousuke Aizen', series: 'Bleach' },
+  rem: { search: "Rem Re:ZERO", series: "Re:ZERO -Starting Life in Another World-" },
+  subaru: { search: "Subaru Natsuki", series: "Re:ZERO -Starting Life in Another World-" },
   lucy: { search: "Lucy Cyberpunk Edgerunners", series: "Cyberpunk: Edgerunners" },
   rukia: { search: "Rukia Kuchiki", series: "Bleach" },
   grimmjow: { search: "Grimmjow Jaegerjaquez", series: "Bleach" },
