@@ -404,11 +404,10 @@ if (canvas) {
 
   const scene3d = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, (canvas.width || 420) / (canvas.height || 560), 0.1, 20);
-  camera.position.set(0, 1.38, 1.45);
+  camera.position.set(0, 1.38, 1.42);
   camera.lookAt(0, 1.34, 0);
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 1.35);
-  scene3d.add(hemi);
+  scene3d.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.4));
   const dir = new THREE.DirectionalLight(0xffffff, 1.15);
   dir.position.set(1.2, 2.2, 2.0);
   scene3d.add(dir);
@@ -416,12 +415,9 @@ if (canvas) {
   const loader = new GLTFLoader();
   loader.register((parser) => new VRMLoaderPlugin(parser));
 
-  const FALLBACK_VRM = 'https://cdn.jsdelivr.net/gh/pixiv/three-vrm@dev/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm';
-
   let activeVrm = null;
-  let loadGeneration = 0;
-  let hasRealCharacterVrm = false;
   let activeCharId = '';
+  let loadSeq = 0;
   let rotOffsetY = 0, rotOffsetX = 0, dragging = false, lastX = 0, lastY = 0;
 
   canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
@@ -433,23 +429,22 @@ if (canvas) {
   });
   window.addEventListener('pointerup', () => { dragging = false; });
 
-  // IndexedDB persistence so uploaded .vrm models stay saved per character on your phone
   function openVrmDB() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open('JarvisVrmStore', 1);
+      const req = indexedDB.open('JarvisVrmStore_v2', 1);
       req.onupgradeneeded = () => req.result.createObjectStore('models');
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
   }
-  async function saveVrmBlob(charId, arrayBuf) {
+  async function saveVrmBuf(charId, buf) {
     try {
       const db = await openVrmDB();
       const tx = db.transaction('models', 'readwrite');
-      tx.objectStore('models').put(arrayBuf, charId);
+      tx.objectStore('models').put(buf, charId);
     } catch (_) {}
   }
-  async function getSavedVrmBlob(charId) {
+  async function getVrmBuf(charId) {
     try {
       const db = await openVrmDB();
       return await new Promise((resolve) => {
@@ -461,45 +456,48 @@ if (canvas) {
     } catch (_) { return null; }
   }
 
-  function applyVrmToScene(gltf, isPrimaryCharacterModel) {
+  function mountVrm(gltf) {
     const vrm = gltf.userData.vrm;
     if (!vrm) return false;
 
-    if (activeVrm) {
-      scene3d.remove(activeVrm.scene);
-      try { VRMUtils.deepDispose(activeVrm.scene); } catch (_) {}
+    while (scene3d.children.length > 0) {
+      const child = scene3d.children[0];
+      scene3d.remove(child);
     }
-    activeVrm = vrm;
-    if (isPrimaryCharacterModel) hasRealCharacterVrm = true;
+    scene3d.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.4));
+    const dLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    dLight.position.set(1.2, 2.2, 2.0);
+    scene3d.add(dLight);
 
+    activeVrm = vrm;
     try {
       VRMUtils.removeUnnecessaryVertices(gltf.scene);
       VRMUtils.removeUnnecessaryJoints(gltf.scene);
     } catch (_) {}
 
-    // VRM 0.x stores version in vrm.meta.version (or metaVersion starting with '0') and faces -Z
+    // VRM 0.x models use meta.version (or metaVersion starting with '0') and face -Z -> rotate Math.PI to face camera
     const metaVer = String(vrm.meta?.metaVersion || vrm.meta?.version || '');
     const isVrm0 = metaVer.startsWith('0') || !vrm.meta?.metaVersion;
     vrm.scene.userData.baseRotY = isVrm0 ? Math.PI : 0;
     vrm.scene.rotation.y = vrm.scene.userData.baseRotY;
 
-    // Lower arms naturally to sides
+    // Lower arms naturally to resting sides
     try {
       const lArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
       const rArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
-      if (lArm) lArm.rotation.z = isVrm0 ? 1.25 : -1.25;
-      if (rArm) rArm.rotation.z = isVrm0 ? -1.25 : 1.25;
+      if (lArm) lArm.rotation.z = isVrm0 ? 1.28 : -1.28;
+      if (rArm) rArm.rotation.z = isVrm0 ? -1.28 : 1.28;
     } catch (_) {}
 
-    // Auto-frame camera to the model's head height
+    // Frame camera precisely at the character's head/eyes
     try {
       const head = vrm.humanoid.getNormalizedBoneNode('head');
       if (head) {
         const headPos = new THREE.Vector3();
         vrm.scene.updateMatrixWorld(true);
         head.getWorldPosition(headPos);
-        camera.position.set(0, headPos.y + 0.03, 1.38);
-        camera.lookAt(0, headPos.y - 0.03, 0);
+        camera.position.set(0, headPos.y + 0.02, 1.35);
+        camera.lookAt(0, headPos.y - 0.04, 0);
       }
     } catch (_) {}
 
@@ -508,61 +506,56 @@ if (canvas) {
     return true;
   }
 
-  function loadVrmFromUrl(url, gen, isPrimary, onFail) {
-    if (gen !== loadGeneration) return;
-    if (!isPrimary && hasRealCharacterVrm) return; // NEVER let fallback overwrite a real character!
-
+  function loadUrlIntoScene(url, seq, onError) {
+    if (seq !== loadSeq) return;
     if (statusEl) {
       statusEl.style.display = 'block';
-      statusEl.textContent = 'Downloading 3D Avatar...';
+      statusEl.textContent = 'Loading 3D Model...';
     }
     loader.load(
       url,
       (gltf) => {
-        if (gen !== loadGeneration) return;
-        if (!isPrimary && hasRealCharacterVrm) return;
-        const ok = applyVrmToScene(gltf, isPrimary);
-        if (!ok && onFail) onFail();
+        if (seq !== loadSeq) return;
+        if (!mountVrm(gltf) && onError) onError();
       },
       (prog) => {
-        if (gen !== loadGeneration) return;
-        if (!isPrimary && hasRealCharacterVrm) return;
+        if (seq !== loadSeq) return;
         if (statusEl && prog.total > 0) {
           const pct = Math.min(99, Math.round((prog.loaded / prog.total) * 100));
-          statusEl.textContent = `Downloading 3D Avatar... ${pct}%`;
+          statusEl.textContent = `Loading 3D Model... ${pct}%`;
         }
       },
       () => {
-        if (gen !== loadGeneration) return;
-        if (onFail) onFail();
+        if (seq !== loadSeq) return;
+        if (onError) onError();
       }
     );
   }
 
-  async function initCharacterVrm(forceReload = false) {
+  async function ensureCharacterModel(force = false) {
     const gem = (typeof window.getActiveGem === 'function') ? window.getActiveGem() : null;
     const id = (gem && gem.id ? gem.id : 'default').toLowerCase();
     const name = (gem && gem.name ? gem.name : id);
+    if (!force && id === activeCharId && activeVrm) return;
 
-    if (!forceReload && id === activeCharId && activeVrm) return;
     activeCharId = id;
-    hasRealCharacterVrm = false;
-    const gen = ++loadGeneration;
+    const seq = ++loadSeq;
 
-    // 1. Check IndexedDB saved .vrm on this device first
-    const savedBuf = await getSavedVrmBlob(id);
-    if (gen !== loadGeneration) return;
-    if (savedBuf) {
-      const blobUrl = URL.createObjectURL(new Blob([savedBuf], { type: 'model/gltf-binary' }));
-      loadVrmFromUrl(blobUrl, gen, true, () => {});
+    // 1. Check device IndexedDB cache first (instant & persistent)
+    const cachedBuf = await getVrmBuf(id);
+    if (seq !== loadSeq) return;
+    if (cachedBuf) {
+      const blobUrl = URL.createObjectURL(new Blob([cachedBuf], { type: 'model/gltf-binary' }));
+      loadUrlIntoScene(blobUrl, seq, null);
       return;
     }
 
-    // 2. Try server-hosted /models/<id>.vrm or /api/vrm-fetch, else fallback once
+    // 2. Try server-hosted /models/<id>.vrm or /api/vrm-fetch
     const serverUrl = `/api/vrm-fetch?id=${encodeURIComponent(id)}&name=${encodeURIComponent(name)}`;
-    loadVrmFromUrl(serverUrl, gen, true, () => {
-      if (gen === loadGeneration && !hasRealCharacterVrm) {
-        loadVrmFromUrl(FALLBACK_VRM, gen, false, null);
+    loadUrlIntoScene(serverUrl, seq, () => {
+      if (seq === loadSeq && statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.textContent = `Tap "3D Model" below to select ${name}.vrm once`;
       }
     });
   }
@@ -577,13 +570,11 @@ if (canvas) {
       const gem = (typeof window.getActiveGem === 'function') ? window.getActiveGem() : null;
       const id = (gem && gem.id ? gem.id : 'default').toLowerCase();
       activeCharId = id;
-      hasRealCharacterVrm = true;
-      const gen = ++loadGeneration; // Cancels any in-flight fallback download immediately
-
+      const seq = ++loadSeq;
       const buf = await file.arrayBuffer();
-      await saveVrmBlob(id, buf);
+      await saveVrmBuf(id, buf);
       const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
-      loadVrmFromUrl(blobUrl, gen, true, null);
+      loadUrlIntoScene(blobUrl, seq, null);
     };
     inp.click();
   };
@@ -591,21 +582,20 @@ if (canvas) {
   window.loadTextureIntoWebGL = function (bgUrl) {
     const bgBlur = document.getElementById('lco-bg-blur');
     if (bgBlur && bgUrl) bgBlur.style.backgroundImage = `url("${bgUrl}")`;
-    initCharacterVrm(false);
+    ensureCharacterModel(false);
   };
 
-  let lastFrameTime = performance.now();
+  let lastT = performance.now();
   window.render25DFaceFrame = function (t, smoothOpen, smoothWide, smoothRound, smoothBlink) {
     const now = performance.now();
-    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-    lastFrameTime = now;
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
 
     if (activeVrm) {
       try {
         const baseY = activeVrm.scene.userData.baseRotY || 0;
         activeVrm.scene.rotation.y = baseY + Math.sin(t * 0.7) * 0.05 + rotOffsetY;
         activeVrm.scene.rotation.x = Math.cos(t * 1.1) * 0.02 + rotOffsetX;
-
         if (activeVrm.expressionManager) {
           activeVrm.expressionManager.setValue('blink', smoothBlink);
           activeVrm.expressionManager.setValue('aa', smoothOpen);
@@ -888,6 +878,136 @@ window.__customVrmActive = false;
 })();
 </script>
 
+<script>
+(function() {
+  const VERIFIED_ANILIST_IDS = {
+    'mikoto urabe': 42307,
+    'eren yeager': 40882,
+    'frieren': 184316,
+    'satoru gojo': 126635,
+    'reze': 130102,
+    'kyoko hori': 127222,
+    'levi ackerman': 45627,
+    'hatsune miku': 13701,
+    'naoya zenin': 252169,
+    'sosuke aizen': 1086,
+    'asuka langley soryu': 94,
+    'ryomen sukuna': 132110,
+    'kisuke urahara': 133,
+    'yoruichi shihoin': 909,
+    'c.c.': 1111,
+    'megumi fushiguro': 126636,
+    'choso': 136401,
+    'light yagami': 80,
+    'l lawliet': 71,
+    'madara uchiha': 53901,
+    'dio brando': 4004,
+    'jotaro kujo': 4003,
+    'suguru geto': 133700,
+    'ken kaneki': 87275,
+    'mai sakurajima': 126276,
+    'nobara kugisaki': 126637,
+    'grimmjow jaegerjaquez': 1085,
+    'rukia kuchiki': 6,
+    'lucy': 254,
+    'subaru natsuki': 88572,
+    'rem': 88573,
+    'megumin': 89361,
+    'lelouch vi britannia': 417
+  };
+
+  function makeBadgeSvg(initials, bg1, bg2) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#g)"/><text x="64" y="75" font-family="system-ui,sans-serif" font-size="44" font-weight="700" fill="#ffffff" text-anchor="middle">${initials}</text></svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  const CUSTOM_AVATARS = {
+    'jarvis': makeBadgeSvg('J', '#0ea5e9', '#1e3a8a'),
+    'dante': makeBadgeSvg('DN', '#dc2626', '#450a0a'),
+    'vergil': makeBadgeSvg('VG', '#2563eb', '#0f172a'),
+    'ayano aishi': makeBadgeSvg('AA', '#be123c', '#1f2937'),
+    'demenishki': makeBadgeSvg('DM', '#7c3aed', '#1e1b4b')
+  };
+
+  // Clear stale cached wrong avatars once on version bump
+  if (localStorage.getItem('avatar_cache_v') !== 'v61') {
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith('anilist_avatar_') || k.startsWith('char_avatar_')) localStorage.removeItem(k);
+    });
+    localStorage.setItem('avatar_cache_v', 'v61');
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const origFetch = window.fetch;
+    window.fetch = async function(input, init) {
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.includes('graphql.anilist.co') && init && typeof init.body === 'string') {
+        try {
+          const parsed = JSON.parse(init.body);
+          const searchName = (parsed.variables && (parsed.variables.search || parsed.variables.name) || '').toLowerCase().trim();
+          if (VERIFIED_ANILIST_IDS[searchName]) {
+            parsed.query = 'query ($id: Int) { Character(id: $id) { id name { full } image { large medium } } }';
+            parsed.variables = { id: VERIFIED_ANILIST_IDS[searchName] };
+            init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+          }
+        } catch (_) {}
+      }
+      return origFetch.call(this, input, init);
+    };
+
+    // Repair any already-rendered wrong or broken <img> avatars in the character selector
+    const repairAvatars = async () => {
+      const ids = Object.values(VERIFIED_ANILIST_IDS);
+      let idToImg = {};
+      try {
+        const res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: `query { ${ids.map((id, i) => `c${i}: Character(id: ${id}) { id image { large medium } }`).join(' ')} }`
+          })
+        });
+        const json = await res.json();
+        if (json && json.data) {
+          Object.values(json.data).forEach((c) => {
+            if (c && c.id && c.image) {
+              const raw = c.image.large || c.image.medium;
+              idToImg[c.id] = '/api/img-proxy?url=' + encodeURIComponent(raw);
+            }
+          });
+        }
+      } catch (_) {}
+
+      const applyFix = () => {
+        document.querySelectorAll('img').forEach((img) => {
+          const container = img.closest('button, div, li');
+          if (!container) return;
+          const label = (container.textContent || '').toLowerCase();
+          for (const [cname, customSrc] of Object.entries(CUSTOM_AVATARS)) {
+            if (label.includes(cname) && img.src !== customSrc) {
+              img.src = customSrc;
+              img.onerror = null;
+              return;
+            }
+          }
+          for (const [cname, cid] of Object.entries(VERIFIED_ANILIST_IDS)) {
+            if (label.includes(cname) && idToImg[cid] && !img.dataset.fixed) {
+              img.dataset.fixed = '1';
+              img.src = idToImg[cid];
+              return;
+            }
+          }
+        });
+      };
+
+      applyFix();
+      const obs = new MutationObserver(applyFix);
+      obs.observe(document.body, { childList: true, subtree: true });
+    };
+    setTimeout(repairAvatars, 400);
+  });
+})();
+</script>
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
