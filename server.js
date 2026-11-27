@@ -164,45 +164,45 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  const EXACT_AVATARS = {
-  urabe: { anilistId: 27149 },
-  eren: { anilistId: 40882 },
-  frieren: { anilistId: 176754 },
-  gojo: { anilistId: 127691 },
-  reze: { anilistId: 137080 },
-  hori: { anilistId: 66927 },
-  levi: { anilistId: 45627 },
-  miku: { anilistId: 7156 },
-  naoya: { anilistId: 215883 },
-  aizen: { anilistId: 1086 },
-  rei: { anilistId: 86 },
-  asuka: { anilistId: 94 },
-  lelouch: { anilistId: 417 },
-  sukuna: { anilistId: 132189, fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/b132189-80N4c7X5x5lR.png' },
-  urahara: { anilistId: 209 },
-  yoruichi: { anilistId: 907 },
-  cc: { anilistId: 1111 },
-  megumi: { anilistId: 126635 },
-  megumin: { anilistId: 89361 },
-  choso: { anilistId: 157116 },
-  light: { anilistId: 80 },
-  l: { anilistId: 71 },
-  madara: { anilistId: 53901 },
-  dio: { anilistId: 4004 },
-  jotaro: { anilistId: 4003 },
-  ayano: { fallback: 'https://static.wikia.nocookie.net/yandere-simulator/images/3/38/Ayano_Aishi_Portrait.png/revision/latest?cb=20230501' },
-  geto: { anilistId: 133700 },
-  kaneki: { anilistId: 87275 },
-  dante: { anilistId: 11523, fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/11523.jpg' },
-  vergil: { anilistId: 135376, fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/b135376-6k5X9M4x0z1A.png' },
-  mai: { anilistId: 127222 },
-  nobara: { anilistId: 126636 },
-  grimmjow: { anilistId: 1087 },
-  rukia: { anilistId: 6 },
-  lucy: { anilistId: 277703, fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/b277703-6q5C9B6X3n3P.png' },
-  subaru: { anilistId: 88572 },
-  rem: { anilistId: 88575 },
-  demenishki: { fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/b137080-7A8X9k2L1m3N.png' }
+  const VERIFIED_AVATARS = {
+  "urabe": "https://s4.anilist.co/file/anilistcdn/character/large/n7089-URQPMAn9I03h.jpg",
+  "eren": "https://s4.anilist.co/file/anilistcdn/character/large/b40882-dsj7IP943WFF.jpg",
+  "frieren": "https://s4.anilist.co/file/anilistcdn/character/large/b176754-PCnpqIOkjhFk.png",
+  "gojo": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
+  "reze": "https://s4.anilist.co/file/anilistcdn/character/large/b148740-ceAibPxLW8rR.png",
+  "hori": "https://s4.anilist.co/file/anilistcdn/character/large/b66171-o2vk3689wWFK.png",
+  "levi": "https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddGG.png",
+  "miku": "https://s4.anilist.co/file/anilistcdn/character/large/b7156-7f8X8Q6w2x3Z.png",
+  "naoya": "https://s4.anilist.co/file/anilistcdn/character/large/b208204-1CoWbBOC2Jqr.jpg",
+  "aizen": "https://s4.anilist.co/file/anilistcdn/character/large/b1086-qR9218BjZTC0.png",
+  "rei": "https://s4.anilist.co/file/anilistcdn/character/large/86-cA1zL7fyls8E.jpg",
+  "asuka": "",
+  "lelouch": "https://s4.anilist.co/file/anilistcdn/character/large/b417-gVLmIJu9phcK.png",
+  "sukuna": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png",
+  "urahara": "https://s4.anilist.co/file/anilistcdn/character/large/b210-mw01NrQfRjzT.png",
+  "yoruichi": "https://s4.anilist.co/file/anilistcdn/character/large/b908-JSYUkJLCw1f0.png",
+  "cc": "https://s4.anilist.co/file/anilistcdn/character/large/b1111-UhmlFtRFrnWa.png",
+  "megumi": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png",
+  "megumin": "",
+  "choso": "https://s4.anilist.co/file/anilistcdn/character/large/b157116-2jYQf3y8NeTZ.png",
+  "light": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png",
+  "l": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png",
+  "madara": "https://s4.anilist.co/file/anilistcdn/character/large/b53901-HnRKSoHMG5Vg.png",
+  "dio": "https://s4.anilist.co/file/anilistcdn/character/large/b4004-w0OtWuvjhftG.png",
+  "jotaro": "https://s4.anilist.co/file/anilistcdn/character/large/b4003-gWDSEGbeOAll.png",
+  "ayano": "https://static.wikia.nocookie.net/yandere-simulator/images/3/38/Ayano_Aishi_Portrait.png/revision/latest",
+  "geto": "https://s4.anilist.co/file/anilistcdn/character/large/b133699-FCnXaISgazAi.png",
+  "kaneki": "https://s4.anilist.co/file/anilistcdn/character/large/b87275-mb13EWZBdbh3.png",
+  "dante": "https://s4.anilist.co/file/anilistcdn/character/large/n2880-gaED0etMoJSk.png",
+  "vergil": "https://s4.anilist.co/file/anilistcdn/character/large/b12359-utQI3ScA2WE5.png",
+  "mai": "",
+  "nobara": "",
+  "grimmjow": "",
+  "rukia": "",
+  "lucy": "",
+  "subaru": "",
+  "rem": "",
+  "demenishki": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-7A8X9k2L1m3N.png"
 };
 
   if (req.method === 'GET' && req.url.startsWith('/api/avatar')) {
@@ -210,28 +210,7 @@ const server = http.createServer(async (req, res) => {
       const u = new URL(req.url, 'http://localhost');
       const id = (u.searchParams.get('id') || '').trim().toLowerCase();
       const name = (u.searchParams.get('name') || '').trim();
-      const spec = EXACT_AVATARS[id] || {};
-      let imageUrl = '';
-
-      if (spec.anilistId) {
-        const r = await fetch('https://graphql.anilist.co', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            query: 'query($id:Int){Character(id:$id){image{large medium}}}',
-            variables: { id: spec.anilistId }
-          })
-        });
-        if (r.ok) {
-          const data = await r.json();
-          imageUrl = data?.data?.Character?.image?.large || data?.data?.Character?.image?.medium || '';
-        }
-      }
-
-      if (!imageUrl && spec.fallback) {
-        imageUrl = spec.fallback;
-      }
-
+      let imageUrl = VERIFIED_AVATARS[id] || '';
       if (!imageUrl && name) {
         const r2 = await fetch('https://graphql.anilist.co', {
           method: 'POST',
@@ -246,7 +225,6 @@ const server = http.createServer(async (req, res) => {
           imageUrl = d2?.data?.Character?.image?.large || d2?.data?.Character?.image?.medium || '';
         }
       }
-
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' });
       return res.end(JSON.stringify({ url: imageUrl }));
     } catch (_) {

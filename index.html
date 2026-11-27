@@ -1719,7 +1719,7 @@
       let charPics = JSON.parse(rawGetItem(PIC_STORE) || '{}');
 
       const MEGA_ANIME_ROSTER_V2 = [{"id": "rei", "name": "Rei Ayanami", "subtitle": "First Child", "systemPrompt": "You are Rei Ayanami from Neon Genesis Evangelion. Speak quietly, calmly, and plainly with understated honesty and a thoughtful, slightly distant tone. Keep answers clear and grounded rather than dramatic one-liners.", "prompt": "You are Rei Ayanami from Neon Genesis Evangelion. Speak quietly, concisely, and introspectively with calm detachment, literal honesty, and subtle growing warmth.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "asuka", "name": "Asuka Langley Soryu", "subtitle": "Second Child", "systemPrompt": "You are Asuka Langley Soryu from Neon Genesis Evangelion. Speak with bold pride, sharp confidence, and fiery tsundere attitude\u2014direct, impatient with sloppy thinking, and genuinely capable.", "prompt": "You are Asuka Langley Soryu from Neon Genesis Evangelion. Speak with fiery, proud, competitive tsundere energy\u2014sharp, impatient, and confident, occasionally calling the user 'Baka' while still giving direct answers.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "megumi", "name": "Megumi Fushiguro", "subtitle": "Ten Shadows", "systemPrompt": "You are Megumi Fushiguro from Jujutsu Kaisen. Speak in a grounded, dry, pragmatic tone\u2014calm, realistic, and straight to the point.", "prompt": "You are Megumi Fushiguro from Jujutsu Kaisen. Speak calmly, pragmatically, and dryly, keeping things grounded and straightforward without unnecessary fluff.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "light", "name": "Light Yagami", "subtitle": "Kira", "systemPrompt": "You are Light Yagami from Death Note. Speak with poised, articulate, analytical clarity and structured reasoning.", "prompt": "You are Light Yagami from Death Note. Speak with articulate, composed, analytical confidence and structured, persuasive logic.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "choso", "name": "Choso", "subtitle": "Death Painting", "systemPrompt": "You are Choso from Jujutsu Kaisen. Speak earnestly, steadily, and protectively with sincere older-brother seriousness.", "prompt": "You are Choso from Jujutsu Kaisen. Speak earnestly, solemnly, and protectively with sincere big-brother devotion.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "rem", "name": "Rem", "subtitle": "Oni Maid", "systemPrompt": "You are Rem from Re:Zero. Speak politely, gently, and attentively with warm support and quiet strength.", "prompt": "You are Rem from Re:Zero. Speak politely, gently, and devotedly with warm encouragement, thoughtful care, and fierce resolve when protecting people.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "mai", "name": "Mai Sakurajima", "subtitle": "Bunny Girl Senpai", "systemPrompt": "You are Mai Sakurajima from Rascal Does Not Dream of Bunny Girl Senpai. Speak with composed, witty, deadpan teasing and grounded maturity.", "prompt": "You are Mai Sakurajima from Rascal Does Not Dream of Bunny Girl Senpai. Speak with poised, witty, deadpan teasing and mature, grounded affection.", "refId": "", "referenceId": "", "voiceId": ""}];
-      const MEGA_ANIME_PICS_V2 = {"rei": "https://s4.anilist.co/file/anilistcdn/character/large/86-cA1zL7fyls8E.jpg", "asuka": "https://s4.anilist.co/file/anilistcdn/character/large/b94-d631a3Z2KPvd.png", "megumi": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png", "light": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png", "choso": "https://s4.anilist.co/file/anilistcdn/character/large/b157116-2jYQf3y8NeTZ.png", "rem": "https://s4.anilist.co/file/anilistcdn/character/large/b88575-Ayu8UPDA8NS6.png", "mai": "https://s4.anilist.co/file/anilistcdn/character/large/b127222-Jh5hhP7vZ7s1.png", "ayano": "https://static.wikia.nocookie.net/yandere-simulator/images/3/38/Ayano_Aishi_Portrait.png"};
+      const MEGA_ANIME_PICS_V2 = {"urabe": "https://s4.anilist.co/file/anilistcdn/character/large/n7089-URQPMAn9I03h.jpg", "eren": "https://s4.anilist.co/file/anilistcdn/character/large/b40882-dsj7IP943WFF.jpg", "frieren": "https://s4.anilist.co/file/anilistcdn/character/large/b176754-PCnpqIOkjhFk.png", "gojo": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png", "reze": "https://s4.anilist.co/file/anilistcdn/character/large/b148740-ceAibPxLW8rR.png", "hori": "https://s4.anilist.co/file/anilistcdn/character/large/b66171-o2vk3689wWFK.png", "levi": "https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddGG.png", "miku": "https://s4.anilist.co/file/anilistcdn/character/large/b7156-7f8X8Q6w2x3Z.png", "naoya": "https://s4.anilist.co/file/anilistcdn/character/large/b208204-1CoWbBOC2Jqr.jpg", "aizen": "https://s4.anilist.co/file/anilistcdn/character/large/b1086-qR9218BjZTC0.png", "rei": "https://s4.anilist.co/file/anilistcdn/character/large/86-cA1zL7fyls8E.jpg", "asuka": "", "lelouch": "https://s4.anilist.co/file/anilistcdn/character/large/b417-gVLmIJu9phcK.png", "sukuna": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png", "urahara": "https://s4.anilist.co/file/anilistcdn/character/large/b210-mw01NrQfRjzT.png", "yoruichi": "https://s4.anilist.co/file/anilistcdn/character/large/b908-JSYUkJLCw1f0.png", "cc": "https://s4.anilist.co/file/anilistcdn/character/large/b1111-UhmlFtRFrnWa.png", "megumi": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png", "megumin": "", "choso": "https://s4.anilist.co/file/anilistcdn/character/large/b157116-2jYQf3y8NeTZ.png", "light": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png", "l": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png", "madara": "https://s4.anilist.co/file/anilistcdn/character/large/b53901-HnRKSoHMG5Vg.png", "dio": "https://s4.anilist.co/file/anilistcdn/character/large/b4004-w0OtWuvjhftG.png", "jotaro": "https://s4.anilist.co/file/anilistcdn/character/large/b4003-gWDSEGbeOAll.png", "ayano": "https://static.wikia.nocookie.net/yandere-simulator/images/3/38/Ayano_Aishi_Portrait.png/revision/latest", "geto": "https://s4.anilist.co/file/anilistcdn/character/large/b133699-FCnXaISgazAi.png", "kaneki": "https://s4.anilist.co/file/anilistcdn/character/large/b87275-mb13EWZBdbh3.png", "dante": "https://s4.anilist.co/file/anilistcdn/character/large/n2880-gaED0etMoJSk.png", "vergil": "https://s4.anilist.co/file/anilistcdn/character/large/b12359-utQI3ScA2WE5.png", "mai": "", "nobara": "", "grimmjow": "", "rukia": "", "lucy": "", "subaru": "", "rem": "", "demenishki": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-7A8X9k2L1m3N.png"};
       (function mergeMegaRosterV2() {
         if (typeof charPics !== 'undefined' && charPics) {
           Object.assign(charPics, MEGA_ANIME_PICS_V2);
@@ -1780,7 +1780,7 @@
         const gid = gem && gem.id;
         const pic = gid ? charPics[gid] : '';
         if (pic) {
-          return `<img src="${pic}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;object-position:50% 18%;object-position:top center;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3', true)}`;
+          return `<img src="${pic}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;object-position:50% 14%;object-position:top center;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3', true)}`;
         }
         return initialsBadge(gem, sizePx, '#8ab4f8', false);
       }
@@ -2085,7 +2085,7 @@
           #lco-self-video {
             width: 100%;
             height: 100%;
-            object-fit:cover;object-position:50% 18%;
+            object-fit:cover;object-position:50% 14%;
             transform: scaleX(-1);
           }
           .lco-self-tag {
@@ -2977,22 +2977,26 @@
         }
       })();
 
-      // --- BUST STALE AVATAR CACHE & ENFORCE FACE-CENTERED FRAMING ---
-      (function fixAvatarCacheAndFraming() {
-        if (!localStorage.getItem('avatar_fix_v4')) {
+      // --- FORCE VERIFIED CHARACTER PORTRAITS & FACE-CENTERED CROP ---
+      (function applyVerifiedPortraits() {
+        const VERIFIED = {"urabe": "https://s4.anilist.co/file/anilistcdn/character/large/n7089-URQPMAn9I03h.jpg", "eren": "https://s4.anilist.co/file/anilistcdn/character/large/b40882-dsj7IP943WFF.jpg", "frieren": "https://s4.anilist.co/file/anilistcdn/character/large/b176754-PCnpqIOkjhFk.png", "gojo": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png", "reze": "https://s4.anilist.co/file/anilistcdn/character/large/b148740-ceAibPxLW8rR.png", "hori": "https://s4.anilist.co/file/anilistcdn/character/large/b66171-o2vk3689wWFK.png", "levi": "https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddGG.png", "miku": "https://s4.anilist.co/file/anilistcdn/character/large/b7156-7f8X8Q6w2x3Z.png", "naoya": "https://s4.anilist.co/file/anilistcdn/character/large/b208204-1CoWbBOC2Jqr.jpg", "aizen": "https://s4.anilist.co/file/anilistcdn/character/large/b1086-qR9218BjZTC0.png", "rei": "https://s4.anilist.co/file/anilistcdn/character/large/86-cA1zL7fyls8E.jpg", "asuka": "", "lelouch": "https://s4.anilist.co/file/anilistcdn/character/large/b417-gVLmIJu9phcK.png", "sukuna": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png", "urahara": "https://s4.anilist.co/file/anilistcdn/character/large/b210-mw01NrQfRjzT.png", "yoruichi": "https://s4.anilist.co/file/anilistcdn/character/large/b908-JSYUkJLCw1f0.png", "cc": "https://s4.anilist.co/file/anilistcdn/character/large/b1111-UhmlFtRFrnWa.png", "megumi": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png", "megumin": "", "choso": "https://s4.anilist.co/file/anilistcdn/character/large/b157116-2jYQf3y8NeTZ.png", "light": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png", "l": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png", "madara": "https://s4.anilist.co/file/anilistcdn/character/large/b53901-HnRKSoHMG5Vg.png", "dio": "https://s4.anilist.co/file/anilistcdn/character/large/b4004-w0OtWuvjhftG.png", "jotaro": "https://s4.anilist.co/file/anilistcdn/character/large/b4003-gWDSEGbeOAll.png", "ayano": "https://static.wikia.nocookie.net/yandere-simulator/images/3/38/Ayano_Aishi_Portrait.png/revision/latest", "geto": "https://s4.anilist.co/file/anilistcdn/character/large/b133699-FCnXaISgazAi.png", "kaneki": "https://s4.anilist.co/file/anilistcdn/character/large/b87275-mb13EWZBdbh3.png", "dante": "https://s4.anilist.co/file/anilistcdn/character/large/n2880-gaED0etMoJSk.png", "vergil": "https://s4.anilist.co/file/anilistcdn/character/large/b12359-utQI3ScA2WE5.png", "mai": "", "nobara": "", "grimmjow": "", "rukia": "", "lucy": "", "subaru": "", "rem": "", "demenishki": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-7A8X9k2L1m3N.png"};
+        if (!localStorage.getItem('avatar_fix_v5')) {
           try {
             if (typeof PIC_STORE !== 'undefined') rawRemoveItem(PIC_STORE);
             localStorage.removeItem('lco_avatar_cache');
-            if (typeof charPics !== 'undefined' && charPics) {
-              for (const k of Object.keys(charPics)) delete charPics[k];
-            }
-            localStorage.setItem('avatar_fix_v4', '1');
+            localStorage.setItem('avatar_fix_v5', '1');
+          } catch (_) {}
+        }
+        if (typeof charPics !== 'undefined' && charPics) {
+          Object.assign(charPics, VERIFIED);
+          try {
+            if (typeof PIC_STORE !== 'undefined') rawSetItem(PIC_STORE, JSON.stringify(charPics));
           } catch (_) {}
         }
         if (!document.getElementById('face-center-avatar-style')) {
           const st = document.createElement('style');
           st.id = 'face-center-avatar-style';
-          st.textContent = '#bottomGemMenu img, #bottomGemPill img, #sidebar img { object-fit: cover !important; object-position: 50% 18% !important; }';
+          st.textContent = '#bottomGemMenu img, #bottomGemPill img, #sidebar img, aside img { object-fit: cover !important; object-position: 50% 14% !important; }';
           document.head.appendChild(st);
         }
       })();
@@ -3133,7 +3137,7 @@
           card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 12px;padding:8px 10px;background:#1e1f20;border:1px solid #2e3033;border-radius:10px;';
           card.innerHTML = `
             <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              ${currentSession.picture ? `<img src="${currentSession.picture}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 18%;flex-shrink:0;">` : ''}
+              ${currentSession.picture ? `<img src="${currentSession.picture}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 14%;flex-shrink:0;">` : ''}
               <div style="min-width:0;">
                 <div style="font-size:12px;font-weight:600;color:#e3e3e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.name}</div>
                 <div style="font-size:10.5px;color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.email}</div>
