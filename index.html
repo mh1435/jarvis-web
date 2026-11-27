@@ -395,6 +395,10 @@
     window.THREE_VRM_BUNDLE = { THREE, GLTFLoader, VRMLoaderPlugin, VRMUtils };
     window.dispatchEvent(new Event('three-vrm-ready'));
   </script>
+<script>
+window.__vrmLoadSeq = 0;
+window.__customVrmActive = false;
+</script>
 </head>
 <body>
 
@@ -2413,14 +2417,14 @@
                 if (isVrm0 && typeof VRMUtils.rotateVRM0 === 'function') {
                   VRMUtils.rotateVRM0(vrm);
                 }
-                vrm.scene.rotation.y = 0;
+                const _isVrm0 = String(vrm.meta?.metaVersion || "").startsWith("0"); vrm.scene.rotation.y = _isVrm0 ? Math.PI : 0;
 
                 // Relax arms down naturally to her sides
                 try {
                   const lArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
                   const rArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
-                  if (lArm) lArm.rotation.z = -1.25;
-                  if (rArm) rArm.rotation.z = 1.25;
+                  if (lArm) lArm.rotation.z = String(vrm.meta?.metaVersion || "").startsWith("0") ? 1.25 : -1.25;
+                  if (rArm) rArm.rotation.z = String(vrm.meta?.metaVersion || "").startsWith("0") ? -1.25 : 1.25;
                 } catch (_) {}
 
                 // Tint VRM hair & eye materials to match the active character palette (e.g. Frieren silver-white hair & green eyes)
@@ -2480,6 +2484,7 @@
         });
 
         function loadTextureIntoWebGL(url) {
+          if (window.__customVrmActive && (!url || !String(url).startsWith("blob:"))) return;
           const nextUrls = getCharacterVrmUrl();
           if (nextUrls[0] !== loadedVrmUrl) { loadedVrmUrl = ''; }
           const bgBlur = document.getElementById('lco-bg-blur');
