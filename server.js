@@ -42,6 +42,7 @@ const CHARACTER_SERIES = {
   miku: { search: 'Miku Hatsune', series: 'Vocaloid' },
   naoya: { search: 'Naoya Zenin', series: 'Jujutsu Kaisen' },
   aizen: { search: 'Sousuke Aizen', series: 'Bleach' },
+  lucy: { search: "Lucy Cyberpunk Edgerunners", series: "Cyberpunk: Edgerunners" },
   rukia: { search: "Rukia Kuchiki", series: "Bleach" },
   grimmjow: { search: "Grimmjow Jaegerjaquez", series: "Bleach" },
   nobara: { search: "Nobara Kugisaki", series: "Jujutsu Kaisen" },
