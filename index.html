@@ -389,12 +389,236 @@
   }
   </script>
   <script type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-    window.THREE_VRM_BUNDLE = { THREE, GLTFLoader, VRMLoaderPlugin, VRMUtils };
-    window.dispatchEvent(new Event('three-vrm-ready'));
-  </script>
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+
+const canvas = document.getElementById('lco-gl-canvas');
+const statusEl = document.getElementById('lco-vrm-status');
+
+if (canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(canvas.width || 420, canvas.height || 560, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene3d = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(28, (canvas.width || 420) / (canvas.height || 560), 0.1, 20);
+  camera.position.set(0, 1.38, 1.45);
+  camera.lookAt(0, 1.34, 0);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 1.35);
+  scene3d.add(hemi);
+  const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+  dir.position.set(1.2, 2.2, 2.0);
+  scene3d.add(dir);
+
+  const loader = new GLTFLoader();
+  loader.register((parser) => new VRMLoaderPlugin(parser));
+
+  const FALLBACK_VRM = 'https://cdn.jsdelivr.net/gh/pixiv/three-vrm@dev/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm';
+
+  let activeVrm = null;
+  let loadGeneration = 0;
+  let hasRealCharacterVrm = false;
+  let activeCharId = '';
+  let rotOffsetY = 0, rotOffsetX = 0, dragging = false, lastX = 0, lastY = 0;
+
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    rotOffsetY = Math.max(-0.85, Math.min(0.85, rotOffsetY + (e.clientX - lastX) * 0.008));
+    rotOffsetX = Math.max(-0.35, Math.min(0.35, rotOffsetX + (e.clientY - lastY) * 0.006));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+
+  // IndexedDB persistence so uploaded .vrm models stay saved per character on your phone
+  function openVrmDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('JarvisVrmStore', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('models');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function saveVrmBlob(charId, arrayBuf) {
+    try {
+      const db = await openVrmDB();
+      const tx = db.transaction('models', 'readwrite');
+      tx.objectStore('models').put(arrayBuf, charId);
+    } catch (_) {}
+  }
+  async function getSavedVrmBlob(charId) {
+    try {
+      const db = await openVrmDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction('models', 'readonly');
+        const req = tx.objectStore('models').get(charId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (_) { return null; }
+  }
+
+  function applyVrmToScene(gltf, isPrimaryCharacterModel) {
+    const vrm = gltf.userData.vrm;
+    if (!vrm) return false;
+
+    if (activeVrm) {
+      scene3d.remove(activeVrm.scene);
+      try { VRMUtils.deepDispose(activeVrm.scene); } catch (_) {}
+    }
+    activeVrm = vrm;
+    if (isPrimaryCharacterModel) hasRealCharacterVrm = true;
+
+    try {
+      VRMUtils.removeUnnecessaryVertices(gltf.scene);
+      VRMUtils.removeUnnecessaryJoints(gltf.scene);
+    } catch (_) {}
+
+    // VRM 0.x stores version in vrm.meta.version (or metaVersion starting with '0') and faces -Z
+    const metaVer = String(vrm.meta?.metaVersion || vrm.meta?.version || '');
+    const isVrm0 = metaVer.startsWith('0') || !vrm.meta?.metaVersion;
+    vrm.scene.userData.baseRotY = isVrm0 ? Math.PI : 0;
+    vrm.scene.rotation.y = vrm.scene.userData.baseRotY;
+
+    // Lower arms naturally to sides
+    try {
+      const lArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
+      const rArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
+      if (lArm) lArm.rotation.z = isVrm0 ? 1.25 : -1.25;
+      if (rArm) rArm.rotation.z = isVrm0 ? -1.25 : 1.25;
+    } catch (_) {}
+
+    // Auto-frame camera to the model's head height
+    try {
+      const head = vrm.humanoid.getNormalizedBoneNode('head');
+      if (head) {
+        const headPos = new THREE.Vector3();
+        vrm.scene.updateMatrixWorld(true);
+        head.getWorldPosition(headPos);
+        camera.position.set(0, headPos.y + 0.03, 1.38);
+        camera.lookAt(0, headPos.y - 0.03, 0);
+      }
+    } catch (_) {}
+
+    scene3d.add(vrm.scene);
+    if (statusEl) statusEl.style.display = 'none';
+    return true;
+  }
+
+  function loadVrmFromUrl(url, gen, isPrimary, onFail) {
+    if (gen !== loadGeneration) return;
+    if (!isPrimary && hasRealCharacterVrm) return; // NEVER let fallback overwrite a real character!
+
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.textContent = 'Downloading 3D Avatar...';
+    }
+    loader.load(
+      url,
+      (gltf) => {
+        if (gen !== loadGeneration) return;
+        if (!isPrimary && hasRealCharacterVrm) return;
+        const ok = applyVrmToScene(gltf, isPrimary);
+        if (!ok && onFail) onFail();
+      },
+      (prog) => {
+        if (gen !== loadGeneration) return;
+        if (!isPrimary && hasRealCharacterVrm) return;
+        if (statusEl && prog.total > 0) {
+          const pct = Math.min(99, Math.round((prog.loaded / prog.total) * 100));
+          statusEl.textContent = `Downloading 3D Avatar... ${pct}%`;
+        }
+      },
+      () => {
+        if (gen !== loadGeneration) return;
+        if (onFail) onFail();
+      }
+    );
+  }
+
+  async function initCharacterVrm(forceReload = false) {
+    const gem = (typeof window.getActiveGem === 'function') ? window.getActiveGem() : null;
+    const id = (gem && gem.id ? gem.id : 'default').toLowerCase();
+    const name = (gem && gem.name ? gem.name : id);
+
+    if (!forceReload && id === activeCharId && activeVrm) return;
+    activeCharId = id;
+    hasRealCharacterVrm = false;
+    const gen = ++loadGeneration;
+
+    // 1. Check IndexedDB saved .vrm on this device first
+    const savedBuf = await getSavedVrmBlob(id);
+    if (gen !== loadGeneration) return;
+    if (savedBuf) {
+      const blobUrl = URL.createObjectURL(new Blob([savedBuf], { type: 'model/gltf-binary' }));
+      loadVrmFromUrl(blobUrl, gen, true, () => {});
+      return;
+    }
+
+    // 2. Try server-hosted /models/<id>.vrm or /api/vrm-fetch, else fallback once
+    const serverUrl = `/api/vrm-fetch?id=${encodeURIComponent(id)}&name=${encodeURIComponent(name)}`;
+    loadVrmFromUrl(serverUrl, gen, true, () => {
+      if (gen === loadGeneration && !hasRealCharacterVrm) {
+        loadVrmFromUrl(FALLBACK_VRM, gen, false, null);
+      }
+    });
+  }
+
+  window.promptLocalVrmFile = function () {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.vrm,.glb';
+    inp.onchange = async () => {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      const gem = (typeof window.getActiveGem === 'function') ? window.getActiveGem() : null;
+      const id = (gem && gem.id ? gem.id : 'default').toLowerCase();
+      activeCharId = id;
+      hasRealCharacterVrm = true;
+      const gen = ++loadGeneration; // Cancels any in-flight fallback download immediately
+
+      const buf = await file.arrayBuffer();
+      await saveVrmBlob(id, buf);
+      const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
+      loadVrmFromUrl(blobUrl, gen, true, null);
+    };
+    inp.click();
+  };
+
+  window.loadTextureIntoWebGL = function (bgUrl) {
+    const bgBlur = document.getElementById('lco-bg-blur');
+    if (bgBlur && bgUrl) bgBlur.style.backgroundImage = `url("${bgUrl}")`;
+    initCharacterVrm(false);
+  };
+
+  let lastFrameTime = performance.now();
+  window.render25DFaceFrame = function (t, smoothOpen, smoothWide, smoothRound, smoothBlink) {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    if (activeVrm) {
+      try {
+        const baseY = activeVrm.scene.userData.baseRotY || 0;
+        activeVrm.scene.rotation.y = baseY + Math.sin(t * 0.7) * 0.05 + rotOffsetY;
+        activeVrm.scene.rotation.x = Math.cos(t * 1.1) * 0.02 + rotOffsetX;
+
+        if (activeVrm.expressionManager) {
+          activeVrm.expressionManager.setValue('blink', smoothBlink);
+          activeVrm.expressionManager.setValue('aa', smoothOpen);
+          activeVrm.expressionManager.setValue('ee', smoothWide * 0.6);
+          activeVrm.expressionManager.setValue('ou', smoothRound * 0.7);
+        }
+        activeVrm.update(dt);
+      } catch (_) {}
+    }
+    renderer.render(scene3d, camera);
+  };
+}
+</script>
 <script>
 window.__vrmLoadSeq = 0;
 window.__customVrmActive = false;
