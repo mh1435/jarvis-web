@@ -1780,7 +1780,7 @@
         const gid = gem && gem.id;
         const pic = gid ? charPics[gid] : '';
         if (pic) {
-          return `<img src="${pic}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;object-position:top center;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3', true)}`;
+          return `<img src="${pic}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;object-position:50% 18%;object-position:top center;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3', true)}`;
         }
         return initialsBadge(gem, sizePx, '#8ab4f8', false);
       }
@@ -2085,7 +2085,7 @@
           #lco-self-video {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit:cover;object-position:50% 18%;
             transform: scaleX(-1);
           }
           .lco-self-tag {
@@ -2977,6 +2977,26 @@
         }
       })();
 
+      // --- BUST STALE AVATAR CACHE & ENFORCE FACE-CENTERED FRAMING ---
+      (function fixAvatarCacheAndFraming() {
+        if (!localStorage.getItem('avatar_fix_v4')) {
+          try {
+            if (typeof PIC_STORE !== 'undefined') rawRemoveItem(PIC_STORE);
+            localStorage.removeItem('lco_avatar_cache');
+            if (typeof charPics !== 'undefined' && charPics) {
+              for (const k of Object.keys(charPics)) delete charPics[k];
+            }
+            localStorage.setItem('avatar_fix_v4', '1');
+          } catch (_) {}
+        }
+        if (!document.getElementById('face-center-avatar-style')) {
+          const st = document.createElement('style');
+          st.id = 'face-center-avatar-style';
+          st.textContent = '#bottomGemMenu img, #bottomGemPill img, #sidebar img { object-fit: cover !important; object-position: 50% 18% !important; }';
+          document.head.appendChild(st);
+        }
+      })();
+
       function mountBottomGemPicker() {
         hideSidebarGemsSection();
         const textarea = document.querySelector('textarea');
@@ -3113,7 +3133,7 @@
           card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 12px;padding:8px 10px;background:#1e1f20;border:1px solid #2e3033;border-radius:10px;';
           card.innerHTML = `
             <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              ${currentSession.picture ? `<img src="${currentSession.picture}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;flex-shrink:0;">` : ''}
+              ${currentSession.picture ? `<img src="${currentSession.picture}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 18%;flex-shrink:0;">` : ''}
               <div style="min-width:0;">
                 <div style="font-size:12px;font-weight:600;color:#e3e3e3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.name}</div>
                 <div style="font-size:10.5px;color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${currentSession.email}</div>

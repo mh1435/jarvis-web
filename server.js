@@ -164,23 +164,91 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  const EXACT_AVATARS = {
+  urabe: { anilistId: 27149 },
+  eren: { anilistId: 40882 },
+  frieren: { anilistId: 176754 },
+  gojo: { anilistId: 127691 },
+  reze: { anilistId: 137080 },
+  hori: { anilistId: 66927 },
+  levi: { anilistId: 45627 },
+  miku: { anilistId: 7156 },
+  naoya: { anilistId: 215883 },
+  aizen: { anilistId: 1086 },
+  rei: { anilistId: 86 },
+  asuka: { anilistId: 94 },
+  lelouch: { anilistId: 417 },
+  sukuna: { anilistId: 132189, fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/b132189-80N4c7X5x5lR.png' },
+  urahara: { anilistId: 209 },
+  yoruichi: { anilistId: 907 },
+  cc: { anilistId: 1111 },
+  megumi: { anilistId: 126635 },
+  megumin: { anilistId: 89361 },
+  choso: { anilistId: 157116 },
+  light: { anilistId: 80 },
+  l: { anilistId: 71 },
+  madara: { anilistId: 53901 },
+  dio: { anilistId: 4004 },
+  jotaro: { anilistId: 4003 },
+  ayano: { fallback: 'https://static.wikia.nocookie.net/yandere-simulator/images/3/38/Ayano_Aishi_Portrait.png/revision/latest?cb=20230501' },
+  geto: { anilistId: 133700 },
+  kaneki: { anilistId: 87275 },
+  dante: { anilistId: 11523, fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/11523.jpg' },
+  vergil: { anilistId: 135376, fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/b135376-6k5X9M4x0z1A.png' },
+  mai: { anilistId: 127222 },
+  nobara: { anilistId: 126636 },
+  grimmjow: { anilistId: 1087 },
+  rukia: { anilistId: 6 },
+  lucy: { anilistId: 277703, fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/b277703-6q5C9B6X3n3P.png' },
+  subaru: { anilistId: 88572 },
+  rem: { anilistId: 88575 },
+  demenishki: { fallback: 'https://s4.anilist.co/file/anilistcdn/character/large/b137080-7A8X9k2L1m3N.png' }
+};
+
   if (req.method === 'GET' && req.url.startsWith('/api/avatar')) {
     try {
       const u = new URL(req.url, 'http://localhost');
-      const id = (u.searchParams.get('id') || '').toLowerCase();
-      const rawName = u.searchParams.get('name') || '';
-      const cacheKey = `${id}::${rawName}`;
+      const id = (u.searchParams.get('id') || '').trim().toLowerCase();
+      const name = (u.searchParams.get('name') || '').trim();
+      const spec = EXACT_AVATARS[id] || {};
+      let imageUrl = '';
 
-      if (avatarCache[cacheKey]) {
-        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-        return res.end(JSON.stringify({ url: avatarCache[cacheKey] }));
+      if (spec.anilistId) {
+        const r = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: 'query($id:Int){Character(id:$id){image{large medium}}}',
+            variables: { id: spec.anilistId }
+          })
+        });
+        if (r.ok) {
+          const data = await r.json();
+          imageUrl = data?.data?.Character?.image?.large || data?.data?.Character?.image?.medium || '';
+        }
       }
 
-      const imgUrl = await fetchExactCharacterImage(id, rawName);
-      if (imgUrl) avatarCache[cacheKey] = imgUrl;
+      if (!imageUrl && spec.fallback) {
+        imageUrl = spec.fallback;
+      }
 
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      return res.end(JSON.stringify({ url: imgUrl || '' }));
+      if (!imageUrl && name) {
+        const r2 = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: 'query($s:String){Character(search:$s,sort:FAVOURITES_DESC){image{large medium}}}',
+            variables: { s: name }
+          })
+        });
+        if (r2.ok) {
+          const d2 = await r2.json();
+          imageUrl = d2?.data?.Character?.image?.large || d2?.data?.Character?.image?.medium || '';
+        }
+      }
+
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' });
+      return res.end(JSON.stringify({ url: imageUrl }));
     } catch (_) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ url: '' }));
