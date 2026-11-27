@@ -1008,6 +1008,119 @@ window.__customVrmActive = false;
   });
 })();
 </script>
+
+<script>
+(function() {
+  const ANILIST_IDS = {
+    'mikoto urabe': 42307,
+    'eren yeager': 40882,
+    'frieren': 184316,
+    'satoru gojo': 126635,
+    'reze': 130102,
+    'kyoko hori': 127222,
+    'levi ackerman': 45627,
+    'hatsune miku': 13701,
+    'naoya zenin': 252169,
+    'sosuke aizen': 1086,
+    'asuka langley soryu': 94,
+    'ryomen sukuna': 132110,
+    'kisuke urahara': 133,
+    'yoruichi shihoin': 909,
+    'c.c.': 1111,
+    'megumi fushiguro': 126636,
+    'choso': 136401,
+    'light yagami': 80,
+    'l lawliet': 71,
+    'madara uchiha': 53901,
+    'dio brando': 4004,
+    'jotaro kujo': 4003,
+    'suguru geto': 133700,
+    'ken kaneki': 87275,
+    'mai sakurajima': 126276,
+    'nobara kugisaki': 126637,
+    'grimmjow jaegerjaquez': 1085,
+    'rukia kuchiki': 6,
+    'lucy': 254,
+    'subaru natsuki': 88572,
+    'rem': 88573,
+    'megumin': 89361,
+    'lelouch vi britannia': 417
+  };
+
+  function badge(text, a, b) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${a}"/><stop offset="100%" stop-color="${b}"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#g)"/><text x="64" y="76" font-family="sans-serif" font-size="42" font-weight="700" fill="#fff" text-anchor="middle">${text}</text></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  const FALLBACK_BADGES = {
+    'jarvis': badge('J', '#0284c7', '#1e3a8a'),
+    'dante': badge('DN', '#dc2626', '#450a0a'),
+    'vergil': badge('VG', '#2563eb', '#0f172a'),
+    'ayano aishi': badge('AA', '#e11d48', '#1f2937'),
+    'demenishki': badge('DM', '#7c3aed', '#1e1b4b')
+  };
+
+  let avatarMap = {};
+
+  async function loadVerifiedAniListImages() {
+    const entries = Object.entries(ANILIST_IDS);
+    const query = 'query { ' + entries.map(([, id], i) => `c${i}: Character(id: ${id}) { id image { large medium } }`).join(' ') + ' }';
+    try {
+      const r = await fetch('https://graphql.anilist.co', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query })
+      });
+      const j = await r.json();
+      if (j && j.data) {
+        entries.forEach(([name, id], i) => {
+          const item = j.data['c' + i];
+          const raw = item && item.image && (item.image.large || item.image.medium);
+          if (raw) {
+            avatarMap[name] = '/api/img-proxy?url=' + encodeURIComponent(raw);
+          }
+        });
+      }
+    } catch (_) {}
+    syncDomAvatars();
+  }
+
+  function syncDomAvatars() {
+    document.querySelectorAll('img').forEach((img) => {
+      const row = img.closest('button, li, div');
+      const txt = (row ? row.textContent : '').toLowerCase();
+      for (const [k, src] of Object.entries(FALLBACK_BADGES)) {
+        if (txt.includes(k) && img.src !== src) {
+          img.src = src;
+          img.onerror = null;
+          return;
+        }
+      }
+      for (const [k, src] of Object.entries(avatarMap)) {
+        if (txt.includes(k) && img.src !== src) {
+          img.src = src;
+          return;
+        }
+      }
+      if (!img.complete || img.naturalWidth === 0) {
+        for (const [k] of Object.entries(ANILIST_IDS)) {
+          if (txt.includes(k)) {
+            const parts = k.split(/\s+/).map(w => w[0] || '').join('').toUpperCase().slice(0, 2) || 'AI';
+            img.src = badge(parts, '#334155', '#0f172a');
+            break;
+          }
+        }
+      }
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadVerifiedAniListImages();
+    new MutationObserver(syncDomAvatars).observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
@@ -2635,8 +2748,8 @@ window.__customVrmActive = false;
 
         // Multiple verified CORS-enabled public VRM anime models
         const DEFAULT_VRM_URLS = [
-          'https://cdn.jsdelivr.net/gh/pixiv/three-vrm@v3.3.3/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm',
-          'https://pixiv.github.io/three-vrm/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm',
+          'https://cdn.jsdelivr.net/gh/pixiv/three-vrm@v3.3.3/packages/three-vrm/examples/models/REMOVED_SAMPLE.vrm',
+          'https://pixiv.github.io/three-vrm/packages/three-vrm/examples/models/REMOVED_SAMPLE.vrm',
           'https://cdn.jsdelivr.net/gh/vrm-c/vrm-specification@master/samples/Seed-san/vrm/Seed-san.vrm',
           'https://cdn.jsdelivr.net/gh/vrm-c/vrm-specification@master/samples/AliciaSolid/vrm/AliciaSolid_vrm-0.51.vrm'
         ];
