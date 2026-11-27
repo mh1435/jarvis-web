@@ -379,6 +379,7 @@
   </style>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
@@ -2247,24 +2248,119 @@
         `;
         document.body.appendChild(overlay);
 
-        // --- GUARANTEED-RENDER 2.5D FACEMESH CANVAS ENGINE ---
+        // --- REAL 3D THREE.JS AVATAR & DEPTH STAGE ENGINE ---
         const glCanvas = document.getElementById('lco-gl-canvas');
-        const ctx2d = glCanvas.getContext('2d');
-        let stageImg = null;
-        let stageImgReady = false;
-        let currentTexUrl = '';
-        let pointerX = 0, pointerY = 0;
+        let renderer3d = null, scene3d = null, camera3d = null;
+        let headGroup = null, bustMesh = null, jawPivot = null, eyeL = null, eyeR = null, lidL = null, lidR = null, rimLight = null, particles3d = null;
+        let portraitTex = null, currentTexUrl = '';
+        let targetRotX = 0, targetRotY = 0, isDragging3d = false, prevX = 0, prevY = 0;
 
-        glCanvas.addEventListener('pointermove', (e) => {
-          const r = glCanvas.getBoundingClientRect();
-          pointerX = ((e.clientX - r.left) / r.width - 0.5) * 2;
-          pointerY = ((e.clientY - r.top) / r.height - 0.5) * 2;
-        });
+        function initThreeStage() {
+          if (renderer3d || typeof THREE === 'undefined' || !glCanvas) return;
+          const W = glCanvas.width || 420;
+          const H = glCanvas.height || 560;
+
+          renderer3d = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true });
+          renderer3d.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer3d.setSize(W, H, false);
+          renderer3d.outputEncoding = THREE.sRGBEncoding;
+
+          scene3d = new THREE.Scene();
+          camera3d = new THREE.PerspectiveCamera(34, W / H, 0.1, 100);
+          camera3d.position.set(0, 0.08, 3.35);
+
+          // Studio 3-point lighting
+          const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.15);
+          scene3d.add(hemi);
+
+          const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+          keyLight.position.set(1.8, 2.2, 3.2);
+          scene3d.add(keyLight);
+
+          rimLight = new THREE.PointLight(0x60a5fa, 1.8, 8);
+          rimLight.position.set(-1.6, 1.1, -1.2);
+          scene3d.add(rimLight);
+
+          headGroup = new THREE.Group();
+          scene3d.add(headGroup);
+
+          // 1. Curved 3D High-Poly Portrait Shell (subdivided 64x64 sphere-cap so face has real 3D curvature & depth)
+          const faceGeo = new THREE.PlaneGeometry(2.05, 2.65, 64, 64);
+          const pos = faceGeo.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            const nx = x / 1.025;
+            const ny = (y - 0.08) / 1.325;
+            const r2 = nx * nx + ny * ny;
+            // Sculpted 3D facial volume: prominent nose/cheek bridge, rounded cranium, recessed edges
+            const cranium = Math.max(0, 1.0 - r2 * 0.85) * 0.42;
+            const noseBridge = Math.exp(-(nx * nx * 18.0 + (ny - 0.02) * (ny - 0.02) * 8.0)) * 0.16;
+            const chin = Math.exp(-(nx * nx * 9.0 + (ny + 0.36) * (ny + 0.36) * 14.0)) * 0.11;
+            pos.setZ(i, cranium + noseBridge + chin);
+          }
+          faceGeo.computeVertexNormals();
+          faceGeo.userData.baseZ = Float32Array.from(pos.array);
+
+          const faceMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            roughness: 0.42,
+            metalness: 0.06,
+            side: THREE.DoubleSide
+          });
+          bustMesh = new THREE.Mesh(faceGeo, faceMat);
+          headGroup.add(bustMesh);
+
+          // 2. Subtle 3D Holographic Depth Frame & Aura Ring behind character
+          const ringGeo = new THREE.TorusGeometry(1.38, 0.012, 16, 80);
+          const ringMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.28 });
+          const auraRing = new THREE.Mesh(ringGeo, ringMat);
+          auraRing.position.z = -0.35;
+          headGroup.add(auraRing);
+
+          // 3. Floating ambient bokeh particles in 3D space
+          const pCount = 48;
+          const pGeo = new THREE.BufferGeometry();
+          const pArr = new Float32Array(pCount * 3);
+          for (let i = 0; i < pCount; i++) {
+            pArr[i * 3] = (Math.random() - 0.5) * 4.2;
+            pArr[i * 3 + 1] = (Math.random() - 0.5) * 4.8;
+            pArr[i * 3 + 2] = (Math.random() - 0.5) * 2.4 - 0.4;
+          }
+          pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+          const pMat = new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.035, transparent: true, opacity: 0.55 });
+          particles3d = new THREE.Points(pGeo, pMat);
+          scene3d.add(particles3d);
+
+          // Interactive touch/mouse 3D head look-around
+          glCanvas.addEventListener('pointerdown', (e) => {
+            isDragging3d = true;
+            prevX = e.clientX;
+            prevY = e.clientY;
+          });
+          window.addEventListener('pointermove', (e) => {
+            if (!isDragging3d) {
+              const r = glCanvas.getBoundingClientRect();
+              if (r.width > 0) {
+                targetRotY = ((e.clientX - r.left) / r.width - 0.5) * 0.45;
+                targetRotX = ((e.clientY - r.top) / r.height - 0.5) * 0.30;
+              }
+              return;
+            }
+            targetRotY += (e.clientX - prevX) * 0.008;
+            targetRotX += (e.clientY - prevY) * 0.006;
+            targetRotY = Math.max(-0.65, Math.min(0.65, targetRotY));
+            targetRotX = Math.max(-0.45, Math.min(0.45, targetRotX));
+            prevX = e.clientX;
+            prevY = e.clientY;
+          });
+          window.addEventListener('pointerup', () => { isDragging3d = false; });
+        }
 
         function loadTextureIntoWebGL(url) {
+          initThreeStage();
           if (!url || url === currentTexUrl) return;
           currentTexUrl = url;
-          stageImgReady = false;
           const bgBlur = document.getElementById('lco-bg-blur');
           if (bgBlur) bgBlur.style.backgroundImage = `url("${url}")`;
 
@@ -2275,108 +2371,81 @@
           const img = new Image();
           img.crossOrigin = 'anonymous';
           img.onload = () => {
-            if (img.naturalWidth > 0) {
-              stageImg = img;
-              stageImgReady = true;
-            }
+            if (!bustMesh || img.naturalWidth === 0) return;
+            const tex = new THREE.Texture(img);
+            tex.encoding = THREE.sRGBEncoding;
+            tex.needsUpdate = true;
+            bustMesh.material.map = tex;
+            bustMesh.material.needsUpdate = true;
           };
           img.onerror = () => {
-            // Fallback: load direct URL without crossOrigin restriction so it always renders
-            const directImg = new Image();
-            directImg.onload = () => {
-              if (directImg.naturalWidth > 0) {
-                stageImg = directImg;
-                stageImgReady = true;
-              }
+            const direct = new Image();
+            direct.onload = () => {
+              if (!bustMesh || direct.naturalWidth === 0) return;
+              const tex = new THREE.Texture(direct);
+              tex.encoding = THREE.sRGBEncoding;
+              tex.needsUpdate = true;
+              bustMesh.material.map = tex;
+              bustMesh.material.needsUpdate = true;
             };
-            directImg.src = url;
+            direct.src = url;
           };
           img.src = proxied;
         }
 
         function render25DFaceFrame(t, smoothOpen, smoothWide, smoothRound, smoothBlink) {
-          if (!ctx2d) return;
-          const W = glCanvas.width;
-          const H = glCanvas.height;
-          ctx2d.clearRect(0, 0, W, H);
+          initThreeStage();
+          if (!renderer3d || !scene3d || !camera3d || !headGroup || !bustMesh) return;
 
-          if (!stageImgReady || !stageImg) {
-            const g = ctx2d.createLinearGradient(0, 0, 0, H);
-            g.addColorStop(0, '#182236');
-            g.addColorStop(1, '#0d111a');
-            ctx2d.fillStyle = g;
-            ctx2d.fillRect(0, 0, W, H);
-            return;
+          // 1. Real 3D vertex deformation on the sculpted 3D mesh (jaw protrusion/drop, lip rounding, eye blink)
+          const geo = bustMesh.geometry;
+          const pos = geo.attributes.position;
+          const base = geo.userData.baseZ;
+          if (base) {
+            for (let i = 0; i < pos.count; i++) {
+              const bx = base[i * 3];
+              const by = base[i * 3 + 1];
+              const bz = base[i * 3 + 2];
+
+              // Mouth/jaw 3D region (lower-center face)
+              const dxM = bx / 0.34;
+              const dyM = (by + 0.16) / 0.24;
+              const mouthMask = Math.exp(-(dxM * dxM + dyM * dyM));
+
+              // Upper eyelid blink region
+              const dyE = (by - 0.24) / 0.09;
+              const dxE = bx / 0.55;
+              const eyeMask = Math.exp(-(dxE * dxE + dyE * dyE));
+
+              const newY = by - mouthMask * smoothOpen * 0.065;
+              const newX = bx * (1.0 + mouthMask * (smoothWide * 0.06 - smoothRound * 0.07));
+              const newZ = bz + mouthMask * (smoothRound * 0.06 - smoothOpen * 0.03) - eyeMask * smoothBlink * 0.045;
+
+              pos.setXYZ(i, newX, newY, newZ);
+            }
+            pos.needsUpdate = true;
           }
 
-          // Cover-fit portrait math
-          const iw = stageImg.naturalWidth || W;
-          const ih = stageImg.naturalHeight || H;
-          const baseScale = Math.max(W / iw, H / ih) * 1.06;
-          const drawW = iw * baseScale;
-          const drawH = ih * baseScale;
+          // 2. Natural 3D head motion, breathing & speech nod
+          const autoYaw = Math.sin(t * 0.85) * 0.11 + Math.sin(t * 2.9) * 0.04 * smoothOpen;
+          const autoPitch = Math.cos(t * 0.7) * 0.06 - smoothOpen * 0.05;
+          const autoRoll = Math.sin(t * 0.65) * 0.035;
 
-          // 2.5D head sway, breathing & pointer parallax
-          const breath = Math.sin(t * 2.0) * 3.5;
-          const swayX = Math.sin(t * 1.15) * 6.0 + pointerX * 12.0 + Math.sin(t * 3.8) * 3.5 * smoothOpen;
-          const swayY = Math.cos(t * 0.95) * 4.5 + pointerY * 9.0 - smoothOpen * 4.0 + breath;
-          const roll = Math.sin(t * 0.8) * 0.022 + Math.sin(t * 3.1) * 0.015 * smoothOpen;
+          headGroup.rotation.y += ((targetRotY + autoYaw) - headGroup.rotation.y) * 0.12;
+          headGroup.rotation.x += ((targetRotX + autoPitch) - headGroup.rotation.x) * 0.12;
+          headGroup.rotation.z += (autoRoll - headGroup.rotation.z) * 0.12;
+          headGroup.position.y = Math.sin(t * 1.9) * 0.035;
 
-          ctx2d.save();
-          ctx2d.translate(W * 0.5 + swayX, H * 0.52 + swayY);
-          ctx2d.rotate(roll);
-          ctx2d.translate(-W * 0.5, -H * 0.52);
-
-          const baseX = (W - drawW) * 0.5;
-          const baseY = (H - drawH) * 0.36;
-
-          // Subdivide portrait into horizontal mesh strips for organic jaw/lip & breathing deformation
-          const strips = 40;
-          for (let s = 0; s < strips; s++) {
-            const f0 = s / strips;
-            const f1 = (s + 1) / strips;
-
-            // Mouth zone sits around f = 0.50 to 0.68 of framed portrait
-            const distMouth = Math.abs(f0 - 0.56);
-            const mouthInfluence = Math.exp(-Math.pow(distMouth / 0.11, 2));
-            const isLowerJaw = f0 >= 0.54 ? 1.0 : -0.25;
-
-            const jawDrop = mouthInfluence * isLowerJaw * smoothOpen * 16.0;
-            const widthFactor = 1.0 + mouthInfluence * (smoothWide * 0.045 - smoothRound * 0.05);
-
-            // Subtle chest breathing on lower third
-            const chestBreath = f0 > 0.68 ? Math.sin(t * 2.0) * 2.5 * ((f0 - 0.68) / 0.32) : 0;
-
-            const sy = f0 * ih;
-            const sh = (f1 - f0) * ih + 0.6;
-            const dy = baseY + f0 * drawH + jawDrop + chestBreath;
-            const dh = (f1 - f0) * drawH + 1.2;
-            const dw = drawW * widthFactor;
-            const dx = baseX + (drawW - dw) * 0.5;
-
-            ctx2d.drawImage(stageImg, 0, sy, iw, sh, dx, dy, dw, dh);
+          // 3. Voice-reactive 3D rim lighting & particle drift
+          if (rimLight) {
+            rimLight.intensity = 1.4 + smoothOpen * 2.6;
+          }
+          if (particles3d) {
+            particles3d.rotation.y = t * 0.08;
+            particles3d.position.y = Math.sin(t * 0.6) * 0.12;
           }
 
-          // Natural upper-eyelid blink shading across eye band (f ~ 0.36 - 0.44)
-          if (smoothBlink > 0.03) {
-            const eyeY = baseY + drawH * 0.40;
-            const blinkH = 18 * smoothBlink;
-            const grad = ctx2d.createLinearGradient(0, eyeY - blinkH, 0, eyeY + blinkH);
-            grad.addColorStop(0, 'rgba(18, 16, 24, 0)');
-            grad.addColorStop(0.5, `rgba(22, 19, 28, ${(0.58 * smoothBlink).toFixed(3)})`);
-            grad.addColorStop(1, 'rgba(18, 16, 24, 0)');
-            ctx2d.fillStyle = grad;
-            ctx2d.fillRect(baseX + drawW * 0.18, eyeY - blinkH, drawW * 0.64, blinkH * 2);
-          }
-
-          ctx2d.restore();
-
-          // Soft studio vignette & speaking rim light
-          const vig = ctx2d.createRadialGradient(W * 0.5, H * 0.45, W * 0.25, W * 0.5, H * 0.5, H * 0.68);
-          vig.addColorStop(0, 'rgba(0,0,0,0)');
-          vig.addColorStop(1, `rgba(6, 10, 18, ${(0.38 - smoothOpen * 0.08).toFixed(3)})`);
-          ctx2d.fillStyle = vig;
-          ctx2d.fillRect(0, 0, W, H);
+          renderer3d.render(scene3d, camera3d);
         }
 
         // --- MOBILE AUDIO UNLOCK & SCREEN WAKE LOCK ---
