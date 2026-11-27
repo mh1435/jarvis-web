@@ -353,4 +353,79 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
+
+// --- AUTO-FETCH & CACHE REAL .VRM 3D ANIME MODELS ---
+const fsVrm = require('fs');
+const pathVrm = require('path');
+
+app.get('/api/vrm-fetch', async (req, res) => {
+  try {
+    const rawId = String(req.query.id || 'default').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    const charName = String(req.query.name || rawId).trim();
+    const modelsDir = pathVrm.join(__dirname, 'models');
+    if (!fsVrm.existsSync(modelsDir)) fsVrm.mkdirSync(modelsDir, { recursive: true });
+
+    const localFile = pathVrm.join(modelsDir, `${rawId}.vrm`);
+    if (fsVrm.existsSync(localFile) && fsVrm.statSync(localFile).size > 50000) {
+      res.setHeader('Content-Type', 'model/gltf-binary');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      return fsVrm.createReadStream(localFile).pipe(res);
+    }
+
+    const KNOWN_VRMS = {
+      miku: [
+        'https://raw.githubusercontent.com/memex-lab/vrm-models/main/miku.vrm',
+        'https://huggingface.co/datasets/xander/vrm-avatars/resolve/main/miku.vrm'
+      ],
+      frieren: [
+        'https://huggingface.co/datasets/xander/vrm-avatars/resolve/main/frieren.vrm'
+      ],
+      alicia: [
+        'https://cdn.jsdelivr.net/gh/vrm-c/vrm-specification@master/samples/AliciaSolid/vrm/AliciaSolid_vrm-0.51.vrm'
+      ]
+    };
+
+    const candidateUrls = [...(KNOWN_VRMS[rawId] || [])];
+    const searchTerms = Array.from(new Set([
+      rawId,
+      charName.split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9_-]/g, '')
+    ])).filter(Boolean);
+
+    for (const term of searchTerms) {
+      try {
+        const ghApi = `https://api.github.com/search/repositories?q=${encodeURIComponent(term + ' vrm')}&per_page=5`;
+        const ghRes = await fetch(ghApi, { headers: { 'User-Agent': 'Jarvis-Anime-AI' } });
+        if (ghRes.ok) {
+          const ghData = await ghRes.json();
+          for (const repo of (ghData.items || [])) {
+            const branch = repo.default_branch || 'main';
+            candidateUrls.push(`https://raw.githubusercontent.com/${repo.full_name}/${branch}/${term}.vrm`);
+            candidateUrls.push(`https://raw.githubusercontent.com/${repo.full_name}/${branch}/models/${term}.vrm`);
+            candidateUrls.push(`https://raw.githubusercontent.com/${repo.full_name}/${branch}/vrm/${term}.vrm`);
+          }
+        }
+      } catch (_) {}
+    }
+
+    for (const url of candidateUrls) {
+      try {
+        const r = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Jarvis-Anime-AI' } });
+        if (!r.ok) continue;
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (buf.length > 50000 && buf.slice(0, 4).toString('ascii') === 'glTF') {
+          fsVrm.writeFileSync(localFile, buf);
+          res.setHeader('Content-Type', 'model/gltf-binary');
+          res.setHeader('Access-Control-Allow-Origin', '*');
+          return res.send(buf);
+        }
+      } catch (_) {}
+    }
+
+    return res.status(404).json({ error: 'No public .vrm found for ' + charName });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+
 server.listen(PORT, () => console.log(`Listening on ${PORT}`));

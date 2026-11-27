@@ -2296,8 +2296,10 @@
         function getCharacterVrmUrl() {
           const gem = (typeof getActiveGem === 'function') ? getActiveGem() : null;
           const id = (gem && gem.id ? gem.id : 'default').toLowerCase();
+          const name = (gem && gem.name ? gem.name : id);
           const custom = localStorage.getItem('vrm_url_' + id) || localStorage.getItem('custom_vrm_url');
-          return custom ? [custom, ...DEFAULT_VRM_URLS] : DEFAULT_VRM_URLS;
+          const autoFetchUrl = `/api/vrm-fetch?id=${encodeURIComponent(id)}&name=${encodeURIComponent(name)}`;
+          return custom ? [custom, autoFetchUrl, ...DEFAULT_VRM_URLS] : [autoFetchUrl, ...DEFAULT_VRM_URLS];
         }
 
         // Allow loading any .vrm file directly from phone storage
@@ -2478,6 +2480,8 @@
         });
 
         function loadTextureIntoWebGL(url) {
+          const nextUrls = getCharacterVrmUrl();
+          if (nextUrls[0] !== loadedVrmUrl) { loadedVrmUrl = ''; }
           const bgBlur = document.getElementById('lco-bg-blur');
           if (bgBlur && url) bgBlur.style.backgroundImage = `url("${url}")`;
           loadVrmModel(getCharacterVrmUrl(), 0);
