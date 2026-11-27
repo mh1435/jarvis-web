@@ -42,6 +42,7 @@ const CHARACTER_SERIES = {
   miku: { search: 'Miku Hatsune', series: 'Vocaloid' },
   naoya: { search: 'Naoya Zenin', series: 'Jujutsu Kaisen' },
   aizen: { search: 'Sousuke Aizen', series: 'Bleach' },
+  rei: { search: 'Rei Ayanami', series: 'Neon Genesis Evangelion' },
   maki: { search: 'Maki Zenin', series: 'Jujutsu Kaisen' },
   toji: { search: 'Toji Fushiguro', series: 'Jujutsu Kaisen' },
   astolfo: { search: 'Astolfo', series: 'Fate/Apocrypha' },
