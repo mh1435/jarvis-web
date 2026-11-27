@@ -2303,7 +2303,6 @@
           const hairShadowMat = new THREE.MeshStandardMaterial({ color: styleObj.hair, roughness: 0.72, metalness: 0.05 });
           hairShadowMat.color.multiplyScalar(0.84);
 
-          // Back hair volume & crown cap
           const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.76, 32, 24), hairShadowMat);
           backHair.position.set(0, 0.08, -0.14);
           backHair.scale.set(1.04, 1.12, 0.96);
@@ -2313,7 +2312,6 @@
           crown.position.set(0, 0.16, 0.0);
           group.add(crown);
 
-          // Sculpted front bangs above the eyebrows (so eyes are completely unobstructed!)
           const bangCount = 7;
           for (let i = 0; i < bangCount; i++) {
             const frac = (i / (bangCount - 1)) - 0.5;
@@ -2324,7 +2322,6 @@
             group.add(bang);
           }
 
-          // Side framing locks & character-specific silhouette
           [-1, 1].forEach(side => {
             const lockLen = (styleObj.style === 'long' || styleObj.style === 'twintails') ? 1.25 : 0.78;
             const sideLock = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.035, lockLen, 14), hairMat);
@@ -2366,7 +2363,6 @@
           camera3d = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
           camera3d.position.set(0, -0.05, 4.25);
 
-          // Balanced 3-point studio lighting with real shadow gradient (no white blowout!)
           const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.62);
           scene3d.add(hemi);
 
@@ -2382,12 +2378,10 @@
           rimLight.position.set(-1.4, 1.0, -1.4);
           scene3d.add(rimLight);
 
-          // Sculpted Skin, Outfit & Trim Materials
           const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6d5be, roughness: 0.62, metalness: 0.02 });
           const outfitMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.68, metalness: 0.06 });
           const trimMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.45 });
 
-          // Neck & Shoulders
           const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.55, 24), skinMat);
           neck.position.set(0, -0.76, -0.04);
           scene3d.add(neck);
@@ -2402,7 +2396,6 @@
           collarMesh.rotation.x = Math.PI * 0.42;
           scene3d.add(collarMesh);
 
-          // Articulated Head Group
           headGroup = new THREE.Group();
           headGroup.position.set(0, 0.06, 0);
           scene3d.add(headGroup);
@@ -2411,7 +2404,6 @@
           cranium.scale.set(0.95, 1.04, 0.94);
           headGroup.add(cranium);
 
-          // Subtle anime nose & soft cheek blush
           const nose = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.12, 12), skinMat);
           nose.position.set(0, -0.03, 0.65);
           nose.rotation.x = 0.35;
@@ -2425,7 +2417,6 @@
             headGroup.add(blush);
           });
 
-          // Articulated 3D Anime Eyes with Lash Line, Iris, Pupil, Catchlight & Upper Eyelid
           const scleraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
           const irisMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
           const pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
@@ -2443,7 +2434,6 @@
             sclera.scale.set(1.12, 0.96, 0.55);
             eyeSocket.add(sclera);
 
-            // Upper dark anime eyeliner arch
             const lash = new THREE.Mesh(new THREE.TorusGeometry(0.136, 0.015, 8, 24, Math.PI * 0.85), lashMat);
             lash.position.set(0, 0.01, 0.055);
             lash.rotation.z = Math.PI * 0.08;
@@ -2482,7 +2472,6 @@
             else { pupilR = irisGroup; lidTopR = lid; browR = brow; }
           });
 
-          // Articulated Lower Jaw & Interior Mouth Cavity
           const cavity = new THREE.Mesh(
             new THREE.SphereGeometry(0.135, 20, 16),
             new THREE.MeshBasicMaterial({ color: 0x4c0519 })
@@ -2527,7 +2516,6 @@
 
           headGroup.userData.mats = { skinMat, outfitMat, trimMat, irisMat, browMat };
 
-          // Ambient floating 3D light motes
           const pGeo = new THREE.BufferGeometry();
           const pArr = new Float32Array(45 * 3);
           for (let i = 0; i < 45; i++) {
