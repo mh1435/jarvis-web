@@ -2247,12 +2247,11 @@
         `;
         document.body.appendChild(overlay);
 
-        // --- WEBGL 2.5D SUBDIVIDED FACEMESH ENGINE ---
+        // --- GUARANTEED-RENDER 2.5D FACEMESH CANVAS ENGINE ---
         const glCanvas = document.getElementById('lco-gl-canvas');
-        const gl = glCanvas.getContext('webgl', { alpha: true, antialias: true });
-        let glProgram = null;
-        let glTexture = null;
-        let glIndexCount = 0;
+        const ctx2d = glCanvas.getContext('2d');
+        let stageImg = null;
+        let stageImgReady = false;
         let currentTexUrl = '';
         let pointerX = 0, pointerY = 0;
 
@@ -2262,183 +2261,122 @@
           pointerY = ((e.clientY - r.top) / r.height - 0.5) * 2;
         });
 
-        function initWebGLFaceMesh() {
-          if (!gl) return;
-          const vsSource = `
-            attribute vec2 aPos;
-            attribute vec2 aUv;
-            varying vec2 vUv;
-            varying float vShade;
-            uniform float uTime;
-            uniform float uOpen;
-            uniform float uWide;
-            uniform float uRound;
-            uniform float uBlink;
-            uniform vec2 uTilt;
-
-            void main() {
-              vUv = aUv;
-              vec2 p = aPos;
-
-              // Center of face around (0.0, 0.14) in clip space (upper-middle portrait framing)
-              vec2 faceCenter = vec2(0.0, 0.14);
-              float distFace = length((p - faceCenter) * vec2(1.15, 0.9));
-              float depth = exp(-distFace * distFace * 2.2);
-
-              // Subtle breathing on chest/shoulders (bottom half)
-              float chestMask = smoothstep(0.05, -0.85, p.y);
-              p.y += sin(uTime * 1.9) * 0.011 * chestMask;
-              p.x *= 1.0 + sin(uTime * 1.9) * 0.008 * chestMask;
-
-              // Natural 3D head sway + pointer parallax
-              float yaw = sin(uTime * 1.15) * 0.045 + uTilt.x * 0.06 + sin(uTime * 3.7) * 0.018 * uOpen;
-              float pitch = cos(uTime * 0.95) * 0.03 + uTilt.y * 0.05 - uOpen * 0.028;
-              float roll = sin(uTime * 0.75) * 0.022 + sin(uTime * 2.9) * 0.015 * uOpen;
-
-              // 2D rotation (roll) around neck pivot (0.0, -0.35)
-              vec2 pivot = vec2(0.0, -0.35);
-              vec2 rel = p - pivot;
-              float c = cos(roll);
-              float s = sin(roll);
-              p = pivot + vec2(rel.x * c - rel.y * s, rel.x * s + rel.y * c);
-
-              // 2.5D depth parallax shift (yaw & pitch)
-              p.x += yaw * (0.28 + depth * 0.65);
-              p.y += pitch * (0.22 + depth * 0.55);
-
-              // Phoneme jaw + cheek + lower-lip mesh deformation around mouth region (0.0, -0.04)
-              vec2 mouthCenter = vec2(0.0, -0.045);
-              vec2 dMouth = (p - mouthCenter) * vec2(2.6, 3.4);
-              float mouthFalloff = exp(-dot(dMouth, dMouth) * 1.65);
-              float lowerLipMask = smoothstep(0.03, -0.14, p.y - mouthCenter.y) * mouthFalloff;
-              float upperLipMask = smoothstep(-0.04, 0.08, p.y - mouthCenter.y) * mouthFalloff;
-
-              // Jaw drops downward on open vowels, narrows on 'O' sounds, widens on 'E/I' sounds
-              p.y -= lowerLipMask * uOpen * 0.068;
-              p.y += upperLipMask * uOpen * 0.016;
-              p.x += (p.x - mouthCenter.x) * mouthFalloff * (uWide * 0.14 - uRound * 0.16);
-
-              // Subtle cheek & brow micro-expression lift while speaking
-              vec2 browCenter = vec2(0.0, 0.28);
-              float browMask = exp(-dot((p - browCenter) * vec2(1.8, 4.2), (p - browCenter) * vec2(1.8, 4.2)));
-              p.y += browMask * uOpen * 0.018;
-
-              vShade = 0.94 + depth * 0.10 + (uOpen * 0.04 * depth);
-              gl_Position = vec4(p, 0.0, 1.0);
-            }
-          `;
-
-          const fsSource = `
-            precision mediump float;
-            varying vec2 vUv;
-            varying float vShade;
-            uniform sampler2D uTex;
-            uniform float uBlink;
-            uniform float uOpen;
-            uniform float uHasTex;
-
-            void main() {
-              vec2 uv = vUv;
-
-              // Subtle natural eyelid crease compression in eye band (vUv.y ~ 0.34 - 0.43 from top)
-              float eyeBand = exp(-pow((uv.y - 0.38) * 18.0, 2.0)) * exp(-pow((uv.x - 0.5) * 3.2, 2.0));
-              uv.y -= eyeBand * uBlink * 0.022;
-
-              vec4 texColor = uHasTex > 0.5
-                ? texture2D(uTex, clamp(uv, 0.002, 0.998))
-                : vec4(0.14, 0.18, 0.26, 1.0);
-
-              // Subtle blink shadow over eyelids + warm speaking key light
-              float blinkShadow = 1.0 - (eyeBand * uBlink * 0.42);
-              vec3 col = texColor.rgb * vShade * blinkShadow;
-
-              // Soft studio rim glow
-              float edge = smoothstep(0.32, 0.52, length(vUv - vec2(0.5, 0.45)));
-              col += vec3(0.09, 0.15, 0.28) * edge * (0.35 + uOpen * 0.45);
-
-              gl_FragColor = vec4(col, 1.0);
-            }
-          `;
-
-          function compile(type, src) {
-            const sh = gl.createShader(type);
-            gl.shaderSource(sh, src);
-            gl.compileShader(sh);
-            return sh;
-          }
-
-          glProgram = gl.createProgram();
-          gl.attachShader(glProgram, compile(gl.VERTEX_SHADER, vsSource));
-          gl.attachShader(glProgram, compile(gl.FRAGMENT_SHADER, fsSource));
-          gl.linkProgram(glProgram);
-          gl.useProgram(glProgram);
-
-          // Build dense 48x56 subdivided quad grid for smooth organic face deformation
-          const cols = 48, rows = 56;
-          const verts = [];
-          const indices = [];
-          for (let r = 0; r <= rows; r++) {
-            const v = r / rows;
-            const y = 1.0 - v * 2.0;
-            for (let c = 0; c <= cols; c++) {
-              const u = c / cols;
-              const x = u * 2.0 - 1.0;
-              verts.push(x, y, u, v);
-            }
-          }
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              const i0 = r * (cols + 1) + c;
-              const i1 = i0 + 1;
-              const i2 = i0 + (cols + 1);
-              const i3 = i2 + 1;
-              indices.push(i0, i2, i1, i1, i2, i3);
-            }
-          }
-          glIndexCount = indices.length;
-
-          const vbo = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
-
-          const ibo = gl.createBuffer();
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
-          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
-
-          const aPos = gl.getAttribLocation(glProgram, 'aPos');
-          const aUv = gl.getAttribLocation(glProgram, 'aUv');
-          gl.enableVertexAttribArray(aPos);
-          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 16, 0);
-          gl.enableVertexAttribArray(aUv);
-          gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 16, 8);
-
-          glTexture = gl.createTexture();
-          gl.bindTexture(gl.TEXTURE_2D, glTexture);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        }
-        initWebGLFaceMesh();
-
         function loadTextureIntoWebGL(url) {
-          if (!gl || !url || url === currentTexUrl) return;
+          if (!url || url === currentTexUrl) return;
           currentTexUrl = url;
+          stageImgReady = false;
           const bgBlur = document.getElementById('lco-bg-blur');
           if (bgBlur) bgBlur.style.backgroundImage = `url("${url}")`;
 
-          const proxied = url.startsWith('data:') || url.startsWith(location.origin)
+          const proxied = (url.startsWith('data:') || url.startsWith(location.origin))
             ? url
             : '/api/img-proxy?url=' + encodeURIComponent(url);
 
           const img = new Image();
           img.crossOrigin = 'anonymous';
           img.onload = () => {
-            gl.bindTexture(gl.TEXTURE_2D, glTexture);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-            gl.uniform1f(gl.getUniformLocation(glProgram, 'uHasTex'), 1.0);
+            if (img.naturalWidth > 0) {
+              stageImg = img;
+              stageImgReady = true;
+            }
+          };
+          img.onerror = () => {
+            // Fallback: load direct URL without crossOrigin restriction so it always renders
+            const directImg = new Image();
+            directImg.onload = () => {
+              if (directImg.naturalWidth > 0) {
+                stageImg = directImg;
+                stageImgReady = true;
+              }
+            };
+            directImg.src = url;
           };
           img.src = proxied;
+        }
+
+        function render25DFaceFrame(t, smoothOpen, smoothWide, smoothRound, smoothBlink) {
+          if (!ctx2d) return;
+          const W = glCanvas.width;
+          const H = glCanvas.height;
+          ctx2d.clearRect(0, 0, W, H);
+
+          if (!stageImgReady || !stageImg) {
+            const g = ctx2d.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, '#182236');
+            g.addColorStop(1, '#0d111a');
+            ctx2d.fillStyle = g;
+            ctx2d.fillRect(0, 0, W, H);
+            return;
+          }
+
+          // Cover-fit portrait math
+          const iw = stageImg.naturalWidth || W;
+          const ih = stageImg.naturalHeight || H;
+          const baseScale = Math.max(W / iw, H / ih) * 1.06;
+          const drawW = iw * baseScale;
+          const drawH = ih * baseScale;
+
+          // 2.5D head sway, breathing & pointer parallax
+          const breath = Math.sin(t * 2.0) * 3.5;
+          const swayX = Math.sin(t * 1.15) * 6.0 + pointerX * 12.0 + Math.sin(t * 3.8) * 3.5 * smoothOpen;
+          const swayY = Math.cos(t * 0.95) * 4.5 + pointerY * 9.0 - smoothOpen * 4.0 + breath;
+          const roll = Math.sin(t * 0.8) * 0.022 + Math.sin(t * 3.1) * 0.015 * smoothOpen;
+
+          ctx2d.save();
+          ctx2d.translate(W * 0.5 + swayX, H * 0.52 + swayY);
+          ctx2d.rotate(roll);
+          ctx2d.translate(-W * 0.5, -H * 0.52);
+
+          const baseX = (W - drawW) * 0.5;
+          const baseY = (H - drawH) * 0.36;
+
+          // Subdivide portrait into horizontal mesh strips for organic jaw/lip & breathing deformation
+          const strips = 40;
+          for (let s = 0; s < strips; s++) {
+            const f0 = s / strips;
+            const f1 = (s + 1) / strips;
+
+            // Mouth zone sits around f = 0.50 to 0.68 of framed portrait
+            const distMouth = Math.abs(f0 - 0.56);
+            const mouthInfluence = Math.exp(-Math.pow(distMouth / 0.11, 2));
+            const isLowerJaw = f0 >= 0.54 ? 1.0 : -0.25;
+
+            const jawDrop = mouthInfluence * isLowerJaw * smoothOpen * 16.0;
+            const widthFactor = 1.0 + mouthInfluence * (smoothWide * 0.045 - smoothRound * 0.05);
+
+            // Subtle chest breathing on lower third
+            const chestBreath = f0 > 0.68 ? Math.sin(t * 2.0) * 2.5 * ((f0 - 0.68) / 0.32) : 0;
+
+            const sy = f0 * ih;
+            const sh = (f1 - f0) * ih + 0.6;
+            const dy = baseY + f0 * drawH + jawDrop + chestBreath;
+            const dh = (f1 - f0) * drawH + 1.2;
+            const dw = drawW * widthFactor;
+            const dx = baseX + (drawW - dw) * 0.5;
+
+            ctx2d.drawImage(stageImg, 0, sy, iw, sh, dx, dy, dw, dh);
+          }
+
+          // Natural upper-eyelid blink shading across eye band (f ~ 0.36 - 0.44)
+          if (smoothBlink > 0.03) {
+            const eyeY = baseY + drawH * 0.40;
+            const blinkH = 18 * smoothBlink;
+            const grad = ctx2d.createLinearGradient(0, eyeY - blinkH, 0, eyeY + blinkH);
+            grad.addColorStop(0, 'rgba(18, 16, 24, 0)');
+            grad.addColorStop(0.5, `rgba(22, 19, 28, ${(0.58 * smoothBlink).toFixed(3)})`);
+            grad.addColorStop(1, 'rgba(18, 16, 24, 0)');
+            ctx2d.fillStyle = grad;
+            ctx2d.fillRect(baseX + drawW * 0.18, eyeY - blinkH, drawW * 0.64, blinkH * 2);
+          }
+
+          ctx2d.restore();
+
+          // Soft studio vignette & speaking rim light
+          const vig = ctx2d.createRadialGradient(W * 0.5, H * 0.45, W * 0.25, W * 0.5, H * 0.5, H * 0.68);
+          vig.addColorStop(0, 'rgba(0,0,0,0)');
+          vig.addColorStop(1, `rgba(6, 10, 18, ${(0.38 - smoothOpen * 0.08).toFixed(3)})`);
+          ctx2d.fillStyle = vig;
+          ctx2d.fillRect(0, 0, W, H);
         }
 
         // --- MOBILE AUDIO UNLOCK & SCREEN WAKE LOCK ---
@@ -2762,18 +2700,8 @@
 
             overlay.style.setProperty('--lco-amp', (1 + smoothOpen * 0.48).toFixed(3));
 
-            if (gl && glProgram && overlay.classList.contains('open')) {
-              gl.viewport(0, 0, glCanvas.width, glCanvas.height);
-              gl.clearColor(0.06, 0.08, 0.11, 1.0);
-              gl.clear(gl.COLOR_BUFFER_BIT);
-              gl.useProgram(glProgram);
-              gl.uniform1f(gl.getUniformLocation(glProgram, 'uTime'), t);
-              gl.uniform1f(gl.getUniformLocation(glProgram, 'uOpen'), smoothOpen);
-              gl.uniform1f(gl.getUniformLocation(glProgram, 'uWide'), smoothWide);
-              gl.uniform1f(gl.getUniformLocation(glProgram, 'uRound'), smoothRound);
-              gl.uniform1f(gl.getUniformLocation(glProgram, 'uBlink'), smoothBlink);
-              gl.uniform2f(gl.getUniformLocation(glProgram, 'uTilt'), pointerX, pointerY);
-              gl.drawElements(gl.TRIANGLES, glIndexCount, gl.UNSIGNED_SHORT, 0);
+            if (overlay.classList.contains('open')) {
+              render25DFaceFrame(t, smoothOpen, smoothWide, smoothRound, smoothBlink);
             }
 
             bars.forEach((b, i) => {
