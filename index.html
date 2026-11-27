@@ -1923,294 +1923,272 @@
         if (updatedState && typeof saveState === 'function') saveState();
       })();
       
-      // --- MOBILE-ONLY LIVE 2D TALKING-HEAD VIDEO CALL OVERLAY ---
-      (function initMobileLiveCallOverlay() {
+      // --- REAL-TIME WEBGL 2.5D FACEMESH + TWO-WAY VISION VIDEO CALL ---
+      (function initRealVideoCallOverlay() {
         if (document.getElementById('live-call-overlay')) return;
 
         const style = document.createElement('style');
         style.textContent = `
-          #live-call-toggle-btn,
+          #live-call-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(138,180,248,0.22), rgba(168,199,250,0.12));
+            border: 1px solid rgba(138,180,248,0.45);
+            color: #e8f0fe;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: auto;
+            margin-right: 8px;
+            flex-shrink: 0;
+          }
+          #live-call-toggle-btn.lco-fixed-fallback {
+            position: fixed;
+            top: 12px;
+            right: 10px;
+            z-index: 9990;
+          }
           #live-call-overlay {
             display: none;
           }
-          @media (max-width: 768px) {
-            #live-call-toggle-btn {
-              display: inline-flex;
-              align-items: center;
-              gap: 6px;
-              height: 36px;
-              padding: 0 13px;
-              margin-left: auto;
-              margin-right: -14px;
-              border-radius: 999px;
-              border: 1px solid rgba(255,255,255,0.16);
-              background: rgba(28, 28, 34, 0.92);
-              color: #f4f4f6;
-              font-size: 12.5px;
-              font-weight: 600;
-              cursor: pointer;
-              white-space: nowrap;
-              flex-shrink: 0;
-              box-shadow: 0 2px 10px rgba(0,0,0,0.35);
-            }
-            #live-call-toggle-btn.lco-fixed-fallback {
-              position: fixed;
-              top: 12px;
-              right: 6px;
-              margin-right: 0;
-              z-index: 9990;
-            }
-            #live-call-overlay.open {
-              position: fixed;
-              inset: 0;
-              z-index: 10005;
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: space-between;
-              padding: calc(env(safe-area-inset-top, 14px) + 18px) 18px calc(env(safe-area-inset-bottom, 16px) + 24px);
-              background: radial-gradient(circle at 50% 34%, rgba(44, 36, 76, 0.98), rgba(9, 9, 13, 0.99));
-              backdrop-filter: blur(20px);
-              -webkit-backdrop-filter: blur(20px);
-            }
-          }
-          .lco-header {
-            text-align: center;
+          #live-call-overlay.open {
+            position: fixed;
+            inset: 0;
+            z-index: 10005;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            width: 100%;
+            justify-content: space-between;
+            background: radial-gradient(circle at 50% 28%, #1a2234 0%, #0b0d12 72%, #06070a 100%);
+            color: #f1f3f4;
+            overflow: hidden;
+            user-select: none;
+            --lco-amp: 1;
+          }
+          .lco-bg-blur {
+            position: absolute;
+            inset: -12%;
+            background-size: cover;
+            background-position: center 22%;
+            filter: blur(42px) brightness(0.32) saturate(1.35);
+            transform: scale(1.1);
+            pointer-events: none;
+            z-index: 0;
+            transition: background-image 0.4s ease;
+          }
+          .lco-header {
+            position: relative;
+            z-index: 3;
+            padding: 16px 18px 8px;
+            text-align: center;
           }
           .lco-badge {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 10.5px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #a5b4fc;
-            background: rgba(99,102,241,0.18);
-            border: 1px solid rgba(99,102,241,0.35);
-            padding: 4px 12px;
+            padding: 3px 10px;
             border-radius: 999px;
-            margin-bottom: 8px;
+            background: rgba(15, 19, 28, 0.65);
+            border: 1px solid rgba(255,255,255,0.12);
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            color: #9ec5fe;
           }
           .lco-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            background: #22c55e;
-            box-shadow: 0 0 8px #22c55e;
+            background: #34a853;
+            box-shadow: 0 0 8px #34a853;
+            animation: lcoPulse 1.6s infinite;
+          }
+          @keyframes lcoPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.82); }
           }
           .lco-name-row {
-            display: inline-flex;
+            display: flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
+            margin-top: 6px;
           }
           .lco-name {
-            font-size: 21px;
+            font-size: 20px;
             font-weight: 700;
-            color: #fff;
+            letter-spacing: -0.01em;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.6);
           }
           .lco-dl-btn {
             background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: #e4e4e7;
+            border: 1px solid rgba(255,255,255,0.16);
+            color: #e8eaed;
             border-radius: 999px;
-            width: 28px;
-            height: 28px;
-            font-size: 13px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            width: 26px;
+            height: 26px;
+            font-size: 12px;
             cursor: pointer;
           }
           .lco-sub {
             font-size: 12.5px;
-            color: rgba(255,255,255,0.72);
+            color: rgba(255,255,255,0.75);
             margin-top: 2px;
           }
           .lco-stage-wrap {
+            position: relative;
+            z-index: 2;
+            flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
+            padding: 4px 16px;
+            min-height: 0;
           }
           .lco-stage {
             position: relative;
-            width: 232px;
-            height: 268px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: lcoHeadSway 3.6s ease-in-out infinite;
-          }
-          @keyframes lcoHeadSway {
-            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
-            25% { transform: translateY(-7px) rotate(1.7deg) scale(1.018); }
-            55% { transform: translateY(-3px) rotate(-1.5deg) scale(1.024); }
-            80% { transform: translateY(-8px) rotate(0.9deg) scale(1.012); }
-          }
-          .lco-aura {
-            position: absolute;
-            inset: -16px;
-            border-radius: 38px;
-            background: radial-gradient(circle, rgba(168,85,247,0.58) 0%, rgba(236,72,153,0.24) 60%, transparent 76%);
-            transform: scale(var(--lco-amp, 1));
-            transition: transform 0.06s linear;
-            animation: lcoIdleGlow 2.8s ease-in-out infinite;
-          }
-          @keyframes lcoIdleGlow {
-            0%, 100% { opacity: 0.55; }
-            50% { opacity: 0.9; }
-          }
-          .lco-card {
-            position: relative;
-            width: 220px;
-            height: 256px;
-            border-radius: 30px;
+            width: min(76vw, 310px);
+            height: min(46vh, 375px);
+            border-radius: 28px;
             overflow: hidden;
-            background: #17171f;
-            border: 2.5px solid rgba(192,132,252,0.8);
-            box-shadow: 0 22px 50px rgba(0,0,0,0.75), 0 0 28px rgba(168,85,247,0.5);
+            box-shadow:
+              0 22px 60px rgba(0,0,0,0.75),
+              0 0 calc(28px * var(--lco-amp)) rgba(138,180,248,0.28);
+            border: 1px solid rgba(255,255,255,0.16);
+            background: #11141c;
+            cursor: pointer;
           }
-          .lco-avatar-img {
+          #lco-gl-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+          }
+          .lco-self-pip {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 84px;
+            height: 114px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1.5px solid rgba(255,255,255,0.35);
+            background: #0d1017;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+            display: none;
+            z-index: 4;
+          }
+          .lco-self-pip.active {
+            display: block;
+          }
+          #lco-self-video {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center 20%;
-            transform-origin: center 72%;
-            transform:
-              translateY(calc((var(--lco-amp, 1) - 1) * -14px))
-              scaleY(calc(1 + (var(--lco-amp, 1) - 1) * 0.18))
-              scaleX(calc(1 - (var(--lco-amp, 1) - 1) * 0.06));
-            transition: transform 0.05s linear;
+            transform: scaleX(-1);
           }
-          .lco-mouth-rig {
+          .lco-self-tag {
             position: absolute;
-            left: 50%;
-            bottom: 24%;
-            transform: translateX(-50%);
-            width: 36px;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.1s ease;
-          }
-          .lco-mouth-rig.active {
-            opacity: 1;
-          }
-          .lco-mouth-shape {
-            width: calc(14px + var(--lco-mouth, 0) * 15px);
-            height: calc(4px + var(--lco-mouth, 0) * 16px);
-            border-radius: 999px;
-            background: radial-gradient(ellipse at center, #881337 35%, #e11d48 80%, rgba(255,228,230,0.9) 100%);
-            border: 1.5px solid rgba(45, 15, 25, 0.8);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-            transition: width 0.04s linear, height 0.04s linear;
-          }
-          .lco-eyelid-flash {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(180deg, rgba(16,14,24,0.38) 0%, rgba(16,14,24,0.55) 45%, transparent 65%);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.07s ease;
-          }
-          .lco-eyelid-flash.blink {
-            opacity: 1;
+            bottom: 4px;
+            left: 5px;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 6px;
+            background: rgba(0,0,0,0.65);
+            color: #8ab4f8;
           }
           .lco-wave {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 4px;
             height: 28px;
-            margin-top: 14px;
+            margin-top: 10px;
           }
           .lco-wave span {
-            width: 4.5px;
-            height: 7px;
+            width: 3.5px;
+            height: 6px;
             border-radius: 999px;
-            background: linear-gradient(180deg, #f472b6, #818cf8);
+            background: linear-gradient(180deg, #8ab4f8, #c58af9);
             transition: height 0.06s linear;
           }
           .lco-bottom {
+            position: relative;
+            z-index: 3;
+            padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px));
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
+            gap: 10px;
+            background: linear-gradient(180deg, transparent 0%, rgba(6,8,12,0.92) 38%);
           }
           .lco-caption {
-            max-width: 430px;
-            width: 95%;
-            text-align: center;
-            color: rgba(255,255,255,0.95);
-            font-size: 13.5px;
-            line-height: 1.45;
-            background: rgba(20, 20, 28, 0.85);
-            border: 1px solid rgba(255,255,255,0.13);
-            border-radius: 16px;
-            padding: 10px 14px;
-            max-height: 92px;
+            min-height: 40px;
+            max-height: 76px;
             overflow-y: auto;
+            padding: 8px 13px;
+            border-radius: 14px;
+            background: rgba(20, 24, 34, 0.78);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(12px);
+            font-size: 13px;
+            line-height: 1.38;
+            color: #e8eaed;
+            text-align: center;
           }
           .lco-dock {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
           }
           .lco-mic-btn {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 11px 18px;
+            padding: 11px 16px;
             border-radius: 999px;
-            border: 1px solid rgba(255,255,255,0.24);
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: none;
+            background: linear-gradient(135deg, #4285f4, #669df6);
             color: #fff;
             font-size: 13.5px;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 6px 20px rgba(99,102,241,0.35);
+            box-shadow: 0 6px 20px rgba(66,133,244,0.4);
           }
           .lco-mic-btn.listening {
-            background: linear-gradient(135deg, #ec4899, #f43f5e);
-            box-shadow: 0 0 22px rgba(244,63,94,0.65);
+            background: linear-gradient(135deg, #ea4335, #ff6d60);
+            box-shadow: 0 6px 20px rgba(234,67,53,0.48);
           }
           .lco-pill-btn {
-            padding: 11px 13px;
+            padding: 10px 11px;
             border-radius: 999px;
-            border: 1px solid rgba(255,255,255,0.18);
-            background: rgba(255,255,255,0.09);
-            color: #e4e4e7;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.16);
+            color: #e8eaed;
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
           }
           .lco-pill-btn.on {
-            background: rgba(34,197,94,0.22);
-            border-color: rgba(34,197,94,0.5);
-            color: #86efac;
+            background: rgba(52,168,83,0.24);
+            border-color: rgba(52,168,83,0.65);
+            color: #a8dab5;
           }
           .lco-end-btn {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 11px 16px;
+            padding: 10px 14px;
             border-radius: 999px;
-            border: 1px solid rgba(248,113,113,0.45);
-            background: rgba(220, 38, 38, 0.85);
+            border: none;
+            background: rgba(234,67,53,0.88);
             color: #fff;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 4px 16px rgba(220,38,38,0.4);
           }
         `;
         document.head.appendChild(style);
@@ -2218,7 +2196,7 @@
         const btn = document.createElement('button');
         btn.id = 'live-call-toggle-btn';
         btn.type = 'button';
-        btn.innerHTML = '<span>🎥</span><span>Live View</span>';
+        btn.innerHTML = '<span>📹</span><span>Video Call</span>';
 
         function mountHeaderToggleButton() {
           const menuBtn = document.querySelector('#menuBtn, #sidebarToggle, button[aria-label*="Menu"]');
@@ -2235,8 +2213,9 @@
         const overlay = document.createElement('div');
         overlay.id = 'live-call-overlay';
         overlay.innerHTML = `
+          <div class="lco-bg-blur" id="lco-bg-blur"></div>
           <div class="lco-header">
-            <div class="lco-badge"><span class="lco-dot"></span><span>Live Character Call</span></div>
+            <div class="lco-badge"><span class="lco-dot"></span><span>Live 3D FaceMesh Video Call</span></div>
             <div class="lco-name-row">
               <div class="lco-name" id="lco-char-name">Character</div>
               <button class="lco-dl-btn" id="lco-dl-btn" type="button" title="Save Character Portrait">⬇</button>
@@ -2244,14 +2223,11 @@
             <div class="lco-sub" id="lco-char-sub">Connected</div>
           </div>
           <div class="lco-stage-wrap">
-            <div class="lco-stage" id="lco-stage">
-              <div class="lco-aura"></div>
-              <div class="lco-card" id="lco-card">
-                <img class="lco-avatar-img" id="lco-avatar-img" src="" alt="Character Portrait" />
-                <div class="lco-mouth-rig" id="lco-mouth-rig">
-                  <div class="lco-mouth-shape"></div>
-                </div>
-                <div class="lco-eyelid-flash" id="lco-eyelid-flash"></div>
+            <div class="lco-stage" id="lco-stage" title="Tap character to interrupt or replay">
+              <canvas id="lco-gl-canvas" width="512" height="620"></canvas>
+              <div class="lco-self-pip" id="lco-self-pip">
+                <video id="lco-self-video" autoplay playsinline muted></video>
+                <div class="lco-self-tag">VISION ON</div>
               </div>
             </div>
             <div class="lco-wave" id="lco-wave">
@@ -2259,18 +2235,217 @@
             </div>
           </div>
           <div class="lco-bottom">
-            <div class="lco-caption" id="lco-caption">Tap "Tap to Talk" below and say hello.</div>
+            <div class="lco-caption" id="lco-caption">Tap "Talk" to speak, or turn on "Cam" so they can see you.</div>
             <div class="lco-dock">
-              <button class="lco-mic-btn" id="lco-mic-btn" type="button"><span>🎙️</span><span>Tap to Talk</span></button>
+              <button class="lco-mic-btn" id="lco-mic-btn" type="button"><span>🎙️</span><span>Talk</span></button>
+              <button class="lco-pill-btn" id="lco-cam-btn" type="button">📷 Cam</button>
+              <button class="lco-pill-btn" id="lco-auto-btn" type="button">Loop: ON</button>
               <button class="lco-pill-btn" id="lco-lang-btn" type="button">EN</button>
-              <button class="lco-pill-btn" id="lco-auto-btn" type="button">Auto: OFF</button>
               <button class="lco-end-btn" id="lco-end-btn" type="button"><span>✕</span><span>End</span></button>
             </div>
           </div>
         `;
         document.body.appendChild(overlay);
 
+        // --- WEBGL 2.5D SUBDIVIDED FACEMESH ENGINE ---
+        const glCanvas = document.getElementById('lco-gl-canvas');
+        const gl = glCanvas.getContext('webgl', { alpha: true, antialias: true });
+        let glProgram = null;
+        let glTexture = null;
+        let glIndexCount = 0;
+        let currentTexUrl = '';
+        let pointerX = 0, pointerY = 0;
+
+        glCanvas.addEventListener('pointermove', (e) => {
+          const r = glCanvas.getBoundingClientRect();
+          pointerX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+          pointerY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        });
+
+        function initWebGLFaceMesh() {
+          if (!gl) return;
+          const vsSource = `
+            attribute vec2 aPos;
+            attribute vec2 aUv;
+            varying vec2 vUv;
+            varying float vShade;
+            uniform float uTime;
+            uniform float uOpen;
+            uniform float uWide;
+            uniform float uRound;
+            uniform float uBlink;
+            uniform vec2 uTilt;
+
+            void main() {
+              vUv = aUv;
+              vec2 p = aPos;
+
+              // Center of face around (0.0, 0.14) in clip space (upper-middle portrait framing)
+              vec2 faceCenter = vec2(0.0, 0.14);
+              float distFace = length((p - faceCenter) * vec2(1.15, 0.9));
+              float depth = exp(-distFace * distFace * 2.2);
+
+              // Subtle breathing on chest/shoulders (bottom half)
+              float chestMask = smoothstep(0.05, -0.85, p.y);
+              p.y += sin(uTime * 1.9) * 0.011 * chestMask;
+              p.x *= 1.0 + sin(uTime * 1.9) * 0.008 * chestMask;
+
+              // Natural 3D head sway + pointer parallax
+              float yaw = sin(uTime * 1.15) * 0.045 + uTilt.x * 0.06 + sin(uTime * 3.7) * 0.018 * uOpen;
+              float pitch = cos(uTime * 0.95) * 0.03 + uTilt.y * 0.05 - uOpen * 0.028;
+              float roll = sin(uTime * 0.75) * 0.022 + sin(uTime * 2.9) * 0.015 * uOpen;
+
+              // 2D rotation (roll) around neck pivot (0.0, -0.35)
+              vec2 pivot = vec2(0.0, -0.35);
+              vec2 rel = p - pivot;
+              float c = cos(roll);
+              float s = sin(roll);
+              p = pivot + vec2(rel.x * c - rel.y * s, rel.x * s + rel.y * c);
+
+              // 2.5D depth parallax shift (yaw & pitch)
+              p.x += yaw * (0.28 + depth * 0.65);
+              p.y += pitch * (0.22 + depth * 0.55);
+
+              // Phoneme jaw + cheek + lower-lip mesh deformation around mouth region (0.0, -0.04)
+              vec2 mouthCenter = vec2(0.0, -0.045);
+              vec2 dMouth = (p - mouthCenter) * vec2(2.6, 3.4);
+              float mouthFalloff = exp(-dot(dMouth, dMouth) * 1.65);
+              float lowerLipMask = smoothstep(0.03, -0.14, p.y - mouthCenter.y) * mouthFalloff;
+              float upperLipMask = smoothstep(-0.04, 0.08, p.y - mouthCenter.y) * mouthFalloff;
+
+              // Jaw drops downward on open vowels, narrows on 'O' sounds, widens on 'E/I' sounds
+              p.y -= lowerLipMask * uOpen * 0.068;
+              p.y += upperLipMask * uOpen * 0.016;
+              p.x += (p.x - mouthCenter.x) * mouthFalloff * (uWide * 0.14 - uRound * 0.16);
+
+              // Subtle cheek & brow micro-expression lift while speaking
+              vec2 browCenter = vec2(0.0, 0.28);
+              float browMask = exp(-dot((p - browCenter) * vec2(1.8, 4.2), (p - browCenter) * vec2(1.8, 4.2)));
+              p.y += browMask * uOpen * 0.018;
+
+              vShade = 0.94 + depth * 0.10 + (uOpen * 0.04 * depth);
+              gl_Position = vec4(p, 0.0, 1.0);
+            }
+          `;
+
+          const fsSource = `
+            precision mediump float;
+            varying vec2 vUv;
+            varying float vShade;
+            uniform sampler2D uTex;
+            uniform float uBlink;
+            uniform float uOpen;
+            uniform float uHasTex;
+
+            void main() {
+              vec2 uv = vUv;
+
+              // Subtle natural eyelid crease compression in eye band (vUv.y ~ 0.34 - 0.43 from top)
+              float eyeBand = exp(-pow((uv.y - 0.38) * 18.0, 2.0)) * exp(-pow((uv.x - 0.5) * 3.2, 2.0));
+              uv.y -= eyeBand * uBlink * 0.022;
+
+              vec4 texColor = uHasTex > 0.5
+                ? texture2D(uTex, clamp(uv, 0.002, 0.998))
+                : vec4(0.14, 0.18, 0.26, 1.0);
+
+              // Subtle blink shadow over eyelids + warm speaking key light
+              float blinkShadow = 1.0 - (eyeBand * uBlink * 0.42);
+              vec3 col = texColor.rgb * vShade * blinkShadow;
+
+              // Soft studio rim glow
+              float edge = smoothstep(0.32, 0.52, length(vUv - vec2(0.5, 0.45)));
+              col += vec3(0.09, 0.15, 0.28) * edge * (0.35 + uOpen * 0.45);
+
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `;
+
+          function compile(type, src) {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            return sh;
+          }
+
+          glProgram = gl.createProgram();
+          gl.attachShader(glProgram, compile(gl.VERTEX_SHADER, vsSource));
+          gl.attachShader(glProgram, compile(gl.FRAGMENT_SHADER, fsSource));
+          gl.linkProgram(glProgram);
+          gl.useProgram(glProgram);
+
+          // Build dense 48x56 subdivided quad grid for smooth organic face deformation
+          const cols = 48, rows = 56;
+          const verts = [];
+          const indices = [];
+          for (let r = 0; r <= rows; r++) {
+            const v = r / rows;
+            const y = 1.0 - v * 2.0;
+            for (let c = 0; c <= cols; c++) {
+              const u = c / cols;
+              const x = u * 2.0 - 1.0;
+              verts.push(x, y, u, v);
+            }
+          }
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const i0 = r * (cols + 1) + c;
+              const i1 = i0 + 1;
+              const i2 = i0 + (cols + 1);
+              const i3 = i2 + 1;
+              indices.push(i0, i2, i1, i1, i2, i3);
+            }
+          }
+          glIndexCount = indices.length;
+
+          const vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+
+          const ibo = gl.createBuffer();
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+          const aPos = gl.getAttribLocation(glProgram, 'aPos');
+          const aUv = gl.getAttribLocation(glProgram, 'aUv');
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 16, 0);
+          gl.enableVertexAttribArray(aUv);
+          gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 16, 8);
+
+          glTexture = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, glTexture);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        }
+        initWebGLFaceMesh();
+
+        function loadTextureIntoWebGL(url) {
+          if (!gl || !url || url === currentTexUrl) return;
+          currentTexUrl = url;
+          const bgBlur = document.getElementById('lco-bg-blur');
+          if (bgBlur) bgBlur.style.backgroundImage = `url("${url}")`;
+
+          const proxied = url.startsWith('data:') || url.startsWith(location.origin)
+            ? url
+            : '/api/img-proxy?url=' + encodeURIComponent(url);
+
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            gl.bindTexture(gl.TEXTURE_2D, glTexture);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+            gl.uniform1f(gl.getUniformLocation(glProgram, 'uHasTex'), 1.0);
+          };
+          img.src = proxied;
+        }
+
+        // --- MOBILE AUDIO UNLOCK & SCREEN WAKE LOCK ---
         let audioCtx = null;
+        let wakeLock = null;
+        let activeAudioEl = null;
+
         function unlockMobileAudio() {
           try {
             audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -2278,14 +2453,101 @@
           } catch (_) {}
         }
 
-        // Natural eye blink timer
-        setInterval(() => {
-          const lid = document.getElementById('lco-eyelid-flash');
-          if (!lid || !overlay.classList.contains('open')) return;
-          lid.classList.add('blink');
-          setTimeout(() => lid.classList.remove('blink'), 130);
-        }, 3400);
+        async function requestCallWakeLock() {
+          try {
+            if ('wakeLock' in navigator && !wakeLock) {
+              wakeLock = await navigator.wakeLock.request('screen');
+              wakeLock.addEventListener('release', () => { wakeLock = null; });
+            }
+          } catch (_) {}
+        }
 
+        // --- TWO-WAY FACETIME CAMERA + GROQ VISION ---
+        let camStream = null;
+        let camActive = false;
+        const camBtn = document.getElementById('lco-cam-btn');
+        const selfPip = document.getElementById('lco-self-pip');
+        const selfVideo = document.getElementById('lco-self-video');
+        const snapCanvas = document.createElement('canvas');
+
+        async function toggleSelfCamera() {
+          if (camActive && camStream) {
+            camStream.getTracks().forEach(t => t.stop());
+            camStream = null;
+            camActive = false;
+            selfVideo.srcObject = null;
+            selfPip.classList.remove('active');
+            camBtn.classList.remove('on');
+            camBtn.textContent = '📷 Cam';
+            return;
+          }
+          try {
+            camStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } },
+              audio: false
+            });
+            selfVideo.srcObject = camStream;
+            camActive = true;
+            selfPip.classList.add('active');
+            camBtn.classList.add('on');
+            camBtn.textContent = '📷 Live';
+          } catch (_) {
+            const cap = document.getElementById('lco-caption');
+            if (cap) cap.textContent = 'Camera permission denied in browser.';
+          }
+        }
+        camBtn.addEventListener('click', toggleSelfCamera);
+
+        function captureCameraDataUrl() {
+          if (!camActive || !selfVideo || selfVideo.readyState < 2) return '';
+          try {
+            const w = 320;
+            const h = Math.round((selfVideo.videoHeight / Math.max(1, selfVideo.videoWidth)) * w) || 240;
+            snapCanvas.width = w;
+            snapCanvas.height = h;
+            const ctx = snapCanvas.getContext('2d');
+            ctx.drawImage(selfVideo, 0, 0, w, h);
+            return snapCanvas.toDataURL('image/jpeg', 0.68);
+          } catch (_) {
+            return '';
+          }
+        }
+
+        // Intercept /api/chat while video call + camera are active so the character sees you via Groq Vision
+        const prevFetch = window.fetch;
+        window.fetch = async function(input, init) {
+          try {
+            const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+            if (
+              overlay.classList.contains('open') &&
+              camActive &&
+              urlStr.includes('/api/chat') &&
+              init &&
+              typeof init.body === 'string'
+            ) {
+              const frameUrl = captureCameraDataUrl();
+              if (frameUrl) {
+                const payload = JSON.parse(init.body);
+                if (Array.isArray(payload.messages) && payload.messages.length) {
+                  const lastMsg = payload.messages[payload.messages.length - 1];
+                  if (lastMsg && lastMsg.role === 'user' && typeof lastMsg.content === 'string') {
+                    lastMsg.content = [
+                      { type: 'text', text: lastMsg.content + '\n[Live camera frame attached from user video call — react naturally if relevant]' },
+                      { type: 'image_url', image_url: { url: frameUrl } }
+                    ];
+                    if ((payload.model || '').includes('llama-3')) {
+                      payload.model = 'meta-llama/llama-4-scout-17b-16e-instruct';
+                    }
+                    init = Object.assign({}, init, { body: JSON.stringify(payload) });
+                  }
+                }
+              }
+            }
+          } catch (_) {}
+          return prevFetch.apply(this, arguments);
+        };
+
+        // --- AVATAR RESOLUTION & DOWNLOAD ---
         const cachedAvatars = JSON.parse(localStorage.getItem('lco_avatar_cache') || '{}');
         const fetchingIds = new Set();
 
@@ -2311,7 +2573,7 @@
           try {
             let foundUrl = '';
             try {
-              const r1 = await fetch('/api/avatar?name=' + encodeURIComponent(gem.name));
+              const r1 = await prevFetch('/api/avatar?id=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(gem.name));
               if (r1.ok) {
                 const d1 = await r1.json();
                 foundUrl = d1.url || d1.image || d1.avatar || '';
@@ -2319,7 +2581,7 @@
             } catch (_) {}
 
             if (!foundUrl) {
-              const r2 = await fetch('https://graphql.anilist.co', {
+              const r2 = await prevFetch('https://graphql.anilist.co', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -2333,20 +2595,11 @@
               }
             }
 
-            if (!foundUrl) {
-              const r3 = await fetch('https://api.jikan.moe/v4/characters?q=' + encodeURIComponent(gem.name) + '&limit=1');
-              if (r3.ok) {
-                const d3 = await r3.json();
-                foundUrl = d3?.data?.[0]?.images?.jpg?.image_url || '';
-              }
-            }
-
             if (foundUrl) {
               cachedAvatars[id] = foundUrl;
               localStorage.setItem('lco_avatar_cache', JSON.stringify(cachedAvatars));
               if (typeof charPics !== 'undefined' && charPics) charPics[id] = foundUrl;
-              const imgEl = document.getElementById('lco-avatar-img');
-              if (imgEl) imgEl.src = foundUrl;
+              loadTextureIntoWebGL(foundUrl);
             }
           } finally {
             fetchingIds.delete(id);
@@ -2359,39 +2612,50 @@
           if (!gem) return;
           const nameEl = document.getElementById('lco-char-name');
           const subEl = document.getElementById('lco-char-sub');
-          const imgEl = document.getElementById('lco-avatar-img');
           if (nameEl) nameEl.textContent = gem.name || 'Character';
           if (subEl && !isSpeaking && !isListening && !waitingReply) {
-            subEl.textContent = gem.subtitle || 'Connected';
+            subEl.textContent = gem.subtitle || gem.series || 'Connected';
           }
           const pic = await resolveAndCacheAvatar(gem);
-          if (imgEl && pic && imgEl.src !== pic) imgEl.src = pic;
+          if (pic) loadTextureIntoWebGL(pic);
         }
 
         document.getElementById('lco-dl-btn').addEventListener('click', async () => {
-          const imgEl = document.getElementById('lco-avatar-img');
+          if (!currentTexUrl) return;
           const nameEl = document.getElementById('lco-char-name');
-          if (!imgEl || !imgEl.src) return;
           try {
-            const resp = await fetch(imgEl.src);
+            const resp = await prevFetch('/api/img-proxy?url=' + encodeURIComponent(currentTexUrl));
             const blob = await resp.blob();
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = (nameEl?.textContent || 'character').toLowerCase().replace(/\s+/g, '_') + '.jpg';
             a.click();
           } catch (_) {
-            window.open(imgEl.src, '_blank');
+            window.open(currentTexUrl, '_blank');
           }
         });
 
+        // --- CALL STATE, PHONEME ANALYZER & BARGE-IN ---
         let isSpeaking = false;
         let waitingReply = false;
-        let liveEnergy = 0;
-        let autoLoop = false;
+        let bandLow = 0, bandMid = 0, bandHigh = 0;
+        let blinkAmount = 0;
+        let autoLoop = true;
         let recognition = null;
         let isListening = false;
         let speechLang = 'en-US';
         let replyPollTimer = null;
+
+        // Natural double-blink cadence
+        setInterval(() => {
+          if (!overlay.classList.contains('open')) return;
+          blinkAmount = 1.0;
+          setTimeout(() => { blinkAmount = 0.0; }, 125);
+          if (Math.random() < 0.28) {
+            setTimeout(() => { blinkAmount = 1.0; }, 240);
+            setTimeout(() => { blinkAmount = 0.0; }, 360);
+          }
+        }, 3200);
 
         function getSpeakButtons() {
           return Array.from(document.querySelectorAll('button')).filter(b => {
@@ -2401,8 +2665,20 @@
           });
         }
 
+        function interruptCurrentSpeech() {
+          if (activeAudioEl) {
+            try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (_) {}
+          }
+          if (typeof speechSynthesis !== 'undefined') {
+            try { speechSynthesis.cancel(); } catch (_) {}
+          }
+          isSpeaking = false;
+          bandLow = bandMid = bandHigh = 0;
+        }
+
         function openLiveCall() {
           unlockMobileAudio();
+          requestCallWakeLock();
           overlay.classList.add('open');
           btn.style.display = 'none';
           refreshOverlayCharacter();
@@ -2412,6 +2688,9 @@
           overlay.classList.remove('open');
           btn.style.display = '';
           waitingReply = false;
+          interruptCurrentSpeech();
+          if (camActive) toggleSelfCamera();
+          if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
           if (replyPollTimer) { clearInterval(replyPollTimer); replyPollTimer = null; }
           if (isListening && recognition) {
             try { recognition.stop(); } catch (_) {}
@@ -2421,22 +2700,28 @@
         btn.addEventListener('click', openLiveCall);
         document.getElementById('lco-end-btn').addEventListener('click', closeLiveCall);
 
-        // Tap portrait card to replay the latest assistant reply aloud
-        document.getElementById('lco-card').addEventListener('click', () => {
+        // Tap 3D stage to interrupt mid-sentence and start talking (barge-in), or replay if silent
+        document.getElementById('lco-stage').addEventListener('click', () => {
           unlockMobileAudio();
-          const btns = getSpeakButtons();
-          if (btns.length) btns[btns.length - 1].click();
+          if (isSpeaking) {
+            interruptCurrentSpeech();
+            startVoiceRecognition();
+          } else {
+            const btns = getSpeakButtons();
+            if (btns.length) btns[btns.length - 1].click();
+          }
         });
 
         setInterval(() => {
           if (overlay.classList.contains('open')) refreshOverlayCharacter();
-        }, 900);
+        }, 1200);
 
         const autoBtn = document.getElementById('lco-auto-btn');
+        autoBtn.classList.add('on');
         autoBtn.addEventListener('click', () => {
           autoLoop = !autoLoop;
           autoBtn.classList.toggle('on', autoLoop);
-          autoBtn.textContent = autoLoop ? 'Auto: ON' : 'Auto: OFF';
+          autoBtn.textContent = autoLoop ? 'Loop: ON' : 'Loop: OFF';
         });
 
         const langBtn = document.getElementById('lco-lang-btn');
@@ -2445,65 +2730,92 @@
           langBtn.textContent = speechLang === 'en-US' ? 'EN' : 'AR';
         });
 
-        // 60fps animation loop for 2D mouth, head aura, and equalizer bars
-        function startAnimationLoop() {
+        // 60fps WebGL render + audio frequency mouth/head loop
+        function startRenderLoop() {
           const bars = overlay.querySelectorAll('#lco-wave span');
-          const mouthRig = document.getElementById('lco-mouth-rig');
-          let phase = 0;
+          let t = 0;
+          let smoothOpen = 0, smoothWide = 0, smoothRound = 0, smoothBlink = 0;
+
           function frame() {
+            t += 0.016;
             const active = isSpeaking || (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking);
+
+            let targetOpen = 0, targetWide = 0, targetRound = 0;
             if (active) {
-              phase += 0.35;
-              const syllable = Math.max(0, Math.sin(phase) * 0.65 + Math.sin(phase * 2.7) * 0.35);
-              const level = Math.max(liveEnergy, 0.28 + syllable * 0.72);
-              const amp = 1 + Math.min(0.45, level * 0.45);
-              overlay.style.setProperty('--lco-amp', amp.toFixed(3));
-              overlay.style.setProperty('--lco-mouth', Math.min(1, level * 1.15).toFixed(3));
-              if (mouthRig) mouthRig.classList.add('active');
-              bars.forEach((b, i) => {
-                const mod = Math.abs(Math.sin(phase + i * 0.8));
-                b.style.height = Math.max(6, Math.min(28, 6 + level * 22 * (0.35 + mod * 0.65))) + 'px';
-              });
-            } else {
-              phase += 0.06;
-              overlay.style.setProperty('--lco-amp', (1 + Math.sin(phase) * 0.04).toFixed(3));
-              overlay.style.setProperty('--lco-mouth', '0');
-              if (mouthRig) mouthRig.classList.remove('active');
-              bars.forEach((b, i) => {
-                const idleH = waitingReply
-                  ? 7 + Math.abs(Math.sin(phase * 2.5 + i * 0.7)) * 11
-                  : 6 + Math.abs(Math.sin(phase + i * 0.6)) * 4;
-                b.style.height = idleH.toFixed(1) + 'px';
-              });
+              const hasRealBands = (bandLow + bandMid + bandHigh) > 0.02;
+              if (hasRealBands) {
+                targetOpen = Math.min(1.0, bandLow * 0.8 + bandMid * 0.75);
+                targetWide = Math.min(1.0, bandHigh * 1.35);
+                targetRound = Math.max(0, Math.min(1.0, (bandLow - bandHigh) * 1.4));
+              } else {
+                const syl = Math.max(0, Math.sin(t * 18.0) * 0.65 + Math.sin(t * 31.0) * 0.35);
+                targetOpen = 0.25 + syl * 0.72;
+                targetWide = Math.max(0, Math.sin(t * 13.0)) * 0.6;
+                targetRound = Math.max(0, Math.cos(t * 11.0)) * 0.5;
+              }
             }
+
+            smoothOpen += (targetOpen - smoothOpen) * 0.32;
+            smoothWide += (targetWide - smoothWide) * 0.28;
+            smoothRound += (targetRound - smoothRound) * 0.28;
+            smoothBlink += (blinkAmount - smoothBlink) * 0.42;
+
+            overlay.style.setProperty('--lco-amp', (1 + smoothOpen * 0.48).toFixed(3));
+
+            if (gl && glProgram && overlay.classList.contains('open')) {
+              gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+              gl.clearColor(0.06, 0.08, 0.11, 1.0);
+              gl.clear(gl.COLOR_BUFFER_BIT);
+              gl.useProgram(glProgram);
+              gl.uniform1f(gl.getUniformLocation(glProgram, 'uTime'), t);
+              gl.uniform1f(gl.getUniformLocation(glProgram, 'uOpen'), smoothOpen);
+              gl.uniform1f(gl.getUniformLocation(glProgram, 'uWide'), smoothWide);
+              gl.uniform1f(gl.getUniformLocation(glProgram, 'uRound'), smoothRound);
+              gl.uniform1f(gl.getUniformLocation(glProgram, 'uBlink'), smoothBlink);
+              gl.uniform2f(gl.getUniformLocation(glProgram, 'uTilt'), pointerX, pointerY);
+              gl.drawElements(gl.TRIANGLES, glIndexCount, gl.UNSIGNED_SHORT, 0);
+            }
+
+            bars.forEach((b, i) => {
+              if (active) {
+                const mod = Math.abs(Math.sin(t * 14 + i * 0.85));
+                b.style.height = Math.max(6, Math.min(28, 6 + smoothOpen * 22 * (0.35 + mod * 0.65))) + 'px';
+              } else {
+                const idleH = waitingReply
+                  ? 7 + Math.abs(Math.sin(t * 9 + i * 0.7)) * 12
+                  : 6 + Math.abs(Math.sin(t * 3 + i * 0.6)) * 4;
+                b.style.height = idleH.toFixed(1) + 'px';
+              }
+            });
+
             requestAnimationFrame(frame);
           }
           requestAnimationFrame(frame);
         }
-        startAnimationLoop();
+        startRenderLoop();
 
-        function markSpeakingStart() {
+        function markSpeakingStart(audioEl) {
+          if (audioEl) activeAudioEl = audioEl;
           isSpeaking = true;
           waitingReply = false;
           const subEl = document.getElementById('lco-char-sub');
-          if (subEl) subEl.textContent = 'Speaking...';
+          if (subEl) subEl.textContent = 'Speaking... (tap face to interrupt)';
         }
 
         function markSpeakingEnd() {
           isSpeaking = false;
-          liveEnergy = 0;
+          bandLow = bandMid = bandHigh = 0;
           const subEl = document.getElementById('lco-char-sub');
           if (subEl) subEl.textContent = 'Connected';
           if (autoLoop && overlay.classList.contains('open') && !isListening) {
-            setTimeout(() => startVoiceRecognition(), 500);
+            setTimeout(() => startVoiceRecognition(), 420);
           }
         }
 
-        // Hook HTMLAudioElement.play
         const origPlay = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function(...args) {
           if (this instanceof HTMLAudioElement) {
-            markSpeakingStart();
+            markSpeakingStart(this);
             this.addEventListener('ended', markSpeakingEnd, { once: true });
             this.addEventListener('pause', markSpeakingEnd, { once: true });
 
@@ -2514,16 +2826,20 @@
                 if (audioCtx) {
                   const node = audioCtx.createMediaElementSource(this);
                   const analyser = audioCtx.createAnalyser();
-                  analyser.fftSize = 64;
+                  analyser.fftSize = 128;
                   node.connect(analyser);
                   analyser.connect(audioCtx.destination);
                   const buf = new Uint8Array(analyser.frequencyBinCount);
                   const sample = () => {
-                    if (this.paused || this.ended) { liveEnergy = 0; return; }
+                    if (this.paused || this.ended) { bandLow = bandMid = bandHigh = 0; return; }
                     analyser.getByteFrequencyData(buf);
-                    let sum = 0;
-                    for (let i = 0; i < buf.length; i++) sum += buf[i];
-                    liveEnergy = Math.min(1, (sum / buf.length) / 135);
+                    let l = 0, m = 0, h = 0;
+                    for (let i = 1; i < 6; i++) l += buf[i];
+                    for (let i = 6; i < 18; i++) m += buf[i];
+                    for (let i = 18; i < 36; i++) h += buf[i];
+                    bandLow = Math.min(1, (l / 5) / 160);
+                    bandMid = Math.min(1, (m / 12) / 135);
+                    bandHigh = Math.min(1, (h / 18) / 95);
                     requestAnimationFrame(sample);
                   };
                   requestAnimationFrame(sample);
@@ -2534,23 +2850,20 @@
           return origPlay.apply(this, args);
         };
 
-        // Hook Web Audio AudioBufferSourceNode.start in case app uses decodeAudioData
         if (window.AudioBufferSourceNode && AudioBufferSourceNode.prototype.start) {
           const origBufferStart = AudioBufferSourceNode.prototype.start;
           AudioBufferSourceNode.prototype.start = function(...args) {
             try {
-              markSpeakingStart();
+              markSpeakingStart(null);
               this.addEventListener('ended', markSpeakingEnd, { once: true });
             } catch (_) {}
             return origBufferStart.apply(this, args);
           };
         }
 
-        // Watch authenticated chat DOM for the incoming reply & auto-click Speak (Character)
         function watchDomForReplyAndSpeak(prevSpeakCount, userText) {
           if (replyPollTimer) clearInterval(replyPollTimer);
           const startedAt = Date.now();
-          let lastSeenReplyText = '';
 
           replyPollTimer = setInterval(() => {
             if (!overlay.classList.contains('open')) {
@@ -2558,8 +2871,6 @@
               replyPollTimer = null;
               return;
             }
-
-            // Timeout guard after 35s
             if (Date.now() - startedAt > 35000) {
               clearInterval(replyPollTimer);
               replyPollTimer = null;
@@ -2569,7 +2880,6 @@
               return;
             }
 
-            // Read latest message text in chat DOM while streaming
             const speakBtns = getSpeakButtons();
             if (speakBtns.length > prevSpeakCount) {
               const newestSpeakBtn = speakBtns[speakBtns.length - 1];
@@ -2579,21 +2889,16 @@
                 clone.querySelectorAll('button').forEach(b => b.remove());
                 const replyText = (clone.textContent || '').trim();
                 if (replyText && replyText !== userText) {
-                  lastSeenReplyText = replyText;
                   const cap = document.getElementById('lco-caption');
                   if (cap) cap.textContent = replyText;
                 }
               }
-
-              // Streaming finished and Speak (Character) button is mounted -> click it!
               clearInterval(replyPollTimer);
               replyPollTimer = null;
               waitingReply = false;
-              setTimeout(() => {
-                newestSpeakBtn.click();
-              }, 120);
+              setTimeout(() => { newestSpeakBtn.click(); }, 100);
             }
-          }, 250);
+          }, 220);
         }
 
         function sendVoiceMessageToChat(text) {
@@ -2604,10 +2909,9 @@
           const cap = document.getElementById('lco-caption');
           const subEl = document.getElementById('lco-char-sub');
           if (cap) cap.textContent = 'You: ' + clean;
-          if (subEl) subEl.textContent = 'Thinking...';
+          if (subEl) subEl.textContent = camActive ? 'Looking & thinking...' : 'Thinking...';
 
           const prevSpeakCount = getSpeakButtons().length;
-
           const inputEl = document.querySelector('textarea, input[placeholder*="Talk"], input[placeholder*="Ask"], input[placeholder*="Message"]');
           if (inputEl) {
             const proto = inputEl.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
@@ -2634,7 +2938,7 @@
                 inputEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
               }
               watchDomForReplyAndSpeak(prevSpeakCount, clean);
-            }, 90);
+            }, 80);
           }
         }
 
@@ -2666,7 +2970,7 @@
             isListening = true;
             if (micBtn) {
               micBtn.classList.add('listening');
-              micBtn.innerHTML = '<span>🛑</span><span>Listening...</span>';
+              micBtn.innerHTML = '<span>🛑</span><span>Listening</span>';
             }
             if (subEl) subEl.textContent = 'Listening...';
             if (cap) cap.textContent = '🎙️ Speak now...';
@@ -2690,7 +2994,7 @@
             isListening = false;
             if (micBtn) {
               micBtn.classList.remove('listening');
-              micBtn.innerHTML = '<span>🎙️</span><span>Tap to Talk</span>';
+              micBtn.innerHTML = '<span>🎙️</span><span>Talk</span>';
             }
             if (finalTranscript.trim()) {
               sendVoiceMessageToChat(finalTranscript);

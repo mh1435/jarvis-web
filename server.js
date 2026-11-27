@@ -146,6 +146,28 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
+  if (req.method === 'GET' && req.url.startsWith('/api/img-proxy')) {
+    try {
+      const u = new URL(req.url, 'http://localhost');
+      const target = u.searchParams.get('url') || '';
+      if (!/^https?:\/\//i.test(target)) {
+        res.writeHead(400);
+        return res.end('Bad url');
+      }
+      const upstream = await fetch(target, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      res.writeHead(upstream.status, {
+        'Content-Type': upstream.headers.get('content-type') || 'image/jpeg',
+        'Cache-Control': 'public, max-age=86400',
+        'Access-Control-Allow-Origin': '*'
+      });
+      return res.end(buf);
+    } catch (_) {
+      res.writeHead(502);
+      return res.end('');
+    }
+  }
+
   if (req.method === 'GET' && req.url.startsWith('/api/avatar')) {
     try {
       const u = new URL(req.url, 'http://localhost');
