@@ -42,6 +42,8 @@ const CHARACTER_SERIES = {
   miku: { search: 'Miku Hatsune', series: 'Vocaloid' },
   naoya: { search: 'Naoya Zenin', series: 'Jujutsu Kaisen' },
   aizen: { search: 'Sousuke Aizen', series: 'Bleach' },
+  light: { search: 'Light Yagami', series: 'Death Note' },
+  choso: { search: 'Choso', series: 'Jujutsu Kaisen' },
   megumin: { search: 'Megumin', series: 'KonoSuba' },
   megumi: { search: 'Megumi Fushiguro', series: 'Jujutsu Kaisen' },
   cc: { search: 'C.C.', series: 'Code Geass' },
@@ -49,12 +51,10 @@ const CHARACTER_SERIES = {
   urahara: { search: 'Kisuke Urahara', series: 'Bleach' },
   sukuna: { search: 'Ryomen Sukuna', series: 'Jujutsu Kaisen' },
   asuka: { search: 'Asuka Langley Soryu', series: 'Neon Genesis Evangelion' },
-  rei: { search: 'Rei Ayanami', series: 'Neon Genesis Evangelion' },
-  maki: { search: 'Maki Zenin', series: 'Jujutsu Kaisen' },
+maki: { search: 'Maki Zenin', series: 'Jujutsu Kaisen' },
   toji: { search: 'Toji Fushiguro', series: 'Jujutsu Kaisen' },
   astolfo: { search: 'Astolfo', series: 'Fate/Apocrypha' },
   miku_nakano: { search: 'Miku Nakano', series: 'Gotoubun no Hanayome' },
-  teto: { search: 'Kasane Teto', series: 'UTAU' }
 };
 
 const avatarCache = {};
