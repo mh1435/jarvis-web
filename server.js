@@ -66,10 +66,6 @@ const CHARACTER_SERIES = {
   urahara: { search: 'Kisuke Urahara', series: 'Bleach' },
   sukuna: { search: 'Ryomen Sukuna', series: 'Jujutsu Kaisen' },
   asuka: { search: 'Asuka Langley Soryu', series: 'Neon Genesis Evangelion' },
-maki: { search: 'Maki Zenin', series: 'Jujutsu Kaisen' },
-  toji: { search: 'Toji Fushiguro', series: 'Jujutsu Kaisen' },
-  astolfo: { search: 'Astolfo', series: 'Fate/Apocrypha' },
-  miku_nakano: { search: 'Miku Nakano', series: 'Gotoubun no Hanayome' },
 };
 
 const avatarCache = {};
