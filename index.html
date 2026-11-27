@@ -2269,10 +2269,27 @@
         let vrmClock = null, isLoadingVrm = false, loadedVrmUrl = '';
         let targetRotX = 0, targetRotY = 0, isDragging3d = false, prevX = 0, prevY = 0;
 
-        // Public CDN-hosted studio-rigged 3D VRM anime models (you can also override per character via localStorage.setItem('vrm_url_<id>', '...'))
+        // Status overlay inside stage so you always see progress or errors instead of a mystery blank box
+        function setVrmStatus(msg, show = true) {
+          if (!glCanvas || !glCanvas.parentElement) return;
+          let badge = document.getElementById('vrm-load-badge');
+          if (!badge) {
+            badge = document.createElement('div');
+            badge.id = 'vrm-load-badge';
+            badge.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:auto;z-index:12;color:#e2e8f0;font-size:13px;font-weight:500;text-align:center;padding:16px;';
+            glCanvas.parentElement.style.position = 'relative';
+            glCanvas.parentElement.appendChild(badge);
+          }
+          badge.style.display = show ? 'flex' : 'none';
+          badge.innerHTML = msg;
+        }
+
+        // Multiple verified CORS-enabled public VRM anime models
         const DEFAULT_VRM_URLS = [
-          'https://cdn.jsdelivr.net/gh/pixiv/three-vrm@dev/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm',
-          'https://pixiv.github.io/three-vrm/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm'
+          'https://cdn.jsdelivr.net/gh/pixiv/three-vrm@v3.3.3/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm',
+          'https://pixiv.github.io/three-vrm/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm',
+          'https://cdn.jsdelivr.net/gh/vrm-c/vrm-specification@master/samples/Seed-san/vrm/Seed-san.vrm',
+          'https://cdn.jsdelivr.net/gh/vrm-c/vrm-specification@master/samples/AliciaSolid/vrm/AliciaSolid_vrm-0.51.vrm'
         ];
 
         function getCharacterVrmUrl() {
@@ -2281,6 +2298,21 @@
           const custom = localStorage.getItem('vrm_url_' + id) || localStorage.getItem('custom_vrm_url');
           return custom ? [custom, ...DEFAULT_VRM_URLS] : DEFAULT_VRM_URLS;
         }
+
+        // Allow loading any .vrm file directly from phone storage
+        window.promptLocalVrmFile = function() {
+          const inp = document.createElement('input');
+          inp.type = 'file';
+          inp.accept = '.vrm,.glb';
+          inp.onchange = (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const blobUrl = URL.createObjectURL(file);
+            loadedVrmUrl = '';
+            loadVrmModel([blobUrl], 0);
+          };
+          inp.click();
+        };
 
         function initThreeStage() {
           const bundle = window.THREE_VRM_BUNDLE;
@@ -2296,16 +2328,15 @@
           renderer3d.outputColorSpace = THREE.SRGBColorSpace;
 
           scene3d = new THREE.Scene();
-          // Portrait bust framing focused cleanly on head & shoulders
-          camera3d = new THREE.PerspectiveCamera(24, W / H, 0.1, 20);
-          camera3d.position.set(0, 1.38, 1.35);
-          camera3d.lookAt(0, 1.34, 0);
+          camera3d = new THREE.PerspectiveCamera(25, W / H, 0.1, 20);
+          camera3d.position.set(0, 1.36, 1.45);
+          camera3d.lookAt(0, 1.32, 0);
 
           const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
           dirLight.position.set(1.2, 2.0, 2.5);
           scene3d.add(dirLight);
 
-          const ambLight = new THREE.AmbientLight(0xffffff, 0.85);
+          const ambLight = new THREE.AmbientLight(0xffffff, 0.9);
           scene3d.add(ambLight);
 
           glCanvas.addEventListener('pointerdown', (e) => { isDragging3d = true; prevX = e.clientX; prevY = e.clientY; });
@@ -2324,13 +2355,31 @@
         }
 
         function loadVrmModel(urlList, idx = 0) {
-          initThreeStage();
           const bundle = window.THREE_VRM_BUNDLE;
-          if (!bundle || !scene3d || isLoadingVrm || idx >= urlList.length) return;
+          if (!bundle) {
+            setVrmStatus('Initializing 3D engine...', true);
+            return;
+          }
+          initThreeStage();
+          if (!scene3d || isLoadingVrm) return;
+          if (idx >= urlList.length) {
+            setVrmStatus(
+              '<div>Could not download default 3D avatar (network/VPN blocked CDN).</div>' +
+              '<button onclick="window.promptLocalVrmFile()" style="background:#3b82f6;color:#fff;border:none;padding:8px 14px;border-radius:999px;font-weight:600;cursor:pointer;">Pick .vrm File From Phone</button>',
+              true
+            );
+            return;
+          }
+
           const url = urlList[idx];
-          if (url === loadedVrmUrl && currentVrm) return;
+          if (url === loadedVrmUrl && currentVrm) {
+            setVrmStatus('', false);
+            return;
+          }
 
           isLoadingVrm = true;
+          setVrmStatus(`Loading 3D Avatar (${idx + 1}/${urlList.length})...`, true);
+
           const { GLTFLoader, VRMLoaderPlugin, VRMUtils } = bundle;
           const loader = new GLTFLoader();
           loader.crossOrigin = 'anonymous';
@@ -2341,31 +2390,44 @@
             (gltf) => {
               isLoadingVrm = false;
               const vrm = gltf.userData.vrm;
-              if (!vrm) return;
+              if (!vrm) {
+                loadVrmModel(urlList, idx + 1);
+                return;
+              }
               if (currentVrm) {
                 scene3d.remove(currentVrm.scene);
                 VRMUtils.deepDispose(currentVrm.scene);
               }
-              VRMUtils.removeUnnecessaryVertices(gltf.scene);
-              VRMUtils.combineSkeletons(gltf.scene);
+              try { VRMUtils.removeUnnecessaryVertices(gltf.scene); } catch (_) {}
+              try { VRMUtils.combineSkeletons(gltf.scene); } catch (_) {}
+
               currentVrm = vrm;
               loadedVrmUrl = url;
+              setVrmStatus('', false);
 
-              // Face camera & relax T-pose arms down naturally
-              vrm.scene.rotation.y = Math.PI;
+              // Rotate VRM0 vs VRM1 so character always faces camera
+              const isVrm0 = String(vrm.meta?.metaVersion || '').startsWith('0');
+              vrm.scene.rotation.y = isVrm0 ? 0 : Math.PI;
+
+              // Relax T-pose arms down to natural sides
               try {
                 const lArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
                 const rArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
-                if (lArm) lArm.rotation.z = 1.18;
-                if (rArm) rArm.rotation.z = -1.18;
+                if (lArm) lArm.rotation.z = isVrm0 ? -1.18 : 1.18;
+                if (rArm) rArm.rotation.z = isVrm0 ? 1.18 : -1.18;
               } catch (_) {}
 
               scene3d.add(vrm.scene);
             },
-            undefined,
+            (xhr) => {
+              if (xhr && xhr.total > 0) {
+                const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
+                setVrmStatus(`Downloading 3D Avatar... ${pct}%`, true);
+              }
+            },
             (err) => {
               isLoadingVrm = false;
-              console.warn('VRM load fallback:', url, err);
+              console.warn('VRM mirror failed:', url, err);
               loadVrmModel(urlList, idx + 1);
             }
           );
@@ -2382,16 +2444,19 @@
         }
 
         function render25DFaceFrame(t, smoothOpen, smoothWide, smoothRound, smoothBlink) {
+          if (!window.THREE_VRM_BUNDLE) {
+            setVrmStatus('Loading 3D WebGL libraries...', true);
+            return;
+          }
           initThreeStage();
           if (!renderer3d || !scene3d || !camera3d) return;
-          if (!currentVrm && !isLoadingVrm && window.THREE_VRM_BUNDLE) {
+          if (!currentVrm && !isLoadingVrm) {
             loadVrmModel(getCharacterVrmUrl(), 0);
           }
 
           const delta = vrmClock ? Math.min(vrmClock.getDelta(), 0.05) : 0.016;
 
           if (currentVrm) {
-            // 1. Real VRM Facial Blendshapes (mouth visemes + natural blinking)
             try {
               if (currentVrm.expressionManager) {
                 currentVrm.expressionManager.setValue('aa', Math.min(1, smoothOpen * 1.15));
@@ -2402,7 +2467,6 @@
               }
             } catch (_) {}
 
-            // 2. Subtle breathing, head sway & interactive look-around on humanoid neck/head bones
             try {
               const head = currentVrm.humanoid.getNormalizedBoneNode('head');
               const neck = currentVrm.humanoid.getNormalizedBoneNode('neck');
@@ -2422,7 +2486,6 @@
               }
             } catch (_) {}
 
-            // Update spring bones (hair & clothing physics) + expressions
             currentVrm.update(delta);
           }
 
