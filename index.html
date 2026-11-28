@@ -388,228 +388,7 @@
     }
   }
   </script>
-  <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-
-const canvas = document.getElementById('lco-gl-canvas');
-const statusEl = document.getElementById('lco-vrm-status');
-
-if (canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(canvas.width || 420, canvas.height || 560, false);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  const scene3d = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, (canvas.width || 420) / (canvas.height || 560), 0.1, 20);
-  camera.position.set(0, 1.38, 1.42);
-  camera.lookAt(0, 1.34, 0);
-
-  scene3d.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.4));
-  const dir = new THREE.DirectionalLight(0xffffff, 1.15);
-  dir.position.set(1.2, 2.2, 2.0);
-  scene3d.add(dir);
-
-  const loader = new GLTFLoader();
-  loader.register((parser) => new VRMLoaderPlugin(parser));
-
-  let activeVrm = null;
-  let activeCharId = '';
-  let loadSeq = 0;
-  let rotOffsetY = 0, rotOffsetX = 0, dragging = false, lastX = 0, lastY = 0;
-
-  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
-  window.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    rotOffsetY = Math.max(-0.85, Math.min(0.85, rotOffsetY + (e.clientX - lastX) * 0.008));
-    rotOffsetX = Math.max(-0.35, Math.min(0.35, rotOffsetX + (e.clientY - lastY) * 0.006));
-    lastX = e.clientX; lastY = e.clientY;
-  });
-  window.addEventListener('pointerup', () => { dragging = false; });
-
-  function openVrmDB() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open('JarvisVrmStore_v2', 1);
-      req.onupgradeneeded = () => req.result.createObjectStore('models');
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  }
-  async function saveVrmBuf(charId, buf) {
-    try {
-      const db = await openVrmDB();
-      const tx = db.transaction('models', 'readwrite');
-      tx.objectStore('models').put(buf, charId);
-    } catch (_) {}
-  }
-  async function getVrmBuf(charId) {
-    try {
-      const db = await openVrmDB();
-      return await new Promise((resolve) => {
-        const tx = db.transaction('models', 'readonly');
-        const req = tx.objectStore('models').get(charId);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      });
-    } catch (_) { return null; }
-  }
-
-  function mountVrm(gltf) {
-    const vrm = gltf.userData.vrm;
-    if (!vrm) return false;
-
-    while (scene3d.children.length > 0) {
-      const child = scene3d.children[0];
-      scene3d.remove(child);
-    }
-    scene3d.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.4));
-    const dLight = new THREE.DirectionalLight(0xffffff, 1.15);
-    dLight.position.set(1.2, 2.2, 2.0);
-    scene3d.add(dLight);
-
-    activeVrm = vrm;
-    try {
-      VRMUtils.removeUnnecessaryVertices(gltf.scene);
-      VRMUtils.removeUnnecessaryJoints(gltf.scene);
-    } catch (_) {}
-
-    // VRM 0.x models use meta.version (or metaVersion starting with '0') and face -Z -> rotate Math.PI to face camera
-    const metaVer = String(vrm.meta?.metaVersion || vrm.meta?.version || '');
-    const isVrm0 = metaVer.startsWith('0') || !vrm.meta?.metaVersion;
-    vrm.scene.userData.baseRotY = isVrm0 ? Math.PI : 0;
-    vrm.scene.rotation.y = vrm.scene.userData.baseRotY;
-
-    // Lower arms naturally to resting sides
-    try {
-      const lArm = vrm.humanoid.getNormalizedBoneNode('leftUpperArm');
-      const rArm = vrm.humanoid.getNormalizedBoneNode('rightUpperArm');
-      if (lArm) lArm.rotation.z = isVrm0 ? 1.28 : -1.28;
-      if (rArm) rArm.rotation.z = isVrm0 ? -1.28 : 1.28;
-    } catch (_) {}
-
-    // Frame camera precisely at the character's head/eyes
-    try {
-      const head = vrm.humanoid.getNormalizedBoneNode('head');
-      if (head) {
-        const headPos = new THREE.Vector3();
-        vrm.scene.updateMatrixWorld(true);
-        head.getWorldPosition(headPos);
-        camera.position.set(0, headPos.y + 0.02, 1.35);
-        camera.lookAt(0, headPos.y - 0.04, 0);
-      }
-    } catch (_) {}
-
-    scene3d.add(vrm.scene);
-    if (statusEl) statusEl.style.display = 'none';
-    return true;
-  }
-
-  function loadUrlIntoScene(url, seq, onError) {
-    if (seq !== loadSeq) return;
-    if (statusEl) {
-      statusEl.style.display = 'block';
-      statusEl.textContent = 'Loading 3D Model...';
-    }
-    loader.load(
-      url,
-      (gltf) => {
-        if (seq !== loadSeq) return;
-        if (!mountVrm(gltf) && onError) onError();
-      },
-      (prog) => {
-        if (seq !== loadSeq) return;
-        if (statusEl && prog.total > 0) {
-          const pct = Math.min(99, Math.round((prog.loaded / prog.total) * 100));
-          statusEl.textContent = `Loading 3D Model... ${pct}%`;
-        }
-      },
-      () => {
-        if (seq !== loadSeq) return;
-        if (onError) onError();
-      }
-    );
-  }
-
-  async function ensureCharacterModel(force = false) {
-    const gem = (typeof window.getActiveGem === 'function') ? window.getActiveGem() : null;
-    const id = (gem && gem.id ? gem.id : 'default').toLowerCase();
-    const name = (gem && gem.name ? gem.name : id);
-    if (!force && id === activeCharId && activeVrm) return;
-
-    activeCharId = id;
-    const seq = ++loadSeq;
-
-    // 1. Check device IndexedDB cache first (instant & persistent)
-    const cachedBuf = await getVrmBuf(id);
-    if (seq !== loadSeq) return;
-    if (cachedBuf) {
-      const blobUrl = URL.createObjectURL(new Blob([cachedBuf], { type: 'model/gltf-binary' }));
-      loadUrlIntoScene(blobUrl, seq, null);
-      return;
-    }
-
-    // 2. Try server-hosted /models/<id>.vrm or /api/vrm-fetch
-    const serverUrl = `/api/vrm-fetch?id=${encodeURIComponent(id)}&name=${encodeURIComponent(name)}`;
-    loadUrlIntoScene(serverUrl, seq, () => {
-      if (seq === loadSeq && statusEl) {
-        statusEl.style.display = 'block';
-        statusEl.textContent = `Tap "3D Model" below to select ${name}.vrm once`;
-      }
-    });
-  }
-
-  window.promptLocalVrmFile = function () {
-    const inp = document.createElement('input');
-    inp.type = 'file';
-    inp.accept = '.vrm,.glb';
-    inp.onchange = async () => {
-      const file = inp.files && inp.files[0];
-      if (!file) return;
-      const gem = (typeof window.getActiveGem === 'function') ? window.getActiveGem() : null;
-      const id = (gem && gem.id ? gem.id : 'default').toLowerCase();
-      activeCharId = id;
-      const seq = ++loadSeq;
-      const buf = await file.arrayBuffer();
-      await saveVrmBuf(id, buf);
-      const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
-      loadUrlIntoScene(blobUrl, seq, null);
-    };
-    inp.click();
-  };
-
-  window.loadTextureIntoWebGL = function (bgUrl) {
-    const bgBlur = document.getElementById('lco-bg-blur');
-    if (bgBlur && bgUrl) bgBlur.style.backgroundImage = `url("${bgUrl}")`;
-    ensureCharacterModel(false);
-  };
-
-  let lastT = performance.now();
-  window.render25DFaceFrame = function (t, smoothOpen, smoothWide, smoothRound, smoothBlink) {
-    const now = performance.now();
-    const dt = Math.min(0.05, (now - lastT) / 1000);
-    lastT = now;
-
-    if (activeVrm) {
-      try {
-        const baseY = activeVrm.scene.userData.baseRotY || 0;
-        activeVrm.scene.rotation.y = baseY + Math.sin(t * 0.7) * 0.05 + rotOffsetY;
-        activeVrm.scene.rotation.x = Math.cos(t * 1.1) * 0.02 + rotOffsetX;
-        if (activeVrm.expressionManager) {
-          activeVrm.expressionManager.setValue('blink', smoothBlink);
-          activeVrm.expressionManager.setValue('aa', smoothOpen);
-          activeVrm.expressionManager.setValue('ee', smoothWide * 0.6);
-          activeVrm.expressionManager.setValue('ou', smoothRound * 0.7);
-        }
-        activeVrm.update(dt);
-      } catch (_) {}
-    }
-    renderer.render(scene3d, camera);
-  };
-}
-</script>
-<script>
+  <script>
 window.__vrmLoadSeq = 0;
 window.__customVrmActive = false;
 </script>
@@ -1394,8 +1173,12 @@ function fetchAndMount(url, seq, onFail) {
   );
 }
 
+let userLockedVrm = false;
+
 async function syncCharacterVrm(force) {
   ensureRenderer();
+  if (userLockedVrm && activeVrm && !force) return;
+
   const gem = (typeof window.getActiveGem === 'function') ? window.getActiveGem() : null;
   const charId = (gem && gem.id ? gem.id : 'default').toLowerCase();
   const charName = (gem && gem.name ? gem.name : charId);
@@ -1404,8 +1187,8 @@ async function syncCharacterVrm(force) {
   currentCharId = charId;
   const seq = ++loadSeq;
 
-  const savedBuf = await loadVrmFromDb(charId);
-  if (seq !== loadSeq) return;
+  const savedBuf = (await loadVrmFromDb(charId)) || (await loadVrmFromDb('last_uploaded'));
+  if (seq !== loadSeq || userLockedVrm) return;
   if (savedBuf) {
     const blobUrl = URL.createObjectURL(new Blob([savedBuf], { type: 'model/gltf-binary' }));
     fetchAndMount(blobUrl, seq, null);
@@ -1415,91 +1198,12 @@ async function syncCharacterVrm(force) {
   const serverUrl = `/api/vrm-fetch?id=${encodeURIComponent(charId)}&name=${encodeURIComponent(charName)}`;
   fetchAndMount(serverUrl, seq, () => {
     const s = getStatusEl();
-    if (seq === loadSeq && s) {
+    if (seq === loadSeq && !userLockedVrm && s) {
       s.style.display = 'block';
       s.textContent = `Tap "3D Model" to load ${charName}.vrm`;
     }
   });
 }
-
-// Autonomous Chat & Situation Motion Director
-const situationState = {
-  mood: 'calm',
-  energy: 0.35,
-  speaking: false,
-  lastText: '',
-  targetHeadYaw: 0,
-  targetHeadPitch: 0,
-  targetSpineLean: 0,
-  targetArmSpread: 0,
-  targetHappy: 0.08,
-  curHeadYaw: 0,
-  curHeadPitch: 0,
-  curSpineLean: 0,
-  curArmSpread: 0,
-  curHappy: 0.08,
-  nextShiftAt: 0
-};
-
-function classifySituation(text, opts = {}) {
-  const t = String(text || '').toLowerCase();
-  const gemName = String((typeof window.getActiveGem === 'function' && window.getActiveGem()?.name) || '').toLowerCase();
-  let mood = opts.mood || 'calm';
-  let energy = typeof opts.energy === 'number' ? opts.energy : 0.35;
-
-  if (!opts.mood) {
-    if (/[!?]{2,}|!|\b(awesome|amazing|crazy|let's go|no way|haha|lol|yay|excited|love it|yes!)\b/i.test(t)) {
-      mood = 'excited'; energy = 0.85;
-    } else if (/\?|\b(why|how|what|who|where|when|explain|check|look|think|curious|wonder)\b/i.test(t)) {
-      mood = 'curious'; energy = 0.55;
-    } else if (/\b(serious|careful|warning|error|problem|issue|fix|important|listen|threat|dark|angry|mad)\b/i.test(t)) {
-      mood = 'serious'; energy = 0.65;
-    } else if (/\b(thanks|thank you|glad|nice|great|happy|sweet|cool|good)\b/i.test(t)) {
-      mood = 'happy'; energy = 0.6;
-    } else if (gemName.includes('frieren') || gemName.includes('urabe')) {
-      mood = 'calm'; energy = 0.25;
-    } else if (gemName.includes('eren') || gemName.includes('gojo')) {
-      mood = 'serious'; energy = 0.65;
-    }
-  }
-
-  situationState.mood = mood;
-  situationState.energy = Math.max(0.1, Math.min(1.0, energy));
-  if (typeof opts.speaking === 'boolean') situationState.speaking = opts.speaking;
-  if (text) situationState.lastText = String(text).slice(0, 300);
-
-  if (mood === 'excited') {
-    situationState.targetHeadPitch = -0.05;
-    situationState.targetSpineLean = 0.06;
-    situationState.targetArmSpread = 0.14;
-    situationState.targetHappy = 0.75;
-  } else if (mood === 'curious') {
-    situationState.targetHeadYaw = (situationState.targetHeadYaw >= 0 ? -1 : 1) * 0.16;
-    situationState.targetHeadPitch = -0.04;
-    situationState.targetSpineLean = 0.04;
-    situationState.targetArmSpread = 0.06;
-    situationState.targetHappy = 0.25;
-  } else if (mood === 'serious') {
-    situationState.targetHeadPitch = 0.05;
-    situationState.targetSpineLean = 0.03;
-    situationState.targetArmSpread = -0.04;
-    situationState.targetHappy = 0.0;
-  } else if (mood === 'happy') {
-    situationState.targetHeadPitch = -0.03;
-    situationState.targetSpineLean = 0.03;
-    situationState.targetArmSpread = 0.08;
-    situationState.targetHappy = 0.65;
-  } else {
-    situationState.targetHeadPitch = 0.02;
-    situationState.targetSpineLean = 0.0;
-    situationState.targetArmSpread = 0.0;
-    situationState.targetHappy = 0.12;
-  }
-}
-
-window.setCharacterSituationState = function (text, opts) {
-  classifySituation(text, opts || {});
-};
 
 window.promptLocalVrmFile = function () {
   const input = document.createElement('input');
@@ -1511,11 +1215,21 @@ window.promptLocalVrmFile = function () {
     const gem = (typeof window.getActiveGem === 'function') ? window.getActiveGem() : null;
     const charId = (gem && gem.id ? gem.id : 'default').toLowerCase();
     currentCharId = charId;
+    userLockedVrm = true;
     const seq = ++loadSeq;
+
+    const st = getStatusEl();
+    if (st) { st.style.display = 'block'; st.textContent = `Loading ${file.name}...`; }
+
     const buf = await file.arrayBuffer();
     await saveVrmToDb(charId, buf);
+    await saveVrmToDb('last_uploaded', buf);
+
     const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' }));
-    fetchAndMount(blobUrl, seq, null);
+    fetchAndMount(blobUrl, seq, () => {
+      const s = getStatusEl();
+      if (s) { s.style.display = 'block'; s.textContent = `Failed to parse ${file.name}`; }
+    });
   };
   input.click();
 };
@@ -1523,7 +1237,7 @@ window.promptLocalVrmFile = function () {
 window.loadTextureIntoWebGL = function (url) {
   const bgBlur = document.getElementById('lco-bg-blur');
   if (bgBlur && url) bgBlur.style.backgroundImage = `url("${url}")`;
-  syncCharacterVrm(false);
+  if (!userLockedVrm) syncCharacterVrm(false);
 };
 
 let lastObservedChatLen = 0;
