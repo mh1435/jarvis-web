@@ -3389,88 +3389,90 @@
   
   </script>
 
-<!-- JARVIS_APPLE_STUDIO_V8 -->
+<!-- JARVIS_APPLE_STUDIO_V9 -->
 <style>
-#jai-newchat-btn {
+#jai-mode-pill {
   display: inline-flex !important;
   align-items: center;
-  justify-content: center;
-  width: 36px;
+  gap: 6px;
   height: 36px;
+  padding: 0 13px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: #f4f4f5;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f5f5f7;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   cursor: pointer;
   flex: 0 0 auto;
-  transition: background 0.15s, transform 0.1s;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
-#jai-newchat-btn:active {
-  transform: scale(0.94);
+#jai-mode-pill:active {
+  transform: scale(0.96);
   background: rgba(255, 255, 255, 0.1);
 }
-#jai-plus-dock {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+#jai-mode-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.6);
 }
-.jai-dock-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #8e8e93;
-  padding: 0 4px;
-}
-.jai-dock-grid {
+#jai-hero-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  width: 100%;
+  max-width: 460px;
+  margin-top: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 }
-.jai-dock-tile {
+.jai-hero-card {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 13px;
+  border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.035);
   color: #f5f5f7;
-  font-size: 13px;
-  font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
-.jai-dock-tile:hover {
-  background: rgba(255, 255, 255, 0.09);
-}
-.jai-dock-ico {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+.jai-hero-card:hover {
   background: rgba(255, 255, 255, 0.07);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  color: #e5e5ea;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.jai-hero-card:active {
+  transform: scale(0.98);
+}
+.jai-hero-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.jai-hero-sub {
+  font-size: 11.5px;
+  color: #8e8e93;
+  line-height: 1.35;
 }
 #jai-slash-menu {
   display: none;
   position: fixed;
   z-index: 9995;
-  background: rgba(24, 24, 26, 0.92);
+  background: rgba(24, 24, 26, 0.94);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
   padding: 6px;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   max-height: 270px;
   overflow-y: auto;
@@ -3577,6 +3579,14 @@
   color: #ffffff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
+.jai-dock-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8e8e93;
+  padding: 0 4px;
+}
 .jai-group {
   background: #1c1c1e;
   border-radius: 16px;
@@ -3670,12 +3680,12 @@
   <div class="jai-sheet">
     <div class="jai-grabber"></div>
     <div class="jai-sheet-head">
-      <strong id="jai-sheet-title" style="font-size:16px;font-weight:600;letter-spacing:-0.01em;">Intelligence &amp; Tools</strong>
+      <strong style="font-size:16px;font-weight:600;letter-spacing:-0.01em;">Intelligence &amp; Persona</strong>
       <button type="button" id="jai-sheet-close" class="jai-btn ghost sm">Done</button>
     </div>
     <div class="jai-seg" id="jai-tabs">
-      <button type="button" class="jai-tab" data-tab="persona">Persona</button>
       <button type="button" class="jai-tab" data-tab="modes">Protocols</button>
+      <button type="button" class="jai-tab" data-tab="persona">Persona</button>
       <button type="button" class="jai-tab" data-tab="canvas">Canvas</button>
       <button type="button" class="jai-tab" data-tab="prompts">Prompts</button>
       <button type="button" class="jai-tab" data-tab="memory">Memory</button>
@@ -3711,6 +3721,11 @@
     canvas: localStorage.getItem("jai_s_canvas") || ""
   };
 
+  function updatePill() {
+    var lbl = document.getElementById("jai-mode-label");
+    if (lbl) lbl.textContent = S.mode;
+  }
+
   function saveS() {
     localStorage.setItem("jai_s_mode", S.mode);
     localStorage.setItem("jai_s_lore", S.lore);
@@ -3721,15 +3736,16 @@
     localStorage.setItem("jai_s_prompts", JSON.stringify(S.prompts));
     localStorage.setItem("jai_s_bookmarks", JSON.stringify(S.bookmarks));
     localStorage.setItem("jai_s_canvas", S.canvas);
+    updatePill();
   }
 
   var PROTOCOLS = [
     { id: "Balanced", sub: "Adaptive assistant & character voice", sys: "" },
-    { id: "Jarvis Tactical", sub: "Concise, high-signal, mission-focused", sys: "Adopt a sharp, efficient Jarvis analytical cadence: concise, high-signal, zero filler." },
-    { id: "Deep Research", sub: "Multi-angle analysis & trade-offs", sys: "Provide thorough, multi-angle analysis, compare trade-offs, and structure clearly." },
-    { id: "Code Architect", sub: "Modular, bug-free production code", sys: "Output clean, modular, bug-free production code with brief architectural notes." },
-    { id: "Study Mentor", sub: "Step-by-step mastery & active recall", sys: "Teach step by step with clear definitions, mechanisms, and active-recall checks." },
-    { id: "Creative Story", sub: "Atmospheric anime narrative prose", sys: "Write rich, immersive, atmospheric narrative prose with expressive character voice." }
+    { id: "Tactical", sub: "Jarvis-style concise, high-signal answers", sys: "Adopt a sharp, efficient Jarvis analytical cadence: concise, high-signal, zero filler." },
+    { id: "Research", sub: "Multi-angle analysis & trade-offs", sys: "Provide thorough, multi-angle analysis, compare trade-offs, and structure clearly." },
+    { id: "Architect", sub: "Modular, bug-free production code", sys: "Output clean, modular, bug-free production code with brief architectural notes." },
+    { id: "Study", sub: "Step-by-step mastery & active recall", sys: "Teach step by step with clear definitions, mechanisms, and active-recall checks." },
+    { id: "Story", sub: "Atmospheric anime narrative prose", sys: "Write rich, immersive, atmospheric narrative prose with expressive character voice." }
   ];
 
   var LORE_LEVELS = [
@@ -3750,7 +3766,6 @@
     return parts.join("\n");
   }
 
-  // Inject directives cleanly into system payload without altering visible user bubbles
   var origFetch = window.fetch;
   window.fetch = function (url, opts) {
     try {
@@ -3820,7 +3835,6 @@
     });
   }
 
-  // Auto-Speak new assistant replies when enabled
   var lastSpokenBtn = null;
   setInterval(function () {
     if (!S.autoSpeak) return;
@@ -3835,7 +3849,7 @@
     }
   }, 1500);
 
-  var curTab = "persona";
+  var curTab = "modes";
   function openSheet(tab) {
     curTab = tab || curTab;
     document.getElementById("jai-sheet-backdrop").style.display = "flex";
@@ -3852,7 +3866,30 @@
     });
     var v = document.getElementById("jai-tab-view");
 
-    if (tab === "persona") {
+    if (tab === "modes") {
+      v.innerHTML =
+        '<div class="jai-dock-label">Intelligence Protocols</div>' +
+        '<div class="jai-group">' +
+        PROTOCOLS.map(function (m) {
+          var on = S.mode === m.id;
+          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.06);color:inherit;text-align:left;cursor:pointer;">' +
+            '<div><div style="font-size:13.5px;font-weight:500;">' + esc(m.id) + '</div>' +
+            '<div style="font-size:12px;color:#8e8e93;margin-top:2px;">' + esc(m.sub) + '</div></div>' +
+            '<span style="color:#0a84ff;font-size:15px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
+        }).join("") +
+        '</div>' +
+        '<div class="jai-group">' +
+        '<div class="jai-group-row">' +
+        '<div><div style="font-size:13.5px;font-weight:500;">Web-Grounded Precision</div>' +
+        '<div style="font-size:12px;color:#8e8e93;margin-top:2px;">Prioritize current specifications and factual verification</div></div>' +
+        '<button type="button" id="jai-web-tog" class="jai-switch' + (S.web ? " on" : "") + '" aria-label="Web Grounding"></button></div></div>';
+
+      v.querySelectorAll("[data-mode]").forEach(function (b) {
+        b.onclick = function () { S.mode = b.dataset.mode; saveS(); renderTab("modes"); };
+      });
+      v.querySelector("#jai-web-tog").onclick = function () { S.web = !S.web; saveS(); renderTab("modes"); };
+
+    } else if (tab === "persona") {
       v.innerHTML =
         '<div class="jai-dock-label">Roleplay &amp; Character Depth</div>' +
         '<div class="jai-group">' +
@@ -3877,29 +3914,6 @@
       });
       v.querySelector("#jai-as-tog").onclick = function () { S.autoSpeak = !S.autoSpeak; saveS(); renderTab("persona"); };
       v.querySelector("#jai-csys").oninput = function (e) { S.customSys = e.target.value; saveS(); };
-
-    } else if (tab === "modes") {
-      v.innerHTML =
-        '<div class="jai-dock-label">Intelligence Protocols</div>' +
-        '<div class="jai-group">' +
-        PROTOCOLS.map(function (m) {
-          var on = S.mode === m.id;
-          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.06);color:inherit;text-align:left;cursor:pointer;">' +
-            '<div><div style="font-size:13.5px;font-weight:500;">' + esc(m.id) + '</div>' +
-            '<div style="font-size:12px;color:#8e8e93;margin-top:2px;">' + esc(m.sub) + '</div></div>' +
-            '<span style="color:#0a84ff;font-size:15px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
-        }).join("") +
-        '</div>' +
-        '<div class="jai-group">' +
-        '<div class="jai-group-row">' +
-        '<div><div style="font-size:13.5px;font-weight:500;">Web-Grounded Precision</div>' +
-        '<div style="font-size:12px;color:#8e8e93;margin-top:2px;">Prioritize current specifications and factual verification</div></div>' +
-        '<button type="button" id="jai-web-tog" class="jai-switch' + (S.web ? " on" : "") + '" aria-label="Web Grounding"></button></div></div>';
-
-      v.querySelectorAll("[data-mode]").forEach(function (b) {
-        b.onclick = function () { S.mode = b.dataset.mode; saveS(); renderTab("modes"); };
-      });
-      v.querySelector("#jai-web-tog").onclick = function () { S.web = !S.web; saveS(); renderTab("modes"); };
 
     } else if (tab === "canvas") {
       v.innerHTML =
@@ -4102,8 +4116,8 @@
   }
 
   var SLASH_CMDS = [
-    { cmd: "/persona", desc: "Roleplay depth, Auto-Speak & directives", fn: function () { openSheet("persona"); } },
     { cmd: "/protocol", desc: "Switch intelligence protocol", fn: function () { openSheet("modes"); } },
+    { cmd: "/persona", desc: "Roleplay depth, Auto-Speak & directives", fn: function () { openSheet("persona"); } },
     { cmd: "/canvas", desc: "Code & Live HTML Preview workspace", fn: function () { openSheet("canvas"); } },
     { cmd: "/prompts", desc: "Insert prompt template", fn: function () { openSheet("prompts"); } },
     { cmd: "/memory", desc: "Manage persistent memory", fn: function () { openSheet("memory"); } },
@@ -4111,36 +4125,30 @@
     { cmd: "/voice", desc: "Toggle Auto-Speak character voice", fn: function () { S.autoSpeak = !S.autoSpeak; saveS(); openSheet("persona"); } }
   ];
 
-  // Inject clean Apple-style Intelligence tools inside the existing "+" sheet/menu whenever it opens
-  function injectIntoPlusMenu() {
-    if (document.getElementById("jai-plus-dock")) return;
-    var candidates = Array.from(document.querySelectorAll("div, section, ul")).filter(function (el) {
-      if (el.closest("#jai-sheet-backdrop,#jai-slash-menu")) return false;
-      var txt = (el.innerText || "").toLowerCase();
-      var style = window.getComputedStyle(el);
-      return (txt.indexOf("deep research") !== -1 || txt.indexOf("guided learning") !== -1 || txt.indexOf("create images") !== -1) &&
-        (style.position === "fixed" || style.position === "absolute" || el.getAttribute("role") === "dialog" || el.getAttribute("role") === "menu") &&
-        el.offsetParent !== null && el.offsetHeight > 80 && el.offsetHeight < window.innerHeight * 0.9;
+  function injectHeroCards() {
+    if (document.getElementById("jai-hero-cards")) return;
+    var subEl = Array.from(document.querySelectorAll("p, div, span")).find(function (el) {
+      var t = (el.textContent || "").trim();
+      return t.indexOf("Tap + below to attach photos") === 0 && el.children.length === 0;
     });
-    if (!candidates.length) return;
-    var target = candidates[candidates.length - 1];
-    var dock = document.createElement("div");
-    dock.id = "jai-plus-dock";
-    dock.innerHTML =
-      '<div class="jai-dock-label">Jarvis &amp; Character Studio</div>' +
-      '<div class="jai-dock-grid">' +
-      '<button type="button" class="jai-dock-tile" data-open="persona"><span class="jai-dock-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></span><span>Persona &amp; Voice</span></button>' +
-      '<button type="button" class="jai-dock-tile" data-open="modes"><span class="jai-dock-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span><span>Protocols</span></button>' +
-      '<button type="button" class="jai-dock-tile" data-open="canvas"><span class="jai-dock-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span>Canvas &amp; Run</span></button>' +
-      '<button type="button" class="jai-dock-tile" data-open="prompts"><span class="jai-dock-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span>Prompts</span></button>' +
-      '<button type="button" class="jai-dock-tile" data-open="memory"><span class="jai-dock-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span><span>Memory</span></button>' +
-      '<button type="button" class="jai-dock-tile" data-open="history"><span class="jai-dock-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span>Threads</span></button>' +
-      '</div>';
-    target.appendChild(dock);
-    dock.querySelectorAll("[data-open]").forEach(function (btn) {
-      btn.onclick = function (e) {
-        e.stopPropagation();
-        openSheet(btn.dataset.open);
+    if (!subEl || !subEl.parentElement) return;
+    var grid = document.createElement("div");
+    grid.id = "jai-hero-cards";
+    var cards = [
+      { title: "Roleplay Scene", sub: "In-character canon dialogue", prompt: "Set a quiet atmospheric scene in character and ask what brings me here tonight." },
+      { title: "Jarvis Briefing", sub: "Concise tactical analysis", prompt: "Give me a concise, high-signal Jarvis briefing on: " },
+      { title: "Code Architect", sub: "Clean, production-ready code", prompt: "Write clean, bug-free production code for: " },
+      { title: "Study Breakdown", sub: "First-principles & recall", prompt: "Break down this topic clearly with key mechanisms and 3 active-recall questions: " }
+    ];
+    grid.innerHTML = cards.map(function (c, idx) {
+      return '<button type="button" class="jai-hero-card" data-card="' + idx + '">' +
+        '<span class="jai-hero-title">' + esc(c.title) + '</span>' +
+        '<span class="jai-hero-sub">' + esc(c.sub) + '</span></button>';
+    }).join("");
+    subEl.parentElement.insertBefore(grid, subEl.nextSibling);
+    grid.querySelectorAll("[data-card]").forEach(function (btn) {
+      btn.onclick = function () {
+        setInputText(cards[Number(btn.dataset.card)].prompt);
       };
     });
   }
@@ -4155,10 +4163,10 @@
       t.onclick = function () { renderTab(t.dataset.tab); };
     });
 
-    // Replace Video Call in top-right header with minimal iOS Compose / New Chat icon
+    // Replace Video Call in top-right header with active Intelligence Mode pill
     var vcBtn = null;
     document.querySelectorAll('button, a, [role="button"]').forEach(function (el) {
-      if (el.id === "jai-newchat-btn" || el.closest("#jai-sheet-backdrop,#jai-slash-menu,#jai-plus-dock")) return;
+      if (el.id === "jai-mode-pill" || el.closest("#jai-sheet-backdrop,#jai-slash-menu,#jai-hero-cards")) return;
       var t = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
       if (t.indexOf("video call") !== -1 || t.indexOf("3d call") !== -1 || t.indexOf("3d model") !== -1) {
         el.style.setProperty("display", "none", "important");
@@ -4166,26 +4174,19 @@
       }
     });
 
-    if (!document.getElementById("jai-newchat-btn")) {
-      var nb = document.createElement("button");
-      nb.type = "button";
-      nb.id = "jai-newchat-btn";
-      nb.title = "New Conversation";
-      nb.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
-      nb.onclick = function () {
-        var newBtn = Array.from(document.querySelectorAll('button, a, [role="button"]')).find(function (el) {
-          var txt = (el.textContent || "").trim().toLowerCase();
-          return txt === "new chat" || txt === "+ new chat";
-        });
-        if (newBtn) newBtn.click();
-        else location.href = location.pathname;
-      };
+    if (!document.getElementById("jai-mode-pill")) {
+      var pill = document.createElement("button");
+      pill.type = "button";
+      pill.id = "jai-mode-pill";
+      pill.title = "Open Intelligence & Persona Settings";
+      pill.innerHTML = '<span id="jai-mode-dot"></span><span id="jai-mode-label">' + esc(S.mode) + '</span><span style="color:#8e8e93;font-size:11px;">⌄</span>';
+      pill.onclick = function () { openSheet(curTab); };
       if (vcBtn && vcBtn.parentElement) {
-        vcBtn.parentElement.insertBefore(nb, vcBtn);
+        vcBtn.parentElement.insertBefore(pill, vcBtn);
       }
     }
 
-    injectIntoPlusMenu();
+    injectHeroCards();
 
     var inp = getComposer();
     if (inp && !inp.dataset.jaiSlashBound) {
@@ -4253,6 +4254,6 @@
 })();
 
 </script>
-<!-- /JARVIS_APPLE_STUDIO_V8 -->
+<!-- /JARVIS_APPLE_STUDIO_V9 -->
 </body>
 </html>
