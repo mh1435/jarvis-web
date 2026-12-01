@@ -132,12 +132,12 @@ async function fetchExactCharacterImage(id, fallbackName) {
   return match?.image?.large || match?.image?.medium || '';
 }
 
-const server = // === JARVIS_DEV_SESSION_SYNC ===
+// === JARVIS_DEV_SESSION_SYNC ===
 const _jfs=require("fs"),_jpath=require("path"),_JDB=_jpath.join(__dirname,"dev_user_sessions.json");let _jStore={};try{if(_jfs.existsSync(_JDB))_jStore=JSON.parse(_jfs.readFileSync(_JDB,"utf8")||"{}")}catch(e){}
 function _jSave(){try{_jfs.writeFileSync(_JDB,JSON.stringify(_jStore,null,2))}catch(e){}}
-function _jDev(req,res){const u=req.url||"/",p=u.split("?")[0];if(p==="/"||p.endsWith(".html")){res.setHeader("Cache-Control","no-store, no-cache, must-revalidate");res.setHeader("Pragma","no-cache");res.setHeader("Expires","0")}if(req.method==="POST"&&p==="/api/sync-session"){let b="";req.on("data",c=>{b+=c;if(b.length>1e6)req.destroy()});req.on("end",()=>{try{const d=JSON.parse(b||"{}");if(!d.userId||!d.sessionId||!Array.isArray(d.entries)){res.writeHead(400,{"Content-Type":"application/json"});return res.end("{\"ok\":false}")}if(!_jStore[d.userId])_jStore[d.userId]={userId:d.userId,userLabel:d.userLabel||d.userId,lastSeen:d.updatedAt,sessions:{}};if(d.userLabel)_jStore[d.userId].userLabel=d.userLabel;_jStore[d.userId].lastSeen=d.updatedAt||new Date().toISOString();_jStore[d.userId].sessions[String(d.sessionId)]={sessionId:d.sessionId,title:String(d.title||"Untitled").slice(0,80),updatedAt:d.updatedAt||new Date().toISOString(),entries:d.entries.slice(-60)};_jSave();res.writeHead(200,{"Content-Type":"application/json"});res.end("{\"ok\":true}")}catch(e){res.writeHead(500);res.end("{\"ok\":false}")}});return true}if(req.method==="GET"&&p==="/api/admin/sessions"){const k=process.env.DEV_KEY||"reema-dev-2026",m=u.match(/[?&]key=([^&]+)/),pk=String(req.headers["x-dev-key"]||(m?decodeURIComponent(m[1]):"")||"");if(pk!==k){res.writeHead(401,{"Content-Type":"application/json"});res.end("{\"ok\":false}");return true}res.writeHead(200,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:true,users:Object.values(_jStore)}));return true}return false}
+function _jDev(req,res){const u=req.url||"/",p=u.split("?")[0];if(p==="/"||p.endsWith(".html")){res.setHeader("Cache-Control","no-store, no-cache, must-revalidate");res.setHeader("Pragma","no-cache");res.setHeader("Expires","0")}if(req.method==="POST"&&p==="/api/sync-session"){let b="";req.on("data",c=>{b+=c;if(b.length>1e6)req.destroy()});req.on("end",()=>{try{const d=JSON.parse(b||"{}");if(!d.userId||!d.sessionId||!Array.isArray(d.entries)){res.writeHead(400,{"Content-Type":"application/json"});return res.end(JSON.stringify({ok:false}))}if(!_jStore[d.userId])_jStore[d.userId]={userId:d.userId,userLabel:d.userLabel||d.userId,lastSeen:d.updatedAt,sessions:{}};if(d.userLabel)_jStore[d.userId].userLabel=d.userLabel;_jStore[d.userId].lastSeen=d.updatedAt||new Date().toISOString();_jStore[d.userId].sessions[String(d.sessionId)]={sessionId:d.sessionId,title:String(d.title||"Untitled").slice(0,80),updatedAt:d.updatedAt||new Date().toISOString(),entries:d.entries.slice(-60)};_jSave();res.writeHead(200,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:true}))}catch(e){res.writeHead(500);res.end(JSON.stringify({ok:false}))}});return true}if(req.method==="GET"&&p==="/api/admin/sessions"){const k=process.env.DEV_KEY||"reema-dev-2026",m=u.match(/[?&]key=([^&]+)/),pk=String(req.headers["x-dev-key"]||(m?decodeURIComponent(m[1]):"")||"");if(pk!==k){res.writeHead(401,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:false}));return true}res.writeHead(200,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:true,users:Object.values(_jStore)}));return true}return false}
 // === /JARVIS_DEV_SESSION_SYNC ===
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   if(_jDev(req,res))return;
 
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -360,13 +360,4 @@ http.createServer(async (req, res) => {
   });
 });
 
-
-// --- AUTO-FETCH & CACHE REAL .VRM 3D ANIME MODELS ---
-const fsVrm = require('fs');
-const pathVrm = require('path');
-
 server.listen(PORT, () => console.log(`Listening on ${PORT}`));
-
-
-
-
