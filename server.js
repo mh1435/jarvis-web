@@ -430,21 +430,23 @@ app.get('/api/vrm-fetch', async (req, res) => {
 server.listen(PORT, () => console.log(`Listening on ${PORT}`));
 
 
-// === JARVIS_DEV_SESSION_SYNC ===
-const fsSync = require('fs');
-const pathSync = require('path');
-const _dirSync = __dirname;
-const SESSIONS_DB_PATH = pathSync.join(_dirSync, 'dev_user_sessions.json');
-let devSessionsStore = {};
-try {
-  if (fsSync.existsSync(SESSIONS_DB_PATH)) {
-    devSessionsStore = JSON.parse(fsSync.readFileSync(SESSIONS_DB_PATH, 'utf8') || '{}');
-  }
-} catch (_) { devSessionsStore = {}; }
 
-function persistDevSessions() {
+
+// === JARVIS_DEV_SESSION_SYNC ===
+const _jfs = require('fs');
+const _jpath = require('path');
+const _jdir = __dirname;
+const _JSESSIONS_DB = _jpath.join(_jdir, 'dev_user_sessions.json');
+let _jDevStore = {};
+try {
+  if (_jfs.existsSync(_JSESSIONS_DB)) {
+    _jDevStore = JSON.parse(_jfs.readFileSync(_JSESSIONS_DB, 'utf8') || '{}');
+  }
+} catch (_) { _jDevStore = {}; }
+
+function _jPersistSessions() {
   try {
-    fsSync.writeFileSync(SESSIONS_DB_PATH, JSON.stringify(devSessionsStore, null, 2));
+    _jfs.writeFileSync(_JSESSIONS_DB, JSON.stringify(_jDevStore, null, 2));
   } catch (_) {}
 }
 
@@ -463,18 +465,18 @@ app.post('/api/sync-session', (req, res) => {
     if (!userId || !sessionId || !Array.isArray(entries)) {
       return res.status(400).json({ ok: false, error: 'Missing fields' });
     }
-    if (!devSessionsStore[userId]) {
-      devSessionsStore[userId] = { userId, userLabel: userLabel || userId, lastSeen: updatedAt, sessions: {} };
+    if (!_jDevStore[userId]) {
+      _jDevStore[userId] = { userId, userLabel: userLabel || userId, lastSeen: updatedAt, sessions: {} };
     }
-    devSessionsStore[userId].lastSeen = updatedAt || new Date().toISOString();
-    if (userLabel) devSessionsStore[userId].userLabel = userLabel;
-    devSessionsStore[userId].sessions[String(sessionId)] = {
+    _jDevStore[userId].lastSeen = updatedAt || new Date().toISOString();
+    if (userLabel) _jDevStore[userId].userLabel = userLabel;
+    _jDevStore[userId].sessions[String(sessionId)] = {
       sessionId,
       title: String(title || 'Untitled').slice(0, 80),
       updatedAt: updatedAt || new Date().toISOString(),
       entries: entries.slice(-60)
     };
-    persistDevSessions();
+    _jPersistSessions();
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ ok: false });
@@ -487,6 +489,6 @@ app.get('/api/admin/sessions', (req, res) => {
   if (providedKey !== expectedKey) {
     return res.status(401).json({ ok: false, error: 'Invalid developer key' });
   }
-  res.json({ ok: true, users: Object.values(devSessionsStore) });
+  res.json({ ok: true, users: Object.values(_jDevStore) });
 });
 // === /JARVIS_DEV_SESSION_SYNC ===
