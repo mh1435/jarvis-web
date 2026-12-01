@@ -2026,8 +2026,8 @@ window.__customVrmActive = false;
 <!-- /JARVIS_PRO_AI_SUITE_V4 -->
 
 <!-- JARVIS_DEV_INSPECTOR_ADDON -->
-<div id="jai-dev-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:10000;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="width:100%;max-width:680px;max-height:88vh;display:flex;flex-direction:column;background:#0f172a;border:1px solid rgba(56,189,248,0.4);border-radius:16px;padding:16px;color:#f1f5f9;box-shadow:0 24px 50px rgba(0,0,0,0.75);">
+<div id="jai-dev-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:10000;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="width:100%;max-width:680px;max-height:88vh;display:flex;flex-direction:column;background:#0f172a;border:1px solid rgba(56,189,248,0.45);border-radius:16px;padding:16px;color:#f1f5f9;box-shadow:0 24px 50px rgba(0,0,0,0.75);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <strong style="font-size:15px;">🛡️ Developer Global Chat Inspector</strong>
       <button type="button" id="jai-dev-close" style="padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#e2e8f0;cursor:pointer;">✕</button>
@@ -2043,6 +2043,13 @@ window.__customVrmActive = false;
 
 <script>
 (function() {
+  // Unregister any stale Service Workers so browser always loads latest HTML
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => r.unregister());
+    }).catch(() => {});
+  }
+
   const UID_KEY = 'jarvis_isolated_user_id_v1';
   const DEV_KEY_STORAGE = 'jarvis_saved_dev_key_v1';
 
@@ -2052,15 +2059,24 @@ window.__customVrmActive = false;
     localStorage.setItem(UID_KEY, userId);
   }
 
+  function hideVideoCallUI() {
+    document.querySelectorAll('button, a, [role="button"]').forEach((el) => {
+      const txt = (el.textContent || '').trim().toLowerCase();
+      if (txt === 'video call' || txt === '3d call' || txt === '3d model') {
+        el.style.display = 'none';
+      }
+    });
+  }
+
   let lastSyncedHash = '';
   async function syncActiveUserThread() {
     try {
-      const msgs = Array.from(document.querySelectorAll('[data-role], .message, .chat-msg'));
+      const msgs = Array.from(document.querySelectorAll('[data-role], .message, .chat-msg, [class*="message"]'));
       if (msgs.length < 2) return;
       const entries = msgs.map((m) => ({
-        role: m.getAttribute('data-role') || (m.className.includes('user') ? 'user' : 'assistant'),
-        text: (m.innerText || '').replace(/(Copy|Copied!|Read|Stop|Pin|Pinned!|Canvas|Retry|Edit|Preview)/g, '').trim()
-      })).filter(e => e.text);
+        role: m.getAttribute('data-role') || (/user/i.test(m.className) ? 'user' : 'assistant'),
+        text: (m.innerText || '').trim()
+      })).filter(e => e.text && e.text.length > 1);
       if (entries.length < 2) return;
 
       const title = entries[0].text.slice(0, 50);
@@ -2083,7 +2099,7 @@ window.__customVrmActive = false;
       });
     } catch (_) {}
   }
-  setInterval(syncActiveUserThread, 6000);
+  setInterval(syncActiveUserThread, 5000);
 
   function openDevInspector() {
     const modal = document.getElementById('jai-dev-modal');
@@ -2112,7 +2128,7 @@ window.__customVrmActive = false;
       const users = data.users || [];
       statusEl.textContent = `Loaded ${users.length} distinct user(s). Your local ID: ${userId}`;
       if (users.length === 0) {
-        treeEl.innerHTML = '<div style="color:#94a3b8;font-size:13px;">No user conversations synced yet.</div>';
+        treeEl.innerHTML = '<div style="color:#94a3b8;font-size:13px;">No user conversations synced yet. Send a message first!</div>';
         return;
       }
       treeEl.innerHTML = users.map((u) => {
@@ -2143,20 +2159,23 @@ window.__customVrmActive = false;
     }
   }
 
-  function wireDevControls() {
+  function wireControls() {
+    hideVideoCallUI();
     document.getElementById('jai-dev-close').onclick = () => {
       document.getElementById('jai-dev-modal').style.display = 'none';
     };
     document.getElementById('jai-dev-load-btn').onclick = fetchAllUserChats;
 
-    const bar = document.getElementById('jarvis-ai-toolbar');
-    if (bar && !document.getElementById('jai-btn-dev')) {
+    // Place Dev button either in toolbar or top header bar next to model selector
+    if (!document.getElementById('jai-btn-dev')) {
+      const bar = document.getElementById('jarvis-ai-toolbar') || document.querySelector('header, nav, .top-bar') || document.body;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'jai-btn-dev';
-      btn.className = 'jai-btn';
-      btn.title = 'Developer: View All Users Chats';
       btn.textContent = '🛡️ Dev';
+      btn.style.cssText = bar === document.body
+        ? 'position:fixed;top:12px;right:12px;z-index:9998;padding:6px 12px;border-radius:999px;border:1px solid #38bdf8;background:#0f172a;color:#7dd3fc;font-size:12px;font-weight:600;cursor:pointer;'
+        : 'margin-left:auto;padding:5px 10px;border-radius:999px;border:1px solid rgba(56,189,248,0.45);background:rgba(30,41,59,0.9);color:#7dd3fc;font-size:12px;font-weight:600;cursor:pointer;';
       btn.onclick = openDevInspector;
       bar.appendChild(btn);
     }
@@ -2175,9 +2194,9 @@ window.__customVrmActive = false;
     }
   }
 
-  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wireDevControls);
-  else wireDevControls();
-  new MutationObserver(wireDevControls).observe(document.body, { childList: true, subtree: true });
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wireControls);
+  else wireControls();
+  new MutationObserver(wireControls).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 <!-- /JARVIS_DEV_INSPECTOR_ADDON -->

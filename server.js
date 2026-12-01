@@ -427,6 +427,9 @@ app.get('/api/vrm-fetch', async (req, res) => {
   }
 });
 
+server.listen(PORT, () => console.log(`Listening on ${PORT}`));
+
+
 // === JARVIS_DEV_SESSION_SYNC ===
 const fsSync = require('fs');
 const pathSync = require('path');
@@ -444,6 +447,15 @@ function persistDevSessions() {
     fsSync.writeFileSync(SESSIONS_DB_PATH, JSON.stringify(devSessionsStore, null, 2));
   } catch (_) {}
 }
+
+app.use((req, res, next) => {
+  if (req.path === '/' || req.path.endsWith('.html')) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+  next();
+});
 
 app.post('/api/sync-session', (req, res) => {
   try {
@@ -478,7 +490,3 @@ app.get('/api/admin/sessions', (req, res) => {
   res.json({ ok: true, users: Object.values(devSessionsStore) });
 });
 // === /JARVIS_DEV_SESSION_SYNC ===
-
-
-
-server.listen(PORT, () => console.log(`Listening on ${PORT}`));
