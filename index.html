@@ -2025,6 +2025,163 @@ window.__customVrmActive = false;
 </script>
 <!-- /JARVIS_PRO_AI_SUITE_V4 -->
 
+<!-- JARVIS_DEV_INSPECTOR_ADDON -->
+<div id="jai-dev-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:10000;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="width:100%;max-width:680px;max-height:88vh;display:flex;flex-direction:column;background:#0f172a;border:1px solid rgba(56,189,248,0.4);border-radius:16px;padding:16px;color:#f1f5f9;box-shadow:0 24px 50px rgba(0,0,0,0.75);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong style="font-size:15px;">🛡️ Developer Global Chat Inspector</strong>
+      <button type="button" id="jai-dev-close" style="padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#e2e8f0;cursor:pointer;">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px;">
+      <input type="password" id="jai-dev-key-input" placeholder="Enter DEV_KEY (default: reema-dev-2026)" style="flex:1;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#f8fafc;font-size:12px;" />
+      <button type="button" id="jai-dev-load-btn" style="padding:6px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.22);color:#7dd3fc;font-size:12px;font-weight:600;cursor:pointer;">Load All Users</button>
+    </div>
+    <div id="jai-dev-status" style="font-size:11px;color:#94a3b8;margin-top:6px;">Each visitor has an isolated chat; enter your key above to inspect all user threads.</div>
+    <div id="jai-dev-tree" style="overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:10px;max-height:58vh;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const UID_KEY = 'jarvis_isolated_user_id_v1';
+  const DEV_KEY_STORAGE = 'jarvis_saved_dev_key_v1';
+
+  let userId = localStorage.getItem(UID_KEY);
+  if (!userId) {
+    userId = 'user_' + Math.random().toString(36).slice(2, 8) + '_' + Date.now().toString(36);
+    localStorage.setItem(UID_KEY, userId);
+  }
+
+  let lastSyncedHash = '';
+  async function syncActiveUserThread() {
+    try {
+      const msgs = Array.from(document.querySelectorAll('[data-role], .message, .chat-msg'));
+      if (msgs.length < 2) return;
+      const entries = msgs.map((m) => ({
+        role: m.getAttribute('data-role') || (m.className.includes('user') ? 'user' : 'assistant'),
+        text: (m.innerText || '').replace(/(Copy|Copied!|Read|Stop|Pin|Pinned!|Canvas|Retry|Edit|Preview)/g, '').trim()
+      })).filter(e => e.text);
+      if (entries.length < 2) return;
+
+      const title = entries[0].text.slice(0, 50);
+      const sessionId = 'sess_' + btoa(unescape(encodeURIComponent(title))).slice(0, 16);
+      const hash = sessionId + ':' + entries.length + ':' + entries[entries.length - 1].text.slice(-30);
+      if (hash === lastSyncedHash) return;
+      lastSyncedHash = hash;
+
+      await fetch('/api/sync-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          userLabel: `${userId} (${navigator.platform || 'Browser'})`,
+          sessionId,
+          title,
+          updatedAt: new Date().toLocaleString(),
+          entries
+        })
+      });
+    } catch (_) {}
+  }
+  setInterval(syncActiveUserThread, 6000);
+
+  function openDevInspector() {
+    const modal = document.getElementById('jai-dev-modal');
+    const keyInput = document.getElementById('jai-dev-key-input');
+    keyInput.value = localStorage.getItem(DEV_KEY_STORAGE) || '';
+    modal.style.display = 'flex';
+    if (keyInput.value) fetchAllUserChats();
+  }
+
+  async function fetchAllUserChats() {
+    const key = document.getElementById('jai-dev-key-input').value.trim();
+    const statusEl = document.getElementById('jai-dev-status');
+    const treeEl = document.getElementById('jai-dev-tree');
+    if (!key) { statusEl.textContent = 'Enter your developer key first.'; return; }
+
+    localStorage.setItem(DEV_KEY_STORAGE, key);
+    statusEl.textContent = 'Fetching all user sessions...';
+    try {
+      const res = await fetch('/api/admin/sessions', { headers: { 'x-dev-key': key } });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        statusEl.textContent = 'Access denied: invalid DEV_KEY.';
+        treeEl.innerHTML = '';
+        return;
+      }
+      const users = data.users || [];
+      statusEl.textContent = `Loaded ${users.length} distinct user(s). Your local ID: ${userId}`;
+      if (users.length === 0) {
+        treeEl.innerHTML = '<div style="color:#94a3b8;font-size:13px;">No user conversations synced yet.</div>';
+        return;
+      }
+      treeEl.innerHTML = users.map((u) => {
+        const sessList = Object.values(u.sessions || {});
+        const isYou = u.userId === userId ? ' <span style="color:#38bdf8;">(You)</span>' : '';
+        return `
+          <div style="background:#1e293b;border:1px solid rgba(148,163,184,0.25);border-radius:12px;padding:10px;">
+            <div style="font-size:13px;font-weight:700;color:#f8fafc;">👤 ${u.userLabel || u.userId}${isYou}</div>
+            <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Last active: ${u.lastSeen || 'N/A'} • ${sessList.length} thread(s)</div>
+            ${sessList.map((s) => `
+              <details style="margin-top:6px;background:#0f172a;border-radius:8px;padding:8px;border:1px solid rgba(148,163,184,0.16);">
+                <summary style="cursor:pointer;font-size:12px;font-weight:600;color:#bae6fd;">💬 ${s.title} (${s.entries.length} msgs)</summary>
+                <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12px;max-height:220px;overflow-y:auto;">
+                  ${s.entries.map((m) => `
+                    <div style="padding:6px 8px;border-radius:6px;background:${m.role === 'user' ? 'rgba(56,189,248,0.12)' : 'rgba(148,163,184,0.08)'};">
+                      <strong style="color:${m.role === 'user' ? '#7dd3fc' : '#cbd5e1'};">${m.role.toUpperCase()}:</strong>
+                      <span style="white-space:pre-wrap;">${m.text.replace(/</g, '&lt;')}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      statusEl.textContent = 'Network error fetching admin sessions.';
+    }
+  }
+
+  function wireDevControls() {
+    document.getElementById('jai-dev-close').onclick = () => {
+      document.getElementById('jai-dev-modal').style.display = 'none';
+    };
+    document.getElementById('jai-dev-load-btn').onclick = fetchAllUserChats;
+
+    const bar = document.getElementById('jarvis-ai-toolbar');
+    if (bar && !document.getElementById('jai-btn-dev')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'jai-btn-dev';
+      btn.className = 'jai-btn';
+      btn.title = 'Developer: View All Users Chats';
+      btn.textContent = '🛡️ Dev';
+      btn.onclick = openDevInspector;
+      bar.appendChild(btn);
+    }
+
+    const input = document.querySelector('textarea, input[type="text"]');
+    if (input && !input.dataset.jaiDevSlashBound) {
+      input.dataset.jaiDevSlashBound = '1';
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && input.value.trim().toLowerCase() === '/dev') {
+          e.preventDefault();
+          e.stopPropagation();
+          input.value = '';
+          openDevInspector();
+        }
+      }, true);
+    }
+  }
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', wireDevControls);
+  else wireDevControls();
+  new MutationObserver(wireDevControls).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!-- /JARVIS_DEV_INSPECTOR_ADDON -->
+
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>

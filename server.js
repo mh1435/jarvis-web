@@ -427,5 +427,58 @@ app.get('/api/vrm-fetch', async (req, res) => {
   }
 });
 
+// === JARVIS_DEV_SESSION_SYNC ===
+const fsSync = require('fs');
+const pathSync = require('path');
+const _dirSync = __dirname;
+const SESSIONS_DB_PATH = pathSync.join(_dirSync, 'dev_user_sessions.json');
+let devSessionsStore = {};
+try {
+  if (fsSync.existsSync(SESSIONS_DB_PATH)) {
+    devSessionsStore = JSON.parse(fsSync.readFileSync(SESSIONS_DB_PATH, 'utf8') || '{}');
+  }
+} catch (_) { devSessionsStore = {}; }
+
+function persistDevSessions() {
+  try {
+    fsSync.writeFileSync(SESSIONS_DB_PATH, JSON.stringify(devSessionsStore, null, 2));
+  } catch (_) {}
+}
+
+app.post('/api/sync-session', (req, res) => {
+  try {
+    const { userId, userLabel, sessionId, title, updatedAt, entries } = req.body || {};
+    if (!userId || !sessionId || !Array.isArray(entries)) {
+      return res.status(400).json({ ok: false, error: 'Missing fields' });
+    }
+    if (!devSessionsStore[userId]) {
+      devSessionsStore[userId] = { userId, userLabel: userLabel || userId, lastSeen: updatedAt, sessions: {} };
+    }
+    devSessionsStore[userId].lastSeen = updatedAt || new Date().toISOString();
+    if (userLabel) devSessionsStore[userId].userLabel = userLabel;
+    devSessionsStore[userId].sessions[String(sessionId)] = {
+      sessionId,
+      title: String(title || 'Untitled').slice(0, 80),
+      updatedAt: updatedAt || new Date().toISOString(),
+      entries: entries.slice(-60)
+    };
+    persistDevSessions();
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false });
+  }
+});
+
+app.get('/api/admin/sessions', (req, res) => {
+  const expectedKey = process.env.DEV_KEY || 'reema-dev-2026';
+  const providedKey = String(req.headers['x-dev-key'] || req.query.key || '');
+  if (providedKey !== expectedKey) {
+    return res.status(401).json({ ok: false, error: 'Invalid developer key' });
+  }
+  res.json({ ok: true, users: Object.values(devSessionsStore) });
+});
+// === /JARVIS_DEV_SESSION_SYNC ===
+
+
 
 server.listen(PORT, () => console.log(`Listening on ${PORT}`));
