@@ -660,6 +660,98 @@
 })();
 </script>
 
+
+<!-- JARVIS_OTHER_HALF_V14 -->
+<script>
+(function () {
+  if (window.__jaiOtherHalfBound) return;
+  window.__jaiOtherHalfBound = true;
+
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function getInp() {
+    return document.querySelector('textarea, input[type="text"], [contenteditable="true"]');
+  }
+
+  function setInp(val) {
+    var el = getInp();
+    if (!el) return;
+    if (el.isContentEditable) {
+      el.focus();
+      el.textContent = val;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    var pr = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(pr, "value").set.call(el, val);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.focus();
+  }
+
+  // /remember <fact> shortcut directly inside composer
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var el = getInp();
+    if (!el || document.activeElement !== el) return;
+    var raw = (el.isContentEditable ? (el.textContent || "") : (el.value || "")).trim();
+    if (raw.toLowerCase().indexOf("/remember ") === 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      var fact = raw.slice(10).trim();
+      if (fact) {
+        var mems = JSON.parse(localStorage.getItem("jai_mems") || "[]");
+        mems.push(fact);
+        localStorage.setItem("jai_mems", JSON.stringify(mems));
+      }
+      setInp("");
+      var memTab = document.querySelector('#jai-tabs .jai-tab[data-tab="memory"]');
+      if (memTab) memTab.click();
+    }
+  }, true);
+
+  // Inject quick studio shortcuts into native + attachment/tools menu when opened
+  var obs = new MutationObserver(function () {
+    if (document.getElementById("jai-plus-shortcuts")) return;
+    var menu = Array.from(document.querySelectorAll("div, section, ul")).find(function (d) {
+      if (d.closest("#jai-sheet-backdrop,#jai-slash-menu")) return false;
+      var st = getComputedStyle(d);
+      var tx = (d.innerText || "").toLowerCase();
+      return (tx.indexOf("deep research") !== -1 || tx.indexOf("guided learning") !== -1) &&
+        (st.position === "fixed" || st.position === "absolute" || d.getAttribute("role") === "dialog") &&
+        d.offsetParent && d.offsetHeight > 80;
+    });
+    if (!menu) return;
+    var box = document.createElement("div");
+    box.id = "jai-plus-shortcuts";
+    box.style.cssText = "margin-top:10px;padding-top:10px;border-top:.5px solid rgba(255,255,255,.1);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;";
+    var items = [
+      { l: "Persona", t: "persona" },
+      { l: "Canvas", t: "canvas" },
+      { l: "Memory", t: "memory" }
+    ];
+    box.innerHTML = items.map(function (it) {
+      return '<button type="button" data-t="' + it.t + '" style="padding:8px 6px;border-radius:12px;border:.5px solid rgba(255,255,255,.12);background:rgba(44,44,46,.72);color:#F5F5F7;font-size:12px;font-weight:500;cursor:pointer;">' + esc(it.l) + '</button>';
+    }).join("");
+    menu.appendChild(box);
+    box.querySelectorAll("[data-t]").forEach(function (btn) {
+      btn.onclick = function (ev) {
+        ev.stopPropagation();
+        var pill = document.getElementById("jai-mode-pill");
+        if (pill) pill.click();
+        setTimeout(function () {
+          var tab = document.querySelector('#jai-tabs .jai-tab[data-tab="' + btn.dataset.t + '"]');
+          if (tab) tab.click();
+        }, 40);
+      };
+    });
+  });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<!-- /JARVIS_OTHER_HALF_V14 -->
+
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
