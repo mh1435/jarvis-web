@@ -132,7 +132,14 @@ async function fetchExactCharacterImage(id, fallbackName) {
   return match?.image?.large || match?.image?.medium || '';
 }
 
-const server = http.createServer(async (req, res) => {
+const server = // === JARVIS_DEV_SESSION_SYNC ===
+const _jfs=require("fs"),_jpath=require("path"),_JDB=_jpath.join(__dirname,"dev_user_sessions.json");let _jStore={};try{if(_jfs.existsSync(_JDB))_jStore=JSON.parse(_jfs.readFileSync(_JDB,"utf8")||"{}")}catch(e){}
+function _jSave(){try{_jfs.writeFileSync(_JDB,JSON.stringify(_jStore,null,2))}catch(e){}}
+function _jDev(req,res){const u=req.url||"/",p=u.split("?")[0];if(p==="/"||p.endsWith(".html")){res.setHeader("Cache-Control","no-store, no-cache, must-revalidate");res.setHeader("Pragma","no-cache");res.setHeader("Expires","0")}if(req.method==="POST"&&p==="/api/sync-session"){let b="";req.on("data",c=>{b+=c;if(b.length>1e6)req.destroy()});req.on("end",()=>{try{const d=JSON.parse(b||"{}");if(!d.userId||!d.sessionId||!Array.isArray(d.entries)){res.writeHead(400,{"Content-Type":"application/json"});return res.end("{\"ok\":false}")}if(!_jStore[d.userId])_jStore[d.userId]={userId:d.userId,userLabel:d.userLabel||d.userId,lastSeen:d.updatedAt,sessions:{}};if(d.userLabel)_jStore[d.userId].userLabel=d.userLabel;_jStore[d.userId].lastSeen=d.updatedAt||new Date().toISOString();_jStore[d.userId].sessions[String(d.sessionId)]={sessionId:d.sessionId,title:String(d.title||"Untitled").slice(0,80),updatedAt:d.updatedAt||new Date().toISOString(),entries:d.entries.slice(-60)};_jSave();res.writeHead(200,{"Content-Type":"application/json"});res.end("{\"ok\":true}")}catch(e){res.writeHead(500);res.end("{\"ok\":false}")}});return true}if(req.method==="GET"&&p==="/api/admin/sessions"){const k=process.env.DEV_KEY||"reema-dev-2026",m=u.match(/[?&]key=([^&]+)/),pk=String(req.headers["x-dev-key"]||(m?decodeURIComponent(m[1]):"")||"");if(pk!==k){res.writeHead(401,{"Content-Type":"application/json"});res.end("{\"ok\":false}");return true}res.writeHead(200,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:true,users:Object.values(_jStore)}));return true}return false}
+// === /JARVIS_DEV_SESSION_SYNC ===
+http.createServer(async (req, res) => {
+  if(_jDev(req,res))return;
+
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, model, x-target-url');
@@ -358,137 +365,8 @@ const server = http.createServer(async (req, res) => {
 const fsVrm = require('fs');
 const pathVrm = require('path');
 
-app.get('/api/vrm-fetch', async (req, res) => {
-  try {
-    const rawId = String(req.query.id || 'default').toLowerCase().replace(/[^a-z0-9_-]/g, '');
-    const charName = String(req.query.name || rawId).trim();
-    const modelsDir = pathVrm.join(__dirname, 'models');
-    if (!fsVrm.existsSync(modelsDir)) fsVrm.mkdirSync(modelsDir, { recursive: true });
-
-    const localFile = pathVrm.join(modelsDir, `${rawId}.vrm`);
-    if (fsVrm.existsSync(localFile) && fsVrm.statSync(localFile).size > 50000) {
-      res.setHeader('Content-Type', 'model/gltf-binary');
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      return fsVrm.createReadStream(localFile).pipe(res);
-    }
-
-    const KNOWN_VRMS = {
-      miku: [
-        'https://raw.githubusercontent.com/memex-lab/vrm-models/main/miku.vrm',
-        'https://huggingface.co/datasets/xander/vrm-avatars/resolve/main/miku.vrm'
-      ],
-      frieren: [
-        'https://huggingface.co/datasets/xander/vrm-avatars/resolve/main/frieren.vrm'
-      ],
-      alicia: [
-        'https://cdn.jsdelivr.net/gh/vrm-c/vrm-specification@master/samples/AliciaSolid/vrm/AliciaSolid_vrm-0.51.vrm'
-      ]
-    };
-
-    const candidateUrls = [...(KNOWN_VRMS[rawId] || [])];
-    const searchTerms = Array.from(new Set([
-      rawId,
-      charName.split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9_-]/g, '')
-    ])).filter(Boolean);
-
-    for (const term of searchTerms) {
-      try {
-        const ghApi = `https://api.github.com/search/repositories?q=${encodeURIComponent(term + ' vrm')}&per_page=5`;
-        const ghRes = await fetch(ghApi, { headers: { 'User-Agent': 'Jarvis-Anime-AI' } });
-        if (ghRes.ok) {
-          const ghData = await ghRes.json();
-          for (const repo of (ghData.items || [])) {
-            const branch = repo.default_branch || 'main';
-            candidateUrls.push(`https://raw.githubusercontent.com/${repo.full_name}/${branch}/${term}.vrm`);
-            candidateUrls.push(`https://raw.githubusercontent.com/${repo.full_name}/${branch}/models/${term}.vrm`);
-            candidateUrls.push(`https://raw.githubusercontent.com/${repo.full_name}/${branch}/vrm/${term}.vrm`);
-          }
-        }
-      } catch (_) {}
-    }
-
-    for (const url of candidateUrls) {
-      try {
-        const r = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Jarvis-Anime-AI' } });
-        if (!r.ok) continue;
-        const buf = Buffer.from(await r.arrayBuffer());
-        if (buf.length > 50000 && buf.slice(0, 4).toString('ascii') === 'glTF') {
-          fsVrm.writeFileSync(localFile, buf);
-          res.setHeader('Content-Type', 'model/gltf-binary');
-          res.setHeader('Access-Control-Allow-Origin', '*');
-          return res.send(buf);
-        }
-      } catch (_) {}
-    }
-
-    return res.status(404).json({ error: 'No public .vrm found for ' + charName });
-  } catch (err) {
-    return res.status(500).json({ error: err.message });
-  }
-});
-
 server.listen(PORT, () => console.log(`Listening on ${PORT}`));
 
 
 
 
-// === JARVIS_DEV_SESSION_SYNC ===
-const _jfs = require('fs');
-const _jpath = require('path');
-const _jdir = __dirname;
-const _JSESSIONS_DB = _jpath.join(_jdir, 'dev_user_sessions.json');
-let _jDevStore = {};
-try {
-  if (_jfs.existsSync(_JSESSIONS_DB)) {
-    _jDevStore = JSON.parse(_jfs.readFileSync(_JSESSIONS_DB, 'utf8') || '{}');
-  }
-} catch (_) { _jDevStore = {}; }
-
-function _jPersistSessions() {
-  try {
-    _jfs.writeFileSync(_JSESSIONS_DB, JSON.stringify(_jDevStore, null, 2));
-  } catch (_) {}
-}
-
-app.use((req, res, next) => {
-  if (req.path === '/' || req.path.endsWith('.html')) {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-  }
-  next();
-});
-
-app.post('/api/sync-session', (req, res) => {
-  try {
-    const { userId, userLabel, sessionId, title, updatedAt, entries } = req.body || {};
-    if (!userId || !sessionId || !Array.isArray(entries)) {
-      return res.status(400).json({ ok: false, error: 'Missing fields' });
-    }
-    if (!_jDevStore[userId]) {
-      _jDevStore[userId] = { userId, userLabel: userLabel || userId, lastSeen: updatedAt, sessions: {} };
-    }
-    _jDevStore[userId].lastSeen = updatedAt || new Date().toISOString();
-    if (userLabel) _jDevStore[userId].userLabel = userLabel;
-    _jDevStore[userId].sessions[String(sessionId)] = {
-      sessionId,
-      title: String(title || 'Untitled').slice(0, 80),
-      updatedAt: updatedAt || new Date().toISOString(),
-      entries: entries.slice(-60)
-    };
-    _jPersistSessions();
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ ok: false });
-  }
-});
-
-app.get('/api/admin/sessions', (req, res) => {
-  const expectedKey = process.env.DEV_KEY || 'reema-dev-2026';
-  const providedKey = String(req.headers['x-dev-key'] || req.query.key || '');
-  if (providedKey !== expectedKey) {
-    return res.status(401).json({ ok: false, error: 'Invalid developer key' });
-  }
-  res.json({ ok: true, users: Object.values(_jDevStore) });
-});
-// === /JARVIS_DEV_SESSION_SYNC ===
