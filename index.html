@@ -891,7 +891,7 @@ window.__customVrmActive = false;
 })();
 </script>
 
-<!-- JARVIS_PRO_AI_SUITE_V3 -->
+<!-- JARVIS_PRO_AI_SUITE_V4 -->
 <style>
   #jarvis-ai-toolbar {
     display: flex;
@@ -899,7 +899,7 @@ window.__customVrmActive = false;
     align-items: center;
     gap: 6px;
     padding: 6px 10px;
-    background: rgba(15, 23, 42, 0.94);
+    background: rgba(15, 23, 42, 0.95);
     border-top: 1px solid rgba(148, 163, 184, 0.2);
     border-bottom: 1px solid rgba(148, 163, 184, 0.2);
     backdrop-filter: blur(12px);
@@ -928,12 +928,17 @@ window.__customVrmActive = false;
     border-color: #38bdf8;
     color: #7dd3fc;
   }
+  .jai-btn.research-active {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #10b981;
+    color: #6ee7b7;
+  }
   .jai-btn.danger {
     background: rgba(239, 68, 68, 0.22);
     border-color: #ef4444;
     color: #fca5a5;
   }
-  #jai-style-select {
+  .jai-select {
     padding: 4px 8px;
     border-radius: 999px;
     border: 1px solid rgba(148, 163, 184, 0.25);
@@ -942,18 +947,26 @@ window.__customVrmActive = false;
     font-size: 12px;
     outline: none;
   }
+  #jai-token-badge {
+    margin-left: auto;
+    font-size: 11px;
+    color: #94a3b8;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.65);
+  }
   #jai-slash-menu {
     display: none;
     position: absolute;
     bottom: 100%;
     left: 10px;
     right: 10px;
-    max-width: 420px;
+    max-width: 440px;
     background: #0f172a;
     border: 1px solid rgba(56, 189, 248, 0.45);
     border-radius: 12px;
     padding: 6px;
-    box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.65);
     z-index: 999;
   }
   .jai-slash-item {
@@ -968,7 +981,7 @@ window.__customVrmActive = false;
   }
   .jai-slash-item:hover { background: rgba(56, 189, 248, 0.2); }
   .jai-slash-desc { color: #94a3b8; font-size: 11px; }
-  #jai-context-strip, #jai-followup-strip {
+  #jai-context-strip, #jai-followup-strip, #jai-find-strip {
     display: none;
     flex-wrap: wrap;
     align-items: center;
@@ -1019,7 +1032,7 @@ window.__customVrmActive = false;
   }
   .jai-modal-card {
     width: 100%;
-    max-width: 560px;
+    max-width: 580px;
     max-height: 88vh;
     display: flex;
     flex-direction: column;
@@ -1032,8 +1045,8 @@ window.__customVrmActive = false;
   }
   .jai-textarea {
     width: 100%;
-    min-height: 140px;
-    margin: 10px 0;
+    min-height: 120px;
+    margin: 8px 0;
     padding: 10px;
     border-radius: 10px;
     border: 1px solid rgba(148, 163, 184, 0.3);
@@ -1044,14 +1057,15 @@ window.__customVrmActive = false;
     resize: vertical;
     box-sizing: border-box;
   }
-  #jai-session-list {
+  .jai-list-box {
     overflow-y: auto;
     margin-top: 10px;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    max-height: 320px;
   }
-  .jai-session-item {
+  .jai-list-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1062,7 +1076,7 @@ window.__customVrmActive = false;
     border: 1px solid rgba(148, 163, 184, 0.2);
     cursor: pointer;
   }
-  .jai-session-item:hover { border-color: #38bdf8; }
+  .jai-list-item:hover { border-color: #38bdf8; }
   .jai-msg-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1087,22 +1101,39 @@ window.__customVrmActive = false;
     background: #ffffff;
     margin-top: 10px;
   }
+  .jai-msg-dimmed { opacity: 0.22; transition: opacity 0.15s ease; }
 </style>
 
-<!-- Memory Modal -->
+<!-- Project & Memory Modal -->
 <div id="jai-memory-modal" class="jai-modal-backdrop">
   <div class="jai-modal-card">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="font-size:15px;">🧠 Persistent Memory & Pinned Context</strong>
+      <strong id="jai-mem-modal-title" style="font-size:15px;">🧠 Project Memory & Custom Instructions</strong>
       <button type="button" id="jai-mem-close" class="jai-btn">✕</button>
     </div>
-    <p style="font-size:12px;color:#94a3b8;margin:6px 0 0;">Saved permanently across sessions and injected into every prompt:</p>
-    <textarea id="jai-memory-text" class="jai-textarea" style="font-family:inherit;" placeholder="e.g., Call me Reema. Keep answers direct and technical."></textarea>
+    <p style="font-size:12px;color:#94a3b8;margin:6px 0 0;">Isolated per active Project Workspace so contexts never bleed across projects:</p>
+    <textarea id="jai-memory-text" class="jai-textarea" style="font-family:inherit;" placeholder="e.g., Keep answers technical and concise. Use Python 3 and clean ES modules."></textarea>
     <div id="jai-pinned-preview" style="font-size:11px;color:#7dd3fc;margin-bottom:8px;"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
-      <button type="button" id="jai-mem-clear" class="jai-btn">Clear All</button>
+      <button type="button" id="jai-mem-clear" class="jai-btn">Clear Project</button>
       <button type="button" id="jai-mem-save" class="jai-btn active">Save</button>
     </div>
+  </div>
+</div>
+
+<!-- Prompt Library Modal -->
+<div id="jai-prompts-modal" class="jai-modal-backdrop">
+  <div class="jai-modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:15px;">📚 Reusable Prompt Library</strong>
+      <button type="button" id="jai-prm-close" class="jai-btn">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px;">
+      <input type="text" id="jai-prm-title" placeholder="Template title..." style="flex:1;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#f8fafc;font-size:12px;" />
+      <button type="button" id="jai-prm-add" class="jai-btn active">+ Save Template</button>
+    </div>
+    <textarea id="jai-prm-body" class="jai-textarea" style="min-height:70px;font-family:inherit;" placeholder="Prompt template text (use [topic] or [code] as placeholders)..."></textarea>
+    <div id="jai-prompts-list" class="jai-list-box"></div>
   </div>
 </div>
 
@@ -1117,7 +1148,7 @@ window.__customVrmActive = false;
       </div>
     </div>
     <input type="text" id="jai-hist-search" placeholder="Search saved chats..." style="margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#f8fafc;font-size:13px;" />
-    <div id="jai-session-list"></div>
+    <div id="jai-session-list" class="jai-list-box"></div>
   </div>
 </div>
 
@@ -1243,34 +1274,55 @@ window.__customVrmActive = false;
     });
   }
 
-  // 3. State & Slash Commands
-  const MEM_KEY = 'jarvis_persistent_memory_v1';
-  const PIN_KEY = 'jarvis_pinned_context_v1';
+  // 3. Isolated Projects, Deep Research, Prompt Library, Auto-TTS, Slash Commands
+  const PROJ_KEY = 'jarvis_active_project_v1';
   const SESS_KEY = 'jarvis_chat_sessions_v1';
   const CANV_KEY = 'jarvis_canvas_draft_v1';
+  const PRM_KEY = 'jarvis_prompt_library_v1';
 
+  let activeProject = localStorage.getItem(PROJ_KEY) || 'general';
   let webSearchMode = false;
+  let deepResearchMode = false;
+  let autoTtsMode = false;
   let responseStyle = 'persona';
   let pendingImage = null;
   let pendingDoc = null;
   let lastUserPromptText = '';
   let activeAbortController = null;
+  let lastSpokenAssistantText = '';
+
+  const DEFAULT_PROMPTS = [
+    { title: '🔬 Deep Research Brief', body: 'Conduct a structured deep-research analysis on [topic]. Include: 1) Executive Summary, 2) Side-by-Side Comparison Table, 3) Pros/Cons & Edge Cases, and 4) Concrete Recommendation.' },
+    { title: '🛠️ Senior Code Audit', body: 'Audit this code for bugs, security risks, and performance bottlenecks, then provide the refactored production-ready version:\n\n[paste code]' },
+    { title: '📚 Active-Recall Study Guide', body: 'Break down [topic] into core mechanisms, key definitions, and 5 active-recall quiz questions with answers.' },
+    { title: '✨ Executive Rewrite', body: 'Rewrite the following text to be sharper, clearer, and high-impact while preserving every key fact:\n\n[paste text]' }
+  ];
 
   const SLASH_COMMANDS = [
     { cmd: '/canvas', desc: 'Open editable writing & code workspace', action: 'open_canvas' },
+    { cmd: '/prompts', desc: 'Open reusable prompt template library', action: 'open_prompts' },
+    { cmd: '/research', desc: 'Toggle Deep Research structured brief mode', action: 'toggle_research' },
     { cmd: '/summarize', desc: 'Summarize thread into key bullets', template: 'Summarize our conversation so far into clear, concise bullet points with key takeaways.' },
     { cmd: '/refactor', desc: 'Optimize & clean up code structure', template: 'Refactor the following code for clarity, performance, and best practices:\n\n' },
-    { cmd: '/rewrite', desc: 'Rewrite text with sharper tone', template: 'Rewrite the following text to be clearer, sharper, and more natural:\n\n' },
     { cmd: '/brainstorm', desc: 'Generate 10 creative angles/ideas', template: 'Brainstorm 10 creative, actionable ideas for: ' },
-    { cmd: '/explain', desc: 'Break down step-by-step simply', template: 'Explain this step-by-step in plain English with a concrete example: ' },
     { cmd: '/search', desc: 'Toggle live Web Search mode', action: 'toggle_web' }
   ];
 
-  function getSavedMemory() { return (localStorage.getItem(MEM_KEY) || '').trim(); }
+  function projMemKey() { return `jarvis_proj_mem_${activeProject}`; }
+  function projPinKey() { return `jarvis_proj_pin_${activeProject}`; }
+
+  function getSavedMemory() { return (localStorage.getItem(projMemKey()) || '').trim(); }
   function getPinnedContext() {
-    try { return JSON.parse(localStorage.getItem(PIN_KEY) || '[]'); } catch (_) { return []; }
+    try { return JSON.parse(localStorage.getItem(projPinKey()) || '[]'); } catch (_) { return []; }
   }
-  function setPinnedContext(arr) { localStorage.setItem(PIN_KEY, JSON.stringify(arr.slice(-6))); }
+  function setPinnedContext(arr) { localStorage.setItem(projPinKey(), JSON.stringify(arr.slice(-6))); }
+
+  function getPromptLibrary() {
+    try {
+      const custom = JSON.parse(localStorage.getItem(PRM_KEY) || '[]');
+      return [...custom, ...DEFAULT_PROMPTS];
+    } catch (_) { return DEFAULT_PROMPTS; }
+  }
 
   function renderContextChips() {
     const strip = document.getElementById('jai-context-strip');
@@ -1282,7 +1334,7 @@ window.__customVrmActive = false;
       chips.push(`<span class="jai-chip">📄 ${pendingDoc.name} (${kb}KB) <button type="button" data-clear="doc">✕</button></span>`);
     }
     const pins = getPinnedContext();
-    if (pins.length > 0) chips.push(`<span class="jai-chip">📌 ${pins.length} Pinned <button type="button" data-clear="pins">✕</button></span>`);
+    if (pins.length > 0) chips.push(`<span class="jai-chip">📌 ${pins.length} Pinned (${activeProject}) <button type="button" data-clear="pins">✕</button></span>`);
     strip.innerHTML = chips.join('');
     strip.style.display = chips.length > 0 ? 'flex' : 'none';
     strip.querySelectorAll('button[data-clear]').forEach((b) => {
@@ -1303,7 +1355,7 @@ window.__customVrmActive = false;
     if (msgs.length === 0) { strip.style.display = 'none'; return; }
     const suggestions = [
       { label: '🔍 Deep Dive', prompt: 'Go deeper into the technical details of your last answer.' },
-      { label: '💡 Concrete Example', prompt: 'Give me a real-world, step-by-step example of that.' },
+      { label: '📊 Comparison Table', prompt: 'Organize the key options or concepts from your last answer into a clear Markdown comparison table.' },
       { label: '✅ Action Checklist', prompt: 'Turn that into a short, actionable step-by-step checklist.' }
     ];
     strip.innerHTML = `<span style="font-size:11px;color:#94a3b8;">Next:</span>` + suggestions.map((s, i) =>
@@ -1330,6 +1382,19 @@ window.__customVrmActive = false;
     if (stopBtn) stopBtn.style.display = show ? 'inline-flex' : 'none';
   }
 
+  function speakLatestAssistantIfAuto() {
+    if (!autoTtsMode || !('speechSynthesis' in window)) return;
+    const msgs = document.querySelectorAll('[data-role="assistant"], .assistant, .bot-message');
+    if (msgs.length === 0) return;
+    const last = msgs[msgs.length - 1];
+    const clean = (last.innerText || '').replace(/(Copy|Copied!|Read|Stop|Pin|Pinned!|Canvas|Retry|Preview)/g, '').trim();
+    if (clean && clean !== lastSpokenAssistantText) {
+      lastSpokenAssistantText = clean;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
+    }
+  }
+
   const origFetch = window.fetch;
   window.fetch = async function(resource, init) {
     const url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
@@ -1342,10 +1407,12 @@ window.__customVrmActive = false;
       const mem = getSavedMemory();
       const pins = getPinnedContext();
 
-      if (mem) directives.push(`[Persistent Memory]: ${mem}`);
+      directives.push(`[Active Workspace Project]: ${activeProject.toUpperCase()}`);
+      if (mem) directives.push(`[Project Instructions & Memory]: ${mem}`);
       if (pins.length > 0) directives.push(`[Pinned Context]:\n- ${pins.join('\n- ')}`);
       if (STYLE_PROMPTS[responseStyle]) directives.push(STYLE_PROMPTS[responseStyle]);
-      if (webSearchMode) directives.push(`[Web Search Mode]: Prioritize current facts, verify details, and cite sources clearly.`);
+      if (webSearchMode) directives.push(`[Web Search Mode]: Prioritize current, verified facts and cite sources clearly.`);
+      if (deepResearchMode) directives.push(`[Deep Research Mode]: Produce an exhaustive, structured research brief with: 1) Executive Takeaways, 2) Comparative Analysis / Markdown Table, 3) Trade-offs & Edge Cases, and 4) Actionable Next Steps.`);
       if (pendingDoc) directives.push(`[Attached Document: ${pendingDoc.name}]\n\`\`\`\n${pendingDoc.text.slice(0, 14000)}\n\`\`\``);
       if (pendingImage) {
         payload.image = pendingImage.dataUrl;
@@ -1359,17 +1426,13 @@ window.__customVrmActive = false;
           lastUserPromptText = lastU.content;
           if (pendingImage) lastU.image = pendingImage.dataUrl;
         }
-        if (directives.length > 0) {
-          const block = directives.join('\n\n') + '\n\n';
-          const sysIdx = payload.messages.findIndex(m => m.role === 'system');
-          if (sysIdx !== -1) payload.messages[sysIdx].content = block + payload.messages[sysIdx].content;
-          else payload.messages.unshift({ role: 'system', content: block.trim() });
-        }
+        const block = directives.join('\n\n') + '\n\n';
+        const sysIdx = payload.messages.findIndex(m => m.role === 'system');
+        if (sysIdx !== -1) payload.messages[sysIdx].content = block + payload.messages[sysIdx].content;
+        else payload.messages.unshift({ role: 'system', content: block.trim() });
       } else if (typeof payload.message === 'string') {
         lastUserPromptText = payload.message;
-        if (directives.length > 0) {
-          payload.systemPrompt = (payload.systemPrompt ? payload.systemPrompt + '\n\n' : '') + directives.join('\n\n');
-        }
+        payload.systemPrompt = (payload.systemPrompt ? payload.systemPrompt + '\n\n' : '') + directives.join('\n\n');
       }
 
       activeAbortController = new AbortController();
@@ -1382,7 +1445,10 @@ window.__customVrmActive = false;
     setStopButtonVisible(true);
     try {
       const resp = await origFetch.call(this, resource, init);
-      setTimeout(renderFollowUpChips, 600);
+      setTimeout(() => {
+        renderFollowUpChips();
+        speakLatestAssistantIfAuto();
+      }, 900);
       return resp;
     } finally {
       setStopButtonVisible(false);
@@ -1392,6 +1458,16 @@ window.__customVrmActive = false;
 
   function findChatInput() {
     return document.querySelector('textarea, input[type="text"][placeholder*="Message" i], input[type="text"][placeholder*="Ask" i], input[type="text"]');
+  }
+
+  function updateTokenCounter(box) {
+    const badge = document.getElementById('jai-token-badge');
+    if (!badge || !box) return;
+    const text = (box.value || '').trim();
+    if (!text) { badge.textContent = '0 tok'; return; }
+    const words = text.split(/\s+/).length;
+    const estTokens = Math.ceil(text.length / 4);
+    badge.textContent = `${words}w • ~${estTokens} tok`;
   }
 
   function sendPromptText(text) {
@@ -1413,17 +1489,17 @@ window.__customVrmActive = false;
     if (msgs.length < 2) return;
     const entries = msgs.map((m) => ({
       role: m.getAttribute('data-role') || (m.className.includes('user') ? 'user' : 'assistant'),
-      text: (m.innerText || '').replace(/(Copy|Read|Pin|Retry|Edit|Preview)/g, '').trim()
+      text: (m.innerText || '').replace(/(Copy|Read|Pin|Retry|Edit|Canvas|Preview)/g, '').trim()
     })).filter(e => e.text);
     if (entries.length < 2) return;
 
-    const title = entries[0].text.slice(0, 48);
+    const title = `[${activeProject}] ` + entries[0].text.slice(0, 44);
     const sessions = getSessions();
     const existingIdx = sessions.findIndex(s => s.title === title);
     const record = { id: existingIdx !== -1 ? sessions[existingIdx].id : Date.now(), title, updatedAt: new Date().toLocaleString(), entries };
     if (existingIdx !== -1) sessions[existingIdx] = record;
     else sessions.unshift(record);
-    localStorage.setItem(SESS_KEY, JSON.stringify(sessions.slice(0, 25)));
+    localStorage.setItem(SESS_KEY, JSON.stringify(sessions.slice(0, 30)));
   }
   setInterval(saveCurrentSessionSnapshot, 5000);
 
@@ -1437,7 +1513,7 @@ window.__customVrmActive = false;
       return;
     }
     list.innerHTML = sessions.map((s) => `
-      <div class="jai-session-item" data-sid="${s.id}">
+      <div class="jai-list-item" data-sid="${s.id}">
         <div style="min-width:0;">
           <div style="font-size:13px;font-weight:600;color:#f1f5f9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.title}</div>
           <div style="font-size:11px;color:#94a3b8;">${s.entries.length} msgs • ${s.updatedAt}</div>
@@ -1446,7 +1522,7 @@ window.__customVrmActive = false;
       </div>
     `).join('');
 
-    list.querySelectorAll('.jai-session-item').forEach((row) => {
+    list.querySelectorAll('.jai-list-item').forEach((row) => {
       row.onclick = (ev) => {
         if (ev.target && ev.target.getAttribute('data-del-sid')) return;
         const sid = Number(row.getAttribute('data-sid'));
@@ -1469,6 +1545,33 @@ window.__customVrmActive = false;
     });
   }
 
+  function renderPromptLibraryList() {
+    const list = document.getElementById('jai-prompts-list');
+    if (!list) return;
+    const prompts = getPromptLibrary();
+    list.innerHTML = prompts.map((p, idx) => `
+      <div class="jai-list-item" data-pidx="${idx}">
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:600;color:#f1f5f9;">${p.title}</div>
+          <div style="font-size:11px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.body}</div>
+        </div>
+        <span class="jai-mini-btn">Use</span>
+      </div>
+    `).join('');
+    list.querySelectorAll('.jai-list-item').forEach((row) => {
+      row.onclick = () => {
+        const item = prompts[Number(row.getAttribute('data-pidx'))];
+        const box = findChatInput();
+        if (item && box) {
+          box.value = item.body;
+          box.dispatchEvent(new Event('input', { bubbles: true }));
+          document.getElementById('jai-prompts-modal').style.display = 'none';
+          box.focus();
+        }
+      };
+    });
+  }
+
   function openCanvasWithContent(initialText) {
     const editor = document.getElementById('jai-canvas-editor');
     editor.value = initialText !== undefined ? initialText : (localStorage.getItem(CANV_KEY) || '');
@@ -1482,6 +1585,10 @@ window.__customVrmActive = false;
     const formOrBar = input.closest('form') || input.parentElement;
     if (!formOrBar || !formOrBar.parentElement) return;
 
+    const findStrip = document.createElement('div');
+    findStrip.id = 'jai-find-strip';
+    findStrip.innerHTML = `<span style="font-size:12px;">🔎 Find in chat:</span><input type="text" id="jai-inchat-search" placeholder="Type keyword..." style="flex:1;padding:4px 8px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#f8fafc;font-size:12px;" /><button type="button" id="jai-find-close" class="jai-btn">✕</button>`;
+
     const followStrip = document.createElement('div');
     followStrip.id = 'jai-followup-strip';
 
@@ -1492,32 +1599,74 @@ window.__customVrmActive = false;
     bar.id = 'jarvis-ai-toolbar';
     bar.innerHTML = `
       <div id="jai-slash-menu"></div>
+      <select id="jai-project-select" class="jai-select" title="Isolated Project Workspace">
+        <option value="general">📁 General</option>
+        <option value="coding">💻 Coding</option>
+        <option value="study">📚 Study</option>
+        <option value="creative">🎨 Creative</option>
+      </select>
       <button type="button" id="jai-btn-hist" class="jai-btn" title="Saved Chats">🗂️ Chats</button>
-      <button type="button" id="jai-btn-canv" class="jai-btn" title="Editable Writing/Code Canvas">📝 Canvas</button>
+      <button type="button" id="jai-btn-prm" class="jai-btn" title="Prompt Templates">📚 Prompts</button>
+      <button type="button" id="jai-btn-canv" class="jai-btn" title="Editable Canvas">📝 Canvas</button>
+      <button type="button" id="jai-btn-res" class="jai-btn" title="Deep Research Structured Mode">🔬 Research</button>
       <button type="button" id="jai-btn-web" class="jai-btn" title="Web Search Mode">🌐 Web</button>
-      <button type="button" id="jai-btn-img" class="jai-btn" title="Attach Image">📎 Image</button>
-      <button type="button" id="jai-btn-doc" class="jai-btn" title="Attach Text/Code File">📄 Doc</button>
+      <button type="button" id="jai-btn-img" class="jai-btn" title="Attach Image">📎 Img</button>
+      <button type="button" id="jai-btn-doc" class="jai-btn" title="Attach File">📄 Doc</button>
       <button type="button" id="jai-btn-mic" class="jai-btn" title="Voice Input">🎤 Mic</button>
-      <button type="button" id="jai-btn-mem" class="jai-btn" title="Memory & Pinned Context">🧠 Memory</button>
-      <select id="jai-style-select" title="Response Style">
+      <button type="button" id="jai-btn-autotts" class="jai-btn" title="Hands-Free Auto Read Replies">🔊 Auto</button>
+      <button type="button" id="jai-btn-mem" class="jai-btn" title="Project Memory & Pins">🧠 Mem</button>
+      <select id="jai-style-select" class="jai-select" title="Response Style">
         <option value="persona">🎭 Persona</option>
         <option value="concise">⚡ Concise</option>
-        <option value="stepbystep">🪜 Step-by-Step</option>
-        <option value="codeonly">💻 Code Only</option>
+        <option value="stepbystep">🪜 Steps</option>
+        <option value="codeonly">💻 Code</option>
       </select>
-      <button type="button" id="jai-btn-exp" class="jai-btn" title="Export Chat (.md)">⬇️ Export</button>
+      <button type="button" id="jai-btn-find" class="jai-btn" title="Search Inside Thread">🔎</button>
+      <button type="button" id="jai-btn-exp" class="jai-btn" title="Export Chat (.md)">⬇️</button>
       <button type="button" id="jai-btn-stop" class="jai-btn danger" style="display:none;" title="Stop Generation">⏹ Stop</button>
+      <span id="jai-token-badge">0 tok</span>
     `;
 
+    formOrBar.parentElement.insertBefore(findStrip, formOrBar);
     formOrBar.parentElement.insertBefore(followStrip, formOrBar);
     formOrBar.parentElement.insertBefore(ctxStrip, formOrBar);
     formOrBar.parentElement.insertBefore(bar, formOrBar);
+
+    const projSelect = document.getElementById('jai-project-select');
+    projSelect.value = activeProject;
+    projSelect.onchange = (e) => {
+      activeProject = e.target.value;
+      localStorage.setItem(PROJ_KEY, activeProject);
+      renderContextChips();
+      const memBtn = document.getElementById('jai-btn-mem');
+      memBtn.classList.toggle('active', Boolean(getSavedMemory() || getPinnedContext().length));
+    };
+
     renderContextChips();
     renderFollowUpChips();
+    updateTokenCounter(input);
 
-    // Slash command listener on chat input
+    // In-chat search filter
+    document.getElementById('jai-btn-find').onclick = () => {
+      findStrip.style.display = findStrip.style.display === 'flex' ? 'none' : 'flex';
+      if (findStrip.style.display === 'flex') document.getElementById('jai-inchat-search').focus();
+    };
+    document.getElementById('jai-find-close').onclick = () => {
+      findStrip.style.display = 'none';
+      document.querySelectorAll('.jai-msg-dimmed').forEach(el => el.classList.remove('jai-msg-dimmed'));
+    };
+    document.getElementById('jai-inchat-search').oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('[data-role], .message, .chat-msg').forEach((m) => {
+        if (!q) m.classList.remove('jai-msg-dimmed');
+        else m.classList.toggle('jai-msg-dimmed', !(m.innerText || '').toLowerCase().includes(q));
+      });
+    };
+
+    // Slash command listener + live token counter
     const slashMenu = document.getElementById('jai-slash-menu');
     input.addEventListener('input', () => {
+      updateTokenCounter(input);
       const val = input.value;
       if (val.startsWith('/') && !val.includes(' ')) {
         const matches = SLASH_COMMANDS.filter(c => c.cmd.startsWith(val.toLowerCase()));
@@ -1530,16 +1679,11 @@ window.__customVrmActive = false;
             row.onclick = () => {
               const item = matches[Number(row.getAttribute('data-sidx'))];
               slashMenu.style.display = 'none';
-              if (item.action === 'open_canvas') {
-                input.value = '';
-                openCanvasWithContent();
-              } else if (item.action === 'toggle_web') {
-                input.value = '';
-                document.getElementById('jai-btn-web').click();
-              } else if (item.template) {
-                input.value = item.template;
-                input.focus();
-              }
+              if (item.action === 'open_canvas') { input.value = ''; openCanvasWithContent(); }
+              else if (item.action === 'open_prompts') { input.value = ''; renderPromptLibraryList(); document.getElementById('jai-prompts-modal').style.display = 'flex'; }
+              else if (item.action === 'toggle_research') { input.value = ''; document.getElementById('jai-btn-res').click(); }
+              else if (item.action === 'toggle_web') { input.value = ''; document.getElementById('jai-btn-web').click(); }
+              else if (item.template) { input.value = item.template; updateTokenCounter(input); input.focus(); }
             };
           });
           return;
@@ -1547,6 +1691,36 @@ window.__customVrmActive = false;
       }
       slashMenu.style.display = 'none';
     });
+
+    // Prompt Library modal
+    const prmModal = document.getElementById('jai-prompts-modal');
+    document.getElementById('jai-btn-prm').onclick = () => { renderPromptLibraryList(); prmModal.style.display = 'flex'; };
+    document.getElementById('jai-prm-close').onclick = () => { prmModal.style.display = 'none'; };
+    document.getElementById('jai-prm-add').onclick = () => {
+      const title = document.getElementById('jai-prm-title').value.trim();
+      const body = document.getElementById('jai-prm-body').value.trim();
+      if (!title || !body) return;
+      const custom = JSON.parse(localStorage.getItem(PRM_KEY) || '[]');
+      custom.unshift({ title, body });
+      localStorage.setItem(PRM_KEY, JSON.stringify(custom.slice(0, 30)));
+      document.getElementById('jai-prm-title').value = '';
+      document.getElementById('jai-prm-body').value = '';
+      renderPromptLibraryList();
+    };
+
+    // Deep Research & Auto-TTS toggles
+    const resBtn = document.getElementById('jai-btn-res');
+    resBtn.onclick = () => {
+      deepResearchMode = !deepResearchMode;
+      resBtn.classList.toggle('research-active', deepResearchMode);
+    };
+
+    const autoTtsBtn = document.getElementById('jai-btn-autotts');
+    autoTtsBtn.onclick = () => {
+      autoTtsMode = !autoTtsMode;
+      autoTtsBtn.classList.toggle('active', autoTtsMode);
+      if (!autoTtsMode && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    };
 
     // Stop button
     document.getElementById('jai-btn-stop').onclick = () => {
@@ -1652,21 +1826,22 @@ window.__customVrmActive = false;
       };
     }
 
-    // Memory & Pinned Modal
+    // Project Memory & Pinned Modal
     const memModal = document.getElementById('jai-memory-modal');
     const memText = document.getElementById('jai-memory-text');
     const memBtn = document.getElementById('jai-btn-mem');
     if (getSavedMemory() || getPinnedContext().length > 0) memBtn.classList.add('active');
 
     memBtn.onclick = () => {
+      document.getElementById('jai-mem-modal-title').textContent = `🧠 Project Memory (${activeProject.toUpperCase()})`;
       memText.value = getSavedMemory();
       const pins = getPinnedContext();
-      document.getElementById('jai-pinned-preview').textContent = pins.length ? `📌 Pinned messages active: ${pins.length}` : 'No pinned messages yet.';
+      document.getElementById('jai-pinned-preview').textContent = pins.length ? `📌 Pinned in ${activeProject}: ${pins.length}` : 'No pinned messages in this project.';
       memModal.style.display = 'flex';
     };
     document.getElementById('jai-mem-close').onclick = () => { memModal.style.display = 'none'; };
     document.getElementById('jai-mem-clear').onclick = () => {
-      localStorage.removeItem(MEM_KEY);
+      localStorage.removeItem(projMemKey());
       setPinnedContext([]);
       memText.value = '';
       memBtn.classList.remove('active');
@@ -1674,8 +1849,8 @@ window.__customVrmActive = false;
     };
     document.getElementById('jai-mem-save').onclick = () => {
       const val = memText.value.trim();
-      if (val) localStorage.setItem(MEM_KEY, val);
-      else localStorage.removeItem(MEM_KEY);
+      if (val) localStorage.setItem(projMemKey(), val);
+      else localStorage.removeItem(projMemKey());
       memBtn.classList.toggle('active', Boolean(val || getPinnedContext().length));
       memModal.style.display = 'none';
     };
@@ -1683,7 +1858,7 @@ window.__customVrmActive = false;
     // Export Markdown
     document.getElementById('jai-btn-exp').onclick = () => {
       const blocks = Array.from(document.querySelectorAll('[data-role], .message, .chat-msg'));
-      const lines = ['# Chat Export (' + new Date().toLocaleString() + ')\n'];
+      const lines = [`# Chat Export [${activeProject.toUpperCase()}] (${new Date().toLocaleString()})\n`];
       blocks.forEach((b) => {
         const role = b.getAttribute('data-role') || (b.className.includes('user') ? 'User' : 'Assistant');
         const txt = (b.innerText || '').replace(/(Copy|Read|Pin|Retry|Edit|Canvas|Preview)/g, '').trim();
@@ -1692,12 +1867,12 @@ window.__customVrmActive = false;
       const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `chat-export-${Date.now()}.md`;
+      a.download = `chat-${activeProject}-${Date.now()}.md`;
       a.click();
     };
   }
 
-  // 4. Per-Message Actions (Copy, Read, Pin, Retry, Open in Canvas, Edit User Message) + Code Artifact Preview
+  // 4. Per-Message Actions + Code Artifact Preview
   function enhanceMessages() {
     document.getElementById('jai-art-close').onclick = () => {
       document.getElementById('jai-artifact-modal').style.display = 'none';
@@ -1743,7 +1918,6 @@ window.__customVrmActive = false;
       pre.parentElement.insertBefore(bar, pre);
     });
 
-    // User messages: Edit & Resend
     document.querySelectorAll('[data-role="user"], .user-message, .message.user').forEach((msg) => {
       if (msg.querySelector('.jai-user-actions')) return;
       const raw = (msg.innerText || '').trim();
@@ -1766,7 +1940,6 @@ window.__customVrmActive = false;
       msg.appendChild(bar);
     });
 
-    // Assistant messages: Copy, Read, Pin, Canvas, Retry
     document.querySelectorAll('[data-role="assistant"], .assistant, .bot-message').forEach((msg) => {
       if (msg.querySelector('.jai-msg-actions')) return;
       const rawText = (msg.innerText || '').trim();
@@ -1850,7 +2023,7 @@ window.__customVrmActive = false;
   else boot();
 })();
 </script>
-<!-- /JARVIS_PRO_AI_SUITE_V3 -->
+<!-- /JARVIS_PRO_AI_SUITE_V4 -->
 
 </body>
 </html></textarea>
