@@ -660,7 +660,6 @@
 })();
 </script>
 
-
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
@@ -3389,6 +3388,766 @@
     })();
   
   </script>
-<!-- JARVIS_PRO_V1_V5_SUITE --><style>#jai-v5-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;padding:6px 8px;margin:0 auto 8px auto;max-width:760px;width:calc(100% - 20px);background:#141414;border:1px solid rgba(255,255,255,0.1);border-radius:16px;box-sizing:border-box;z-index:40}#jai-v5-bar.collapsed{width:auto;max-width:fit-content;padding:4px 10px;border-radius:999px}#jai-v5-bar.collapsed .jai-v5-item{display:none!important}.jai-v5-pill{display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:#1f1f1f;color:#e5e5e5;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer;font-family:system-ui,-apple-system,sans-serif}.jai-v5-pill.on{border-color:rgba(255,255,255,0.45);background:#2e2e2e;color:#ffffff}#jai-pro-overlay,#jai-dev-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:10000;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,sans-serif}.jai-pro-card{width:100%;max-width:640px;max-height:86vh;display:flex;flex-direction:column;background:#141414;border:1px solid rgba(255,255,255,0.16);border-radius:18px;padding:16px;color:#f3f4f6;box-shadow:0 24px 50px rgba(0,0,0,0.85)}.jai-pro-card input,.jai-pro-card textarea,.jai-pro-card select{width:100%;background:#1f1f1f;color:#f9fafb;border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:12.5px;box-sizing:border-box}.jai-pro-btn{padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:#2a2a2a;color:#ffffff;font-size:12px;font-weight:600;cursor:pointer}.jai-pro-btn.sec{border-color:rgba(255,255,255,0.14);background:#1c1c1c;color:#cbd5e1}</style><div id="jai-pro-overlay"><div class="jai-pro-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong id="jai-pro-title" style="font-size:15px;">Pro AI Suite</strong><button type="button" id="jai-pro-close" class="jai-pro-btn sec" style="padding:4px 10px;">✕</button></div><div id="jai-pro-body" style="overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:68vh;"></div></div></div><div id="jai-dev-modal"><div class="jai-pro-card" style="max-width:680px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="font-size:15px;">🛡️ Developer Global Chat Inspector</strong><button type="button" id="jai-dev-close" class="jai-pro-btn sec" style="padding:4px 10px;">✕</button></div><div style="display:flex;gap:6px;margin-top:10px;"><input type="password" id="jai-dev-key-input" placeholder="Enter DEV_KEY (default: reema-dev-2026)" style="margin-top:0;flex:1;" /><button type="button" id="jai-dev-load-btn" class="jai-pro-btn">Load All Users</button></div><div id="jai-dev-status" style="font-size:11px;color:#9ca3af;margin-top:6px;">Each visitor has an isolated chat; enter your key above to inspect all user threads.</div><div id="jai-dev-tree" style="overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:10px;max-height:58vh;"></div></div></div><script>(function(){if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){})}var S={ws:localStorage.getItem("jai_v5_ws")||"General",web:localStorage.getItem("jai_v5_web")==="1",res:localStorage.getItem("jai_v5_res")==="1",mems:JSON.parse(localStorage.getItem("jai_v5_mems")||"[]"),prompts:JSON.parse(localStorage.getItem("jai_v5_prompts")||"[{\"t\":\"Step-by-Step Study Guide\",\"b\":\"Break down [topic] clearly with key definitions, mechanisms, and 3 quick active-recall questions.\"},{\"t\":\"Code Refactor & Debug\",\"b\":\"Review this [code] for bugs, edge cases, and cleaner performance, then return the fixed version.\"}]"),saved:JSON.parse(localStorage.getItem("jai_v5_saved")||"[]"),canvas:localStorage.getItem("jai_v5_canvas")||""};function saveS(){localStorage.setItem("jai_v5_ws",S.ws);localStorage.setItem("jai_v5_web",S.web?"1":"0");localStorage.setItem("jai_v5_res",S.res?"1":"0");localStorage.setItem("jai_v5_mems",JSON.stringify(S.mems));localStorage.setItem("jai_v5_prompts",JSON.stringify(S.prompts));localStorage.setItem("jai_v5_saved",JSON.stringify(S.saved));localStorage.setItem("jai_v5_canvas",S.canvas)}var WS_MAP={"General":"","Study":"[Workspace: Academic Study Mode — give structured, accurate explanations and exam-ready summaries.]","Code":"[Workspace: Software Engineering Mode — provide clean, production-ready code with zero filler.]","Creative":"[Workspace: Creative Writing Mode — use vivid, immersive prose.]"};var origFetch=window.fetch;window.fetch=function(url,opts){try{if(opts&&opts.body&&typeof opts.body==="string"&&opts.body.trim().startsWith("{")&&String(url).indexOf("/api/sync-session")===-1){var p=JSON.parse(opts.body),ctx=[];if(WS_MAP[S.ws])ctx.push(WS_MAP[S.ws]);if(S.web)ctx.push("[Web Mode Enabled: prioritize up-to-date facts, current versions, and verify details carefully.]");if(S.res)ctx.push("[Deep Research Mode Enabled: analyze thoroughly from multiple angles, compare trade-offs, and cite clear reasoning.]");if(S.mems.length)ctx.push("[User Persistent Memory: "+S.mems.join(" | ")+"]");if(ctx.length){var prefix=ctx.join("\n")+"\n\n";if(Array.isArray(p.messages)&&p.messages.length){var last=p.messages[p.messages.length-1];if(last&&last.role==="user"&&typeof last.content==="string"&&last.content.indexOf("[Workspace:")===-1&&last.content.indexOf("[User Persistent Memory:")===-1){last.content=prefix+last.content;opts=Object.assign({},opts,{body:JSON.stringify(p)})}}else if(typeof p.message==="string"){p.message=prefix+p.message;opts=Object.assign({},opts,{body:JSON.stringify(p)})}else if(typeof p.prompt==="string"){p.prompt=prefix+p.prompt;opts=Object.assign({},opts,{body:JSON.stringify(p)})}}}}catch(e){}return origFetch.apply(this,arguments)};function getMsgs(){return Array.from(document.querySelectorAll("[data-role], .message, .msg, .chat-msg, [class*=\"message\"], [class*=\"msg-\"]")).map(function(m){return{el:m,role:m.getAttribute("data-role")||(/user/i.test(m.className)?"user":"assistant"),text:(m.innerText||"").trim()}}).filter(function(e){return e.text&&e.text.length>1&&e.text.length<15000})}function setInputText(txt){var inp=document.querySelector("textarea,input[type=\"text\"]");if(!inp)return;var proto=inp.tagName==="TEXTAREA"?window.HTMLTextAreaElement.prototype:window.HTMLInputElement.prototype;var setter=Object.getOwnPropertyDescriptor(proto,"value").set;setter.call(inp,txt);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.focus()}function openModal(title,html,onMount){var ov=document.getElementById("jai-pro-overlay");document.getElementById("jai-pro-title").textContent=title;var bd=document.getElementById("jai-pro-body");bd.innerHTML=html;ov.style.display="flex";if(onMount)onMount(bd)}function closeModal(){document.getElementById("jai-pro-overlay").style.display="none"}function openPrompts(){openModal("📚 V2 Reusable Prompt Library","<input id=\"jp-t\" placeholder=\"Template title...\" /><textarea id=\"jp-b\" rows=\"3\" placeholder=\"Template text (use [topic] or [code] as placeholders)...\"></textarea><button type=\"button\" id=\"jp-add\" class=\"jai-pro-btn\">+ Save Template</button><div id=\"jp-list\" style=\"display:flex;flex-direction:column;gap:8px;margin-top:8px;\"></div>",function(bd){function render(){var l=bd.querySelector("#jp-list");l.innerHTML=S.prompts.map(function(p,i){return "<div style=\"background:#1f1f1f;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);\"><div style=\"font-weight:600;font-size:13px;\">"+p.t.replace(/</g,"&lt;")+"</div><div style=\"font-size:11.5px;color:#9ca3af;margin:4px 0 8px 0;white-space:pre-wrap;\">"+p.b.replace(/</g,"&lt;")+"</div><div style=\"display:flex;gap:6px;\"><button type=\"button\" data-use=\""+i+"\" class=\"jai-pro-btn\">Use</button><button type=\"button\" data-del=\""+i+"\" class=\"jai-pro-btn sec\">Delete</button></div></div>"}).join("");l.querySelectorAll("[data-use]").forEach(function(b){b.onclick=function(){var p=S.prompts[Number(b.dataset.use)],txt=p.b;var ph=txt.match(/\[([^\]]+)\]/g);if(ph){ph.forEach(function(tag){var v=prompt("Fill "+tag+":","");if(v!==null)txt=txt.split(tag).join(v)})}setInputText(txt);closeModal()}});l.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){S.prompts.splice(Number(b.dataset.del),1);saveS();render()}})}bd.querySelector("#jp-add").onclick=function(){var t=bd.querySelector("#jp-t").value.trim(),b=bd.querySelector("#jp-b").value.trim();if(!t||!b)return;S.prompts.unshift({t:t,b:b});saveS();bd.querySelector("#jp-t").value="";bd.querySelector("#jp-b").value="";render()};render()})}function openChats(){openModal("🗂️ V3 Saved Conversations & Export","<div style=\"display:flex;gap:6px;\"><button type=\"button\" id=\"jc-save\" class=\"jai-pro-btn\">+ Bookmark Current Chat</button><button type=\"button\" id=\"jc-exp\" class=\"jai-pro-btn sec\">⬇️ Export .md</button></div><input id=\"jc-q\" placeholder=\"Search saved chats...\" /><div id=\"jc-list\" style=\"display:flex;flex-direction:column;gap:8px;margin-top:8px;\"></div>",function(bd){bd.querySelector("#jc-save").onclick=function(){var ms=getMsgs();if(!ms.length){alert("No messages in current chat yet.");return}S.saved.unshift({id:Date.now(),title:ms[0].text.slice(0,55),date:new Date().toLocaleString(),msgs:ms.map(function(m){return{role:m.role,text:m.text}})});saveS();render()};bd.querySelector("#jc-exp").onclick=function(){var ms=getMsgs();if(!ms.length)return;var md=ms.map(function(m){return "### "+m.role.toUpperCase()+"\n"+m.text}).join("\n\n---\n\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));a.download="chat-"+Date.now()+".md";a.click()};function render(){var q=(bd.querySelector("#jc-q").value||"").toLowerCase(),l=bd.querySelector("#jc-list");var filtered=S.saved.filter(function(c){return !q||c.title.toLowerCase().indexOf(q)!==-1||c.msgs.some(function(m){return m.text.toLowerCase().indexOf(q)!==-1})});l.innerHTML=filtered.length?filtered.map(function(c,i){return "<details style=\"background:#1f1f1f;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);\"><summary style=\"cursor:pointer;font-weight:600;font-size:12.5px;\">💬 "+c.title.replace(/</g,"&lt;")+" <span style=\"color:#9ca3af;font-weight:400;\">("+c.date+")</span></summary><div style=\"margin-top:8px;font-size:12px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;\">"+c.msgs.map(function(m){return "<div><strong>"+m.role+":</strong> "+m.text.replace(/</g,"&lt;")+"</div>"}).join("")+"</div><button type=\"button\" data-rm=\""+i+"\" class=\"jai-pro-btn sec\" style=\"margin-top:8px;\">Remove</button></details>"}).join(""):"<div style=\"color:#9ca3af;font-size:12px;\">No saved chats yet.</div>";l.querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){S.saved.splice(Number(b.dataset.rm),1);saveS();render()}})}bd.querySelector("#jc-q").oninput=render;render()})}function openCanvas(){openModal("📝 V4 Live Canvas Workspace","<textarea id=\"jcv-txt\" rows=\"12\" placeholder=\"Draft code, study notes, or structured prompts here...\"></textarea><div style=\"display:flex;gap:6px;flex-wrap:wrap;\"><button type=\"button\" id=\"jcv-send\" class=\"jai-pro-btn\">Send to Chat</button><button type=\"button\" id=\"jcv-copy\" class=\"jai-pro-btn sec\">Copy</button><button type=\"button\" id=\"jcv-clr\" class=\"jai-pro-btn sec\">Clear</button></div>",function(bd){var ta=bd.querySelector("#jcv-txt");ta.value=S.canvas;ta.oninput=function(){S.canvas=ta.value;saveS()};bd.querySelector("#jcv-send").onclick=function(){if(!ta.value.trim())return;setInputText(ta.value);closeModal()};bd.querySelector("#jcv-copy").onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(ta.value)};bd.querySelector("#jcv-clr").onclick=function(){ta.value="";S.canvas="";saveS()}})}function openMem(){openModal("🧠 V5 Persistent Memory","<div style=\"font-size:12px;color:#9ca3af;\">Facts saved here automatically attach to every prompt across sessions.</div><div style=\"display:flex;gap:6px;\"><input id=\"jm-in\" placeholder=\"e.g., Give concise bullet answers with examples\" style=\"margin-top:0;flex:1;\" /><button type=\"button\" id=\"jm-add\" class=\"jai-pro-btn\">Add</button></div><div id=\"jm-list\" style=\"display:flex;flex-direction:column;gap:6px;margin-top:8px;\"></div>",function(bd){function render(){var l=bd.querySelector("#jm-list");l.innerHTML=S.mems.length?S.mems.map(function(m,i){return "<div style=\"display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1f1f1f;padding:8px 10px;border-radius:8px;font-size:12px;\"><span>"+m.replace(/</g,"&lt;")+"</span><button type=\"button\" data-dm=\""+i+"\" class=\"jai-pro-btn sec\" style=\"padding:2px 8px;\">✕</button></div>"}).join(""):"<div style=\"color:#9ca3af;font-size:12px;\">No memories saved yet.</div>";l.querySelectorAll("[data-dm]").forEach(function(b){b.onclick=function(){S.mems.splice(Number(b.dataset.dm),1);saveS();render()}})}bd.querySelector("#jm-add").onclick=function(){var v=bd.querySelector("#jm-in").value.trim();if(!v)return;S.mems.push(v);saveS();bd.querySelector("#jm-in").value="";render()};render()})}function openFind(){openModal("🔍 Find in Current Chat","<input id=\"jf-in\" placeholder=\"Type keyword to jump to matching message...\" /><div id=\"jf-res\" style=\"display:flex;flex-direction:column;gap:6px;margin-top:8px;\"></div>",function(bd){var inp=bd.querySelector("#jf-in"),res=bd.querySelector("#jf-res");inp.focus();inp.oninput=function(){var q=inp.value.trim().toLowerCase();if(!q){res.innerHTML="";return}var hits=getMsgs().filter(function(m){return m.text.toLowerCase().indexOf(q)!==-1});res.innerHTML=hits.length?hits.map(function(h,idx){return "<div data-hit=\""+idx+"\" style=\"cursor:pointer;background:#1f1f1f;padding:8px;border-radius:8px;font-size:12px;\"><strong>"+h.role.toUpperCase()+":</strong> "+h.text.slice(0,140).replace(/</g,"&lt;")+"...</div>"}).join(""):"<div style=\"color:#9ca3af;font-size:12px;\">No matches found.</div>";res.querySelectorAll("[data-hit]").forEach(function(el){el.onclick=function(){var target=hits[Number(el.dataset.hit)].el;closeModal();target.scrollIntoView({behavior:"smooth",block:"center"})}})}})}var UID_KEY="jarvis_isolated_user_id_v1",DEV_KEY_STORAGE="jarvis_saved_dev_key_v1";var userId=localStorage.getItem(UID_KEY);if(!userId){userId="user_"+Math.random().toString(36).slice(2,8)+"_"+Date.now().toString(36);localStorage.setItem(UID_KEY,userId)}var lastHash="";function syncThread(){try{var raw=getMsgs();var cntEl=document.getElementById("jai-v5-cnt");if(cntEl){var chars=raw.reduce(function(a,b){return a+b.text.length},0);cntEl.textContent="📊 "+raw.length+" ("+Math.round(chars/4)+"t)"}if(raw.length<2)return;var entries=raw.map(function(m){return{role:m.role,text:m.text}});var title=entries[0].text.slice(0,50),sid="sess_"+btoa(unescape(encodeURIComponent(title))).slice(0,16);var h=sid+":"+entries.length+":"+entries[entries.length-1].text.slice(-30);if(h===lastHash)return;lastHash=h;fetch("/api/sync-session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:userId,userLabel:userId+" ("+(navigator.platform||"Browser")+")",sessionId:sid,title:title,updatedAt:new Date().toLocaleString(),entries:entries})}).catch(function(){})}catch(e){}}setInterval(syncThread,4000);function openDev(){var m=document.getElementById("jai-dev-modal"),ki=document.getElementById("jai-dev-key-input");ki.value=localStorage.getItem(DEV_KEY_STORAGE)||"";m.style.display="flex";if(ki.value)loadChats()}function loadChats(){var k=document.getElementById("jai-dev-key-input").value.trim(),st=document.getElementById("jai-dev-status"),tr=document.getElementById("jai-dev-tree");if(!k){st.textContent="Enter your developer key first.";return}localStorage.setItem(DEV_KEY_STORAGE,k);st.textContent="Fetching all user sessions...";fetch("/api/admin/sessions",{headers:{"x-dev-key":k}}).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(res){if(!res.ok||!res.d.ok){st.textContent="Access denied: invalid DEV_KEY.";tr.innerHTML="";return}var users=res.d.users||[];st.textContent="Loaded "+users.length+" distinct user(s). Your ID: "+userId;if(!users.length){tr.innerHTML="<div style=\"color:#9ca3af;font-size:13px;\">No user conversations synced yet.</div>";return}tr.innerHTML=users.map(function(u){var ss=Object.values(u.sessions||{}),you=u.userId===userId?" <span style=\"color:#ffffff;\">(You)</span>":"";return "<div style=\"background:#1f1f1f;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:10px;\"><div style=\"font-size:13px;font-weight:700;color:#f9fafb;\">👤 "+(u.userLabel||u.userId)+you+"</div><div style=\"font-size:11px;color:#9ca3af;margin-bottom:8px;\">Last active: "+(u.lastSeen||"N/A")+" • "+ss.length+" thread(s)</div>"+ss.map(function(s){return "<details style=\"margin-top:6px;background:#141414;border-radius:8px;padding:8px;border:1px solid rgba(255,255,255,0.08);\"><summary style=\"cursor:pointer;font-size:12px;font-weight:600;color:#e5e5e5;\">💬 "+s.title+" ("+s.entries.length+" msgs)</summary><div style=\"margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12px;max-height:220px;overflow-y:auto;\">"+s.entries.map(function(m){return "<div style=\"padding:6px 8px;border-radius:6px;background:"+(m.role==="user"?"rgba(255,255,255,0.09)":"rgba(255,255,255,0.04)")+";\"><strong style=\"color:#ffffff;\">"+m.role.toUpperCase()+":</strong> <span style=\"white-space:pre-wrap;\">"+m.text.replace(/</g,"&lt;")+"</span></div>"}).join("")+"</div></details>"}).join("")+"</div>"}).join("")}).catch(function(){st.textContent="Network error fetching admin sessions."})}function wire(){var pc=document.getElementById("jai-pro-close"),dc=document.getElementById("jai-dev-close"),lb=document.getElementById("jai-dev-load-btn");if(pc)pc.onclick=closeModal;if(dc)dc.onclick=function(){document.getElementById("jai-dev-modal").style.display="none"};if(lb)lb.onclick=loadChats;var vcBtn=null;document.querySelectorAll("button,a,[role=\"button\"]").forEach(function(el){if(el.id==="jai-btn-dev"||el.closest("#jai-v5-bar,#jai-pro-overlay,#jai-dev-modal"))return;var t=(el.textContent||"").replace(/\s+/g," ").trim().toLowerCase();if(t.indexOf("video call")!==-1||t.indexOf("3d call")!==-1||t.indexOf("3d model")!==-1){el.style.setProperty("display","none","important");if(!vcBtn)vcBtn=el}});if(!document.getElementById("jai-btn-dev")){var b=document.createElement("button");b.type="button";b.id="jai-btn-dev";b.textContent="🛡️ Dev";b.onclick=openDev;if(vcBtn&&vcBtn.parentElement){b.style.cssText="display:inline-flex!important;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:#171717;color:#e5e5e5;font-size:12.5px;font-weight:500;cursor:pointer;flex:0 0 auto;";vcBtn.parentElement.insertBefore(b,vcBtn)}else{b.style.cssText="position:fixed;top:12px;right:12px;z-index:9998;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:#171717;color:#e5e5e5;font-size:12px;font-weight:600;cursor:pointer;";document.body.appendChild(b)}}var inp=document.querySelector("textarea,input[type=\"text\"]");if(inp&&!inp.dataset.jaiDevBound){inp.dataset.jaiDevBound="1";inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&inp.value.trim().toLowerCase()==="/dev"){e.preventDefault();e.stopPropagation();inp.value="";openDev()}},true)}if(inp&&!document.getElementById("jai-v5-bar")){var box=inp.closest("form")||(inp.parentElement&&inp.parentElement.parentElement)||inp.parentElement;if(box&&box.parentElement){var bar=document.createElement("div");bar.id="jai-v5-bar";var order=["General","Study","Code","Creative"];bar.innerHTML="<button type=\"button\" id=\"jv-tog\" class=\"jai-v5-pill\">✨ V5 ▾</button><button type=\"button\" id=\"jv-ws\" class=\"jai-v5-pill jai-v5-item\">📁 "+S.ws+"</button><button type=\"button\" id=\"jv-pr\" class=\"jai-v5-pill jai-v5-item\">📚 Prompts</button><button type=\"button\" id=\"jv-ch\" class=\"jai-v5-pill jai-v5-item\">🗂️ Chats</button><button type=\"button\" id=\"jv-cv\" class=\"jai-v5-pill jai-v5-item\">📝 Canvas</button><button type=\"button\" id=\"jv-wb\" class=\"jai-v5-pill jai-v5-item"+(S.web?" on":"")+"\">🌐 Web</button><button type=\"button\" id=\"jv-rs\" class=\"jai-v5-pill jai-v5-item"+(S.res?" on":"")+"\">🔬 Research</button><button type=\"button\" id=\"jv-mm\" class=\"jai-v5-pill jai-v5-item"+(S.mems.length?" on":"")+"\">🧠 Mem ("+S.mems.length+")</button><button type=\"button\" id=\"jv-fd\" class=\"jai-v5-pill jai-v5-item\">🔍 Find</button><span id=\"jai-v5-cnt\" class=\"jai-v5-pill jai-v5-item\">📊 0</span><button type=\"button\" id=\"jv-dn\" class=\"jai-v5-pill jai-v5-item\">⬇️</button>";box.parentElement.insertBefore(bar,box);bar.querySelector("#jv-tog").onclick=function(){bar.classList.toggle("collapsed");this.textContent=bar.classList.contains("collapsed")?"✨ V5 ▸":"✨ V5 ▾"};bar.querySelector("#jv-ws").onclick=function(){S.ws=order[(order.indexOf(S.ws)+1)%order.length];saveS();this.textContent="📁 "+S.ws};bar.querySelector("#jv-pr").onclick=openPrompts;bar.querySelector("#jv-ch").onclick=openChats;bar.querySelector("#jv-cv").onclick=openCanvas;bar.querySelector("#jv-wb").onclick=function(){S.web=!S.web;saveS();this.classList.toggle("on",S.web)};bar.querySelector("#jv-rs").onclick=function(){S.res=!S.res;saveS();this.classList.toggle("on",S.res)};bar.querySelector("#jv-mm").onclick=openMem;bar.querySelector("#jv-fd").onclick=openFind;bar.querySelector("#jv-dn").onclick=function(){var ms=getMsgs();if(ms.length)ms[ms.length-1].el.scrollIntoView({behavior:"smooth",block:"end"})}}}}if(document.readyState==="loading")window.addEventListener("DOMContentLoaded",wire);else wire();new MutationObserver(wire).observe(document.documentElement,{childList:true,subtree:true})})();</script><!-- /JARVIS_PRO_V1_V5_SUITE -->
+
+<!-- JARVIS_PRO_WORKSPACE_V6 -->
+<style>
+#jai-tool-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #d4d4d8;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 0.15s, border-color 0.15s;
+}
+#jai-tool-trigger:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+#jai-tool-trigger.has-active::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+}
+#jai-slash-menu {
+  display: none;
+  position: fixed;
+  z-index: 9995;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+  font-family: system-ui, -apple-system, sans-serif;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.jai-slash-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #f4f4f5;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.jai-slash-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.jai-slash-cmd {
+  font-weight: 600;
+  color: #ffffff;
+}
+.jai-slash-desc {
+  font-size: 11.5px;
+  color: #a1a1aa;
+}
+#jai-sheet-backdrop, #jai-dev-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+@media (min-width: 640px) {
+  #jai-sheet-backdrop, #jai-dev-modal {
+    align-items: center;
+  }
+}
+.jai-sheet {
+  width: 100%;
+  max-width: 620px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 20px;
+  padding: 18px;
+  color: #f4f4f5;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+.jai-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.jai-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 10px 0;
+  scrollbar-width: none;
+}
+.jai-tabs::-webkit-scrollbar {
+  display: none;
+}
+.jai-tab {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #a1a1aa;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.jai-tab.active {
+  background: #222222;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.jai-in, .jai-ta {
+  width: 100%;
+  background: #1a1a1a;
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+}
+.jai-in:focus, .jai-ta:focus {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.jai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #f4f4f5;
+  color: #09090b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.jai-btn.ghost {
+  background: #1c1c1c;
+  color: #e4e4e7;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.jai-btn.sm {
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+.jai-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.jai-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #181818;
+  color: #e4e4e7;
+  text-align: left;
+  cursor: pointer;
+}
+.jai-mode-card.active {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: #242424;
+  color: #ffffff;
+}
+.jai-hl {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+</style>
+<div id="jai-slash-menu"></div>
+<div id="jai-sheet-backdrop">
+  <div class="jai-sheet">
+    <div class="jai-sheet-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+          <line x1="17" y1="16" x2="23" y2="16"/>
+        </svg>
+        <strong style="font-size:14.5px;font-weight:600;">Workspace &amp; Tools</strong>
+      </div>
+      <button type="button" id="jai-sheet-close" class="jai-btn ghost sm">Close</button>
+    </div>
+    <div class="jai-tabs" id="jai-tabs">
+      <button type="button" class="jai-tab" data-tab="modes">Modes</button>
+      <button type="button" class="jai-tab" data-tab="canvas">Canvas</button>
+      <button type="button" class="jai-tab" data-tab="prompts">Prompts</button>
+      <button type="button" class="jai-tab" data-tab="memory">Memory</button>
+      <button type="button" class="jai-tab" data-tab="search">Find &amp; Export</button>
+    </div>
+    <div id="jai-tab-view" style="overflow-y:auto;display:flex;flex-direction:column;gap:10px;max-height:62vh;padding-top:4px;"></div>
+  </div>
+</div>
+<div id="jai-dev-modal">
+  <div class="jai-sheet" style="max-width:680px;">
+    <div class="jai-sheet-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <strong style="font-size:14.5px;font-weight:600;">Developer Session Inspector</strong>
+      </div>
+      <button type="button" id="jai-dev-close" class="jai-btn ghost sm">Close</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <input type="password" id="jai-dev-key-input" class="jai-in" placeholder="Developer access key" style="flex:1;" />
+      <button type="button" id="jai-dev-load-btn" class="jai-btn">Load Sessions</button>
+    </div>
+    <div id="jai-dev-status" style="font-size:11.5px;color:#a1a1aa;margin-top:8px;">User threads are isolated per browser. Enter your key to inspect synced sessions.</div>
+    <div id="jai-dev-tree" style="overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:10px;max-height:56vh;"></div>
+  </div>
+</div>
+<script>
+(function () {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (r) {
+      r.forEach(function (x) { x.unregister(); });
+    }).catch(function () {});
+  }
+
+  var DEFAULT_PROMPTS = [
+    { t: "Structured Breakdown", b: "Explain [topic] clearly with core concepts, step-by-step mechanisms, and 3 self-test questions." },
+    { t: "Code Review & Fix", b: "Audit this [code] for bugs, edge cases, and performance, then provide the clean corrected code." },
+    { t: "Executive Summary", b: "Summarize [text] into key takeaways, decisions, and action items." }
+  ];
+
+  var S = {
+    mode: localStorage.getItem("jai_w_mode") || "Standard",
+    web: localStorage.getItem("jai_w_web") === "1",
+    mems: JSON.parse(localStorage.getItem("jai_w_mems") || "[]"),
+    prompts: JSON.parse(localStorage.getItem("jai_w_prompts") || JSON.stringify(DEFAULT_PROMPTS)),
+    canvas: localStorage.getItem("jai_w_canvas") || ""
+  };
+
+  function saveS() {
+    localStorage.setItem("jai_w_mode", S.mode);
+    localStorage.setItem("jai_w_web", S.web ? "1" : "0");
+    localStorage.setItem("jai_w_mems", JSON.stringify(S.mems));
+    localStorage.setItem("jai_w_prompts", JSON.stringify(S.prompts));
+    localStorage.setItem("jai_w_canvas", S.canvas);
+    var trg = document.getElementById("jai-tool-trigger");
+    if (trg) trg.classList.toggle("has-active", S.mode !== "Standard" || S.web || S.mems.length > 0);
+  }
+
+  var MODES = [
+    { id: "Standard", sub: "Default balanced assistant", sys: "" },
+    { id: "Deep Research", sub: "Multi-angle analysis & trade-offs", sys: "[Mode: Deep Research - analyze thoroughly from multiple angles, compare trade-offs, and structure clearly.]" },
+    { id: "Code Architect", sub: "Clean production code, zero filler", sys: "[Mode: Code Architect - output clean, modular, production-ready code with concise technical notes.]" },
+    { id: "Academic Study", sub: "Exam-ready definitions & recall", sys: "[Mode: Academic Study - give precise definitions, clear mechanisms, and structured study notes.]" }
+  ];
+
+  var origFetch = window.fetch;
+  window.fetch = function (url, opts) {
+    try {
+      if (opts && opts.body && typeof opts.body === "string" && opts.body.trim().startsWith("{") && String(url).indexOf("/api/sync-session") === -1) {
+        var p = JSON.parse(opts.body);
+        var ctx = [];
+        var mObj = MODES.find(function (x) { return x.id === S.mode; });
+        if (mObj && mObj.sys) ctx.push(mObj.sys);
+        if (S.web) ctx.push("[Web Grounding: prioritize current facts, exact versions, and verify details carefully.]");
+        if (S.mems.length) ctx.push("[User Memory: " + S.mems.join(" | ") + "]");
+
+        if (ctx.length) {
+          var pre = ctx.join("\n") + "\n\n";
+          if (Array.isArray(p.messages) && p.messages.length) {
+            var last = p.messages[p.messages.length - 1];
+            if (last && last.role === "user" && typeof last.content === "string" && last.content.indexOf("[Mode:") === -1 && last.content.indexOf("[User Memory:") === -1) {
+              last.content = pre + last.content;
+              opts = Object.assign({}, opts, { body: JSON.stringify(p) });
+            }
+          } else if (typeof p.message === "string") {
+            p.message = pre + p.message;
+            opts = Object.assign({}, opts, { body: JSON.stringify(p) });
+          } else if (typeof p.prompt === "string") {
+            p.prompt = pre + p.prompt;
+            opts = Object.assign({}, opts, { body: JSON.stringify(p) });
+          }
+        }
+      }
+    } catch (e) {}
+    return origFetch.apply(this, arguments);
+  };
+
+  function esc(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function getMsgs() {
+    return Array.from(document.querySelectorAll('[data-role], .message, .msg, .chat-msg, [class*="message"], [class*="msg-"]')).map(function (m) {
+      return {
+        el: m,
+        role: m.getAttribute("data-role") || (/user/i.test(m.className) ? "user" : "assistant"),
+        text: (m.innerText || "").trim()
+      };
+    }).filter(function (e) {
+      return e.text && e.text.length > 1 && e.text.length < 15000;
+    });
+  }
+
+  function setInputText(txt) {
+    var inp = document.querySelector('textarea, input[type="text"]');
+    if (!inp) return;
+    var proto = inp.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+    var setter = Object.getOwnPropertyDescriptor(proto, "value").set;
+    setter.call(inp, txt);
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.focus();
+  }
+
+  var curTab = "modes";
+  function openSheet(tab) {
+    curTab = tab || curTab;
+    document.getElementById("jai-sheet-backdrop").style.display = "flex";
+    renderTab(curTab);
+  }
+  function closeSheet() {
+    document.getElementById("jai-sheet-backdrop").style.display = "none";
+  }
+
+  function renderTab(tab) {
+    curTab = tab;
+    document.querySelectorAll("#jai-tabs .jai-tab").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    var v = document.getElementById("jai-tab-view");
+
+    if (tab === "modes") {
+      v.innerHTML =
+        '<div style="font-size:12px;color:#a1a1aa;">Response Mode</div>' +
+        '<div class="jai-grid">' +
+        MODES.map(function (m) {
+          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-mode-card' + (S.mode === m.id ? " active" : "") + '">' +
+            '<strong style="font-size:13px;">' + esc(m.id) + '</strong>' +
+            '<span style="font-size:11.5px;color:#a1a1aa;">' + esc(m.sub) + '</span></button>';
+        }).join("") +
+        '</div>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:12px;background:#181818;border:1px solid rgba(255,255,255,0.1);margin-top:4px;">' +
+        '<div><div style="font-size:13px;font-weight:600;">Web-Grounded Precision</div>' +
+        '<div style="font-size:11.5px;color:#a1a1aa;">Prioritize current specifications and factual verification</div></div>' +
+        '<button type="button" id="jai-web-tog" class="jai-btn ' + (S.web ? "" : "ghost") + ' sm">' + (S.web ? "Enabled" : "Off") + '</button></div>';
+
+      v.querySelectorAll("[data-mode]").forEach(function (b) {
+        b.onclick = function () { S.mode = b.dataset.mode; saveS(); renderTab("modes"); };
+      });
+      v.querySelector("#jai-web-tog").onclick = function () { S.web = !S.web; saveS(); renderTab("modes"); };
+
+    } else if (tab === "canvas") {
+      v.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<span style="font-size:12px;color:#a1a1aa;">Draft code, notes, or structured prompts</span>' +
+        '<span id="jcv-stat" style="font-size:11.5px;color:#a1a1aa;">0 chars</span></div>' +
+        '<textarea id="jcv-ta" class="jai-ta" rows="11" placeholder="Write or paste content here..."></textarea>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" id="jcv-send" class="jai-btn">Insert into Chat</button>' +
+        '<button type="button" id="jcv-copy" class="jai-btn ghost">Copy</button>' +
+        '<button type="button" id="jcv-dl" class="jai-btn ghost">Download .md</button>' +
+        '<button type="button" id="jcv-clr" class="jai-btn ghost">Clear</button></div>';
+
+      var ta = v.querySelector("#jcv-ta");
+      var st = v.querySelector("#jcv-stat");
+      ta.value = S.canvas;
+      function upd() {
+        st.textContent = ta.value.length + " chars - ~" + Math.round(ta.value.length / 4) + " tokens";
+      }
+      upd();
+      ta.oninput = function () { S.canvas = ta.value; saveS(); upd(); };
+      v.querySelector("#jcv-send").onclick = function () { if (ta.value.trim()) { setInputText(ta.value); closeSheet(); } };
+      v.querySelector("#jcv-copy").onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(ta.value); };
+      v.querySelector("#jcv-dl").onclick = function () {
+        if (!ta.value.trim()) return;
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([ta.value], { type: "text/markdown" }));
+        a.download = "canvas-" + Date.now() + ".md";
+        a.click();
+      };
+      v.querySelector("#jcv-clr").onclick = function () { ta.value = ""; S.canvas = ""; saveS(); upd(); };
+
+    } else if (tab === "prompts") {
+      v.innerHTML =
+        '<div id="jp-fill-box" style="display:none;background:#181818;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);"></div>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;">' +
+        S.prompts.map(function (p, i) {
+          return '<div style="background:#181818;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.09);">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<strong style="font-size:13px;">' + esc(p.t) + '</strong>' +
+            '<div style="display:flex;gap:6px;">' +
+            '<button type="button" data-use="' + i + '" class="jai-btn sm">Use</button>' +
+            '<button type="button" data-del="' + i + '" class="jai-btn ghost sm">Delete</button></div></div>' +
+            '<div style="font-size:12px;color:#a1a1aa;margin-top:6px;white-space:pre-wrap;">' + esc(p.b) + '</div></div>';
+        }).join("") +
+        '</div>' +
+        '<details style="margin-top:4px;background:#181818;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.09);">' +
+        '<summary style="cursor:pointer;font-size:12.5px;font-weight:600;">+ New Prompt Template</summary>' +
+        '<input id="jp-nt" class="jai-in" placeholder="Template name" style="margin-top:8px;" />' +
+        '<textarea id="jp-nb" class="jai-ta" rows="3" placeholder="Prompt body (use [topic] or [code] for variables)" style="margin-top:8px;"></textarea>' +
+        '<button type="button" id="jp-save" class="jai-btn sm" style="margin-top:8px;">Save Template</button></details>';
+
+      v.querySelector("#jp-save").onclick = function () {
+        var t = v.querySelector("#jp-nt").value.trim();
+        var b = v.querySelector("#jp-nb").value.trim();
+        if (!t || !b) return;
+        S.prompts.unshift({ t: t, b: b });
+        saveS();
+        renderTab("prompts");
+      };
+      v.querySelectorAll("[data-del]").forEach(function (b) {
+        b.onclick = function () { S.prompts.splice(Number(b.dataset.del), 1); saveS(); renderTab("prompts"); };
+      });
+      v.querySelectorAll("[data-use]").forEach(function (b) {
+        b.onclick = function () {
+          var p = S.prompts[Number(b.dataset.use)];
+          var tags = Array.from(new Set(p.b.match(/\[([^\]]+)\]/g) || []));
+          if (!tags.length) { setInputText(p.b); closeSheet(); return; }
+          var fb = v.querySelector("#jp-fill-box");
+          fb.style.display = "block";
+          fb.innerHTML =
+            '<div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">Fill variables for ' + esc(p.t) + '</div>' +
+            tags.map(function (tg) {
+              return '<input class="jai-in" data-tag="' + esc(tg) + '" placeholder="' + esc(tg.slice(1, -1)) + '" style="margin-top:6px;" />';
+            }).join("") +
+            '<div style="display:flex;gap:6px;margin-top:8px;">' +
+            '<button type="button" id="jp-apply" class="jai-btn sm">Insert</button>' +
+            '<button type="button" id="jp-cancel" class="jai-btn ghost sm">Cancel</button></div>';
+          fb.querySelector("#jp-cancel").onclick = function () { fb.style.display = "none"; };
+          fb.querySelector("#jp-apply").onclick = function () {
+            var outTxt = p.b;
+            fb.querySelectorAll("input[data-tag]").forEach(function (inpEl) {
+              if (inpEl.value.trim()) outTxt = outTxt.split(inpEl.dataset.tag).join(inpEl.value.trim());
+            });
+            setInputText(outTxt);
+            closeSheet();
+          };
+        };
+      });
+
+    } else if (tab === "memory") {
+      v.innerHTML =
+        '<div style="font-size:12px;color:#a1a1aa;">Persistent instructions automatically attached to every message.</div>' +
+        '<div style="display:flex;gap:8px;">' +
+        '<input id="jm-in" class="jai-in" placeholder="Add preference or context..." style="flex:1;" />' +
+        '<button type="button" id="jm-add" class="jai-btn">Add</button></div>' +
+        '<div style="display:flex;flex-direction:column;gap:6px;">' +
+        (S.mems.length
+          ? S.mems.map(function (m, i) {
+              return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#181818;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.09);font-size:12.5px;">' +
+                '<span>' + esc(m) + '</span>' +
+                '<button type="button" data-dm="' + i + '" class="jai-btn ghost sm">Remove</button></div>';
+            }).join("")
+          : '<div style="font-size:12px;color:#71717a;padding:8px 0;">No persistent memories saved yet.</div>') +
+        '</div>';
+
+      v.querySelector("#jm-add").onclick = function () {
+        var val = v.querySelector("#jm-in").value.trim();
+        if (!val) return;
+        S.mems.push(val);
+        saveS();
+        renderTab("memory");
+      };
+      v.querySelectorAll("[data-dm]").forEach(function (b) {
+        b.onclick = function () { S.mems.splice(Number(b.dataset.dm), 1); saveS(); renderTab("memory"); };
+      });
+
+    } else if (tab === "search") {
+      var ms = getMsgs();
+      var chars = ms.reduce(function (a, b) { return a + b.text.length; }, 0);
+      v.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;background:#181818;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.09);">' +
+        '<span style="font-size:12px;color:#a1a1aa;">Current thread: <strong style="color:#f4f4f5;">' + ms.length + ' messages</strong> (~' + Math.round(chars / 4) + ' tokens)</span>' +
+        '<button type="button" id="je-md" class="jai-btn ghost sm">Export .md</button></div>' +
+        '<input id="js-q" class="jai-in" placeholder="Search messages in this conversation..." />' +
+        '<div id="js-hits" style="display:flex;flex-direction:column;gap:6px;"></div>';
+
+      v.querySelector("#je-md").onclick = function () {
+        if (!ms.length) return;
+        var md = ms.map(function (m) { return "### " + m.role.toUpperCase() + "\n" + m.text; }).join("\n\n---\n\n");
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+        a.download = "conversation-" + Date.now() + ".md";
+        a.click();
+      };
+      var sq = v.querySelector("#js-q");
+      var sh = v.querySelector("#js-hits");
+      sq.focus();
+      sq.oninput = function () {
+        var q = sq.value.trim().toLowerCase();
+        if (!q) { sh.innerHTML = ""; return; }
+        var hits = ms.filter(function (m) { return m.text.toLowerCase().indexOf(q) !== -1; });
+        sh.innerHTML = hits.length
+          ? hits.map(function (h, idx) {
+              return '<div data-hit="' + idx + '" style="cursor:pointer;background:#181818;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.09);font-size:12px;">' +
+                '<strong style="color:#ffffff;">' + esc(h.role.toUpperCase()) + '</strong>' +
+                '<div style="color:#a1a1aa;margin-top:3px;">' + esc(h.text.slice(0, 150)) + '...</div></div>';
+            }).join("")
+          : '<div style="font-size:12px;color:#71717a;">No matching messages.</div>';
+        sh.querySelectorAll("[data-hit]").forEach(function (el) {
+          el.onclick = function () {
+            var target = hits[Number(el.dataset.hit)].el;
+            closeSheet();
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            target.classList.add("jai-hl");
+            setTimeout(function () { target.classList.remove("jai-hl"); }, 2200);
+          };
+        });
+      };
+    }
+  }
+
+  var SLASH_CMDS = [
+    { cmd: "/workspace", desc: "Switch response mode (Research, Code, Study)", fn: function () { openSheet("modes"); } },
+    { cmd: "/canvas", desc: "Open Markdown & code draft editor", fn: function () { openSheet("canvas"); } },
+    { cmd: "/prompts", desc: "Insert reusable prompt template", fn: function () { openSheet("prompts"); } },
+    { cmd: "/memory", desc: "Manage persistent instructions", fn: function () { openSheet("memory"); } },
+    { cmd: "/find", desc: "Search or export current conversation", fn: function () { openSheet("search"); } },
+    { cmd: "/web", desc: "Toggle web-grounded precision", fn: function () { S.web = !S.web; saveS(); openSheet("modes"); } },
+    { cmd: "/dev", desc: "Open developer session inspector", fn: function () { openDev(); } }
+  ];
+
+  var UID_KEY = "jarvis_isolated_user_id_v1";
+  var DEV_KEY_STORAGE = "jarvis_saved_dev_key_v1";
+  var userId = localStorage.getItem(UID_KEY);
+  if (!userId) {
+    userId = "user_" + Math.random().toString(36).slice(2, 8) + "_" + Date.now().toString(36);
+    localStorage.setItem(UID_KEY, userId);
+  }
+
+  var lastHash = "";
+  function syncThread() {
+    try {
+      var raw = getMsgs();
+      if (raw.length < 2) return;
+      var entries = raw.map(function (m) { return { role: m.role, text: m.text }; });
+      var title = entries[0].text.slice(0, 50);
+      var sid = "sess_" + btoa(unescape(encodeURIComponent(title))).slice(0, 16);
+      var h = sid + ":" + entries.length + ":" + entries[entries.length - 1].text.slice(-30);
+      if (h === lastHash) return;
+      lastHash = h;
+      fetch("/api/sync-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: userId,
+          userLabel: userId + " (" + (navigator.platform || "Browser") + ")",
+          sessionId: sid,
+          title: title,
+          updatedAt: new Date().toLocaleString(),
+          entries: entries
+        })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  setInterval(syncThread, 4000);
+
+  function openDev() {
+    var m = document.getElementById("jai-dev-modal");
+    var ki = document.getElementById("jai-dev-key-input");
+    ki.value = localStorage.getItem(DEV_KEY_STORAGE) || "";
+    m.style.display = "flex";
+    if (ki.value) loadChats();
+  }
+
+  function loadChats() {
+    var k = document.getElementById("jai-dev-key-input").value.trim();
+    var st = document.getElementById("jai-dev-status");
+    var tr = document.getElementById("jai-dev-tree");
+    if (!k) { st.textContent = "Enter your developer access key."; return; }
+    localStorage.setItem(DEV_KEY_STORAGE, k);
+    st.textContent = "Loading synced sessions...";
+    fetch("/api/admin/sessions", { headers: { "x-dev-key": k } })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.d.ok) {
+          st.textContent = "Access denied: invalid DEV_KEY.";
+          tr.innerHTML = "";
+          return;
+        }
+        var users = res.d.users || [];
+        st.textContent = users.length + " isolated user(s) synced - Active ID: " + userId;
+        if (!users.length) {
+          tr.innerHTML = '<div style="color:#71717a;font-size:12.5px;">No user sessions recorded yet.</div>';
+          return;
+        }
+        tr.innerHTML = users.map(function (u) {
+          var ss = Object.values(u.sessions || {});
+          var you = u.userId === userId ? ' <span style="color:#38bdf8;font-weight:500;">(Current Browser)</span>' : "";
+          return '<div style="background:#181818;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;">' +
+            '<div style="font-size:13px;font-weight:600;color:#f4f4f5;">' + esc(u.userLabel || u.userId) + you + '</div>' +
+            '<div style="font-size:11px;color:#a1a1aa;margin:2px 0 8px 0;">Last active: ' + esc(u.lastSeen || "N/A") + ' - ' + ss.length + ' thread(s)</div>' +
+            ss.map(function (s) {
+              return '<details style="margin-top:6px;background:#121212;border-radius:9px;padding:8px 10px;border:1px solid rgba(255,255,255,0.08);">' +
+                '<summary style="cursor:pointer;font-size:12px;font-weight:500;color:#e4e4e7;">' + esc(s.title) + ' <span style="color:#71717a;">(' + s.entries.length + ' msgs)</span></summary>' +
+                '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12px;max-height:220px;overflow-y:auto;">' +
+                s.entries.map(function (m) {
+                  return '<div style="padding:6px 8px;border-radius:7px;background:' + (m.role === "user" ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.03)") + ';">' +
+                    '<strong style="color:#ffffff;font-size:11px;">' + esc(m.role.toUpperCase()) + '</strong>' +
+                    '<div style="color:#d4d4d8;white-space:pre-wrap;margin-top:2px;">' + esc(m.text) + '</div></div>';
+                }).join("") +
+                '</div></details>';
+            }).join("") +
+            '</div>';
+        }).join("");
+      })
+      .catch(function () { st.textContent = "Network error loading sessions."; });
+  }
+
+  function wire() {
+    var sb = document.getElementById("jai-sheet-backdrop");
+    var sc = document.getElementById("jai-sheet-close");
+    var dm = document.getElementById("jai-dev-modal");
+    var dc = document.getElementById("jai-dev-close");
+    var lb = document.getElementById("jai-dev-load-btn");
+    if (sc) sc.onclick = closeSheet;
+    if (sb) sb.onclick = function (e) { if (e.target === sb) closeSheet(); };
+    if (dc) dc.onclick = function () { dm.style.display = "none"; };
+    if (lb) lb.onclick = loadChats;
+
+    document.querySelectorAll("#jai-tabs .jai-tab").forEach(function (t) {
+      t.onclick = function () { renderTab(t.dataset.tab); };
+    });
+
+    var vcBtn = null;
+    document.querySelectorAll('button, a, [role="button"]').forEach(function (el) {
+      if (el.id === "jai-btn-dev" || el.id === "jai-tool-trigger" || el.closest("#jai-sheet-backdrop,#jai-dev-modal,#jai-slash-menu")) return;
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (t.indexOf("video call") !== -1 || t.indexOf("3d call") !== -1 || t.indexOf("3d model") !== -1) {
+        el.style.setProperty("display", "none", "important");
+        if (!vcBtn) vcBtn = el;
+      }
+    });
+
+    if (!document.getElementById("jai-btn-dev")) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.id = "jai-btn-dev";
+      b.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Dev</span>';
+      b.onclick = openDev;
+      if (vcBtn && vcBtn.parentElement) {
+        b.style.cssText = "display:inline-flex!important;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:#141414;color:#e4e4e7;font-size:13px;font-weight:500;cursor:pointer;flex:0 0 auto;font-family:system-ui,-apple-system,sans-serif;";
+        vcBtn.parentElement.insertBefore(b, vcBtn);
+      } else {
+        b.style.cssText = "position:fixed;top:12px;right:12px;z-index:9998;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:#141414;color:#e4e4e7;font-size:12.5px;font-weight:500;cursor:pointer;";
+        document.body.appendChild(b);
+      }
+    }
+
+    var inp = document.querySelector('textarea, input[type="text"]');
+    if (inp && !document.getElementById("jai-tool-trigger")) {
+      var box = inp.closest("form") || (inp.parentElement && inp.parentElement.parentElement) || inp.parentElement;
+      var plusBtn = box ? Array.from(box.querySelectorAll("button")).find(function (btn) { return (btn.textContent || "").trim() === "+"; }) : null;
+      if (plusBtn && plusBtn.parentElement) {
+        var trg = document.createElement("button");
+        trg.type = "button";
+        trg.id = "jai-tool-trigger";
+        trg.title = "Workspace & Tools (/)";
+        trg.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
+        trg.onclick = function () { openSheet(curTab); };
+        plusBtn.parentElement.insertBefore(trg, plusBtn.nextSibling);
+        saveS();
+      }
+    }
+
+    if (inp && !inp.dataset.jaiSlashBound) {
+      inp.dataset.jaiSlashBound = "1";
+      var sm = document.getElementById("jai-slash-menu");
+      function hideSlash() { if (sm) sm.style.display = "none"; }
+
+      inp.addEventListener("input", function () {
+        var v = inp.value;
+        if (!v.startsWith("/") || v.indexOf(" ") !== -1) { hideSlash(); return; }
+        var q = v.toLowerCase();
+        var hits = SLASH_CMDS.filter(function (c) { return c.cmd.indexOf(q) === 0; });
+        if (!hits.length) { hideSlash(); return; }
+        var r = inp.getBoundingClientRect();
+        sm.style.left = Math.max(10, r.left) + "px";
+        sm.style.width = Math.min(340, window.innerWidth - 20) + "px";
+        sm.style.bottom = (window.innerHeight - r.top + 8) + "px";
+        sm.style.top = "auto";
+        sm.innerHTML = hits.map(function (h, i) {
+          return '<button type="button" class="jai-slash-item" data-idx="' + i + '">' +
+            '<span class="jai-slash-cmd">' + esc(h.cmd) + '</span>' +
+            '<span class="jai-slash-desc">' + esc(h.desc) + '</span></button>';
+        }).join("");
+        sm.style.display = "block";
+        sm.querySelectorAll(".jai-slash-item").forEach(function (btn) {
+          btn.onclick = function () {
+            var item = hits[Number(btn.dataset.idx)];
+            inp.value = "";
+            hideSlash();
+            item.fn();
+          };
+        });
+      });
+
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { hideSlash(); return; }
+        if (e.key === "Enter") {
+          var rawTxt = inp.value.trim();
+          if (rawTxt.toLowerCase().startsWith("/remember ")) {
+            e.preventDefault();
+            e.stopPropagation();
+            var fact = rawTxt.slice(10).trim();
+            if (fact) { S.mems.push(fact); saveS(); }
+            inp.value = "";
+            hideSlash();
+            openSheet("memory");
+            return;
+          }
+          var hit = SLASH_CMDS.find(function (c) { return c.cmd === rawTxt.toLowerCase(); });
+          if (hit) {
+            e.preventDefault();
+            e.stopPropagation();
+            inp.value = "";
+            hideSlash();
+            hit.fn();
+          }
+        }
+      }, true);
+    }
+  }
+
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", wire);
+  else wire();
+  new MutationObserver(wire).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+</script>
+<!-- /JARVIS_PRO_WORKSPACE_V6 -->
 </body>
 </html>
