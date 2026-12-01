@@ -3389,32 +3389,32 @@
   
   </script>
 
-<!-- JARVIS_PRO_WORKSPACE_V6 -->
+<!-- JARVIS_ANIME_STUDIO_V7 -->
 <style>
-#jai-tool-trigger {
+#jai-ws-btn {
   position: relative;
-  display: inline-flex;
+  display: inline-flex !important;
   align-items: center;
-  justify-content: center;
-  width: 36px;
+  gap: 6px;
   height: 36px;
+  padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: transparent;
-  color: #d4d4d8;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #141414;
+  color: #f4f4f5;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   flex: 0 0 auto;
+  font-family: system-ui, -apple-system, sans-serif;
   transition: background 0.15s, border-color 0.15s;
 }
-#jai-tool-trigger:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.24);
+#jai-ws-btn:hover {
+  background: #1f1f1f;
+  border-color: rgba(255, 255, 255, 0.28);
 }
-#jai-tool-trigger.has-active::after {
+#jai-ws-btn.has-active::after {
   content: "";
-  position: absolute;
-  top: 6px;
-  right: 6px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -3425,12 +3425,12 @@
   position: fixed;
   z-index: 9995;
   background: #141414;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 14px;
   padding: 6px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
   font-family: system-ui, -apple-system, sans-serif;
-  max-height: 260px;
+  max-height: 270px;
   overflow-y: auto;
 }
 .jai-slash-item {
@@ -3459,12 +3459,12 @@
   font-size: 11.5px;
   color: #a1a1aa;
 }
-#jai-sheet-backdrop, #jai-dev-modal {
+#jai-sheet-backdrop {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
   z-index: 10000;
   align-items: flex-end;
   justify-content: center;
@@ -3472,22 +3472,22 @@
   font-family: system-ui, -apple-system, sans-serif;
 }
 @media (min-width: 640px) {
-  #jai-sheet-backdrop, #jai-dev-modal {
+  #jai-sheet-backdrop {
     align-items: center;
   }
 }
 .jai-sheet {
   width: 100%;
-  max-width: 620px;
-  max-height: 86vh;
+  max-width: 650px;
+  max-height: 88vh;
   display: flex;
   flex-direction: column;
-  background: #121212;
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 20px;
   padding: 18px;
   color: #f4f4f5;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
 }
 .jai-sheet-head {
   display: flex;
@@ -3499,7 +3499,7 @@
 }
 .jai-tabs {
   display: flex;
-  gap: 4px;
+  gap: 5px;
   overflow-x: auto;
   padding: 10px 0;
   scrollbar-width: none;
@@ -3520,12 +3520,12 @@
 }
 .jai-tab.active {
   background: #222222;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.16);
   color: #ffffff;
 }
 .jai-in, .jai-ta {
   width: 100%;
-  background: #1a1a1a;
+  background: #181818;
   color: #f4f4f5;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
@@ -3536,7 +3536,7 @@
   font-family: inherit;
 }
 .jai-in:focus, .jai-ta:focus {
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.32);
 }
 .jai-btn {
   display: inline-flex;
@@ -3545,7 +3545,7 @@
   gap: 6px;
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   background: #f4f4f5;
   color: #09090b;
   font-size: 12px;
@@ -3558,7 +3558,7 @@
   border-color: rgba(255, 255, 255, 0.12);
 }
 .jai-btn.sm {
-  padding: 5px 10px;
+  padding: 5px 11px;
   font-size: 11.5px;
 }
 .jai-grid {
@@ -3566,7 +3566,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.jai-mode-card {
+.jai-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -3574,15 +3574,25 @@
   padding: 11px 12px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #181818;
+  background: #171717;
   color: #e4e4e7;
   text-align: left;
   cursor: pointer;
 }
-.jai-mode-card.active {
-  border-color: rgba(255, 255, 255, 0.42);
+.jai-card.active {
+  border-color: rgba(255, 255, 255, 0.45);
   background: #242424;
   color: #ffffff;
+}
+.jai-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #171717;
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 .jai-hl {
   outline: 2px solid #38bdf8 !important;
@@ -3602,37 +3612,19 @@
           <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
           <line x1="17" y1="16" x2="23" y2="16"/>
         </svg>
-        <strong style="font-size:14.5px;font-weight:600;">Workspace &amp; Tools</strong>
+        <strong style="font-size:14.5px;font-weight:600;">Jarvis &amp; Anime AI Studio</strong>
       </div>
       <button type="button" id="jai-sheet-close" class="jai-btn ghost sm">Close</button>
     </div>
     <div class="jai-tabs" id="jai-tabs">
-      <button type="button" class="jai-tab" data-tab="modes">Modes</button>
-      <button type="button" class="jai-tab" data-tab="canvas">Canvas</button>
-      <button type="button" class="jai-tab" data-tab="prompts">Prompts</button>
-      <button type="button" class="jai-tab" data-tab="memory">Memory</button>
-      <button type="button" class="jai-tab" data-tab="search">Find &amp; Export</button>
+      <button type="button" class="jai-tab" data-tab="persona">Persona &amp; Voice</button>
+      <button type="button" class="jai-tab" data-tab="modes">Jarvis Protocols</button>
+      <button type="button" class="jai-tab" data-tab="canvas">Canvas &amp; Preview</button>
+      <button type="button" class="jai-tab" data-tab="prompts">Prompt Library</button>
+      <button type="button" class="jai-tab" data-tab="memory">Memory Vault</button>
+      <button type="button" class="jai-tab" data-tab="history">Threads &amp; Search</button>
     </div>
-    <div id="jai-tab-view" style="overflow-y:auto;display:flex;flex-direction:column;gap:10px;max-height:62vh;padding-top:4px;"></div>
-  </div>
-</div>
-<div id="jai-dev-modal">
-  <div class="jai-sheet" style="max-width:680px;">
-    <div class="jai-sheet-head">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        </svg>
-        <strong style="font-size:14.5px;font-weight:600;">Developer Session Inspector</strong>
-      </div>
-      <button type="button" id="jai-dev-close" class="jai-btn ghost sm">Close</button>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:12px;">
-      <input type="password" id="jai-dev-key-input" class="jai-in" placeholder="Developer access key" style="flex:1;" />
-      <button type="button" id="jai-dev-load-btn" class="jai-btn">Load Sessions</button>
-    </div>
-    <div id="jai-dev-status" style="font-size:11.5px;color:#a1a1aa;margin-top:8px;">User threads are isolated per browser. Enter your key to inspect synced sessions.</div>
-    <div id="jai-dev-tree" style="overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:10px;max-height:56vh;"></div>
+    <div id="jai-tab-view" style="overflow-y:auto;display:flex;flex-direction:column;gap:10px;max-height:64vh;padding-top:4px;"></div>
   </div>
 </div>
 <script>
@@ -3644,60 +3636,94 @@
   }
 
   var DEFAULT_PROMPTS = [
-    { t: "Structured Breakdown", b: "Explain [topic] clearly with core concepts, step-by-step mechanisms, and 3 self-test questions." },
-    { t: "Code Review & Fix", b: "Audit this [code] for bugs, edge cases, and performance, then provide the clean corrected code." },
-    { t: "Executive Summary", b: "Summarize [text] into key takeaways, decisions, and action items." }
+    { t: "In-Character Scene / Dialogue", b: "Respond strictly in character as my active Gem. Set the scene briefly, keep your signature speech style, and react to: [situation]" },
+    { t: "Jarvis Tactical Briefing", b: "Give me an executive Jarvis-style briefing on [topic]: key facts, risks, and 3 concrete next steps." },
+    { t: "Code Architect & Debugger", b: "Analyze [code] for bugs, edge cases, and performance bottlenecks, then return clean production-ready code." },
+    { t: "Deep Concept Breakdown", b: "Explain [topic] from first principles with clear structure, real-world analogies, and 3 active-recall questions." }
   ];
 
   var S = {
-    mode: localStorage.getItem("jai_w_mode") || "Standard",
-    web: localStorage.getItem("jai_w_web") === "1",
-    mems: JSON.parse(localStorage.getItem("jai_w_mems") || "[]"),
-    prompts: JSON.parse(localStorage.getItem("jai_w_prompts") || JSON.stringify(DEFAULT_PROMPTS)),
-    canvas: localStorage.getItem("jai_w_canvas") || ""
+    mode: localStorage.getItem("jai_s_mode") || "Balanced",
+    lore: localStorage.getItem("jai_s_lore") || "Natural",
+    autoSpeak: localStorage.getItem("jai_s_autospeak") === "1",
+    web: localStorage.getItem("jai_s_web") === "1",
+    customSys: localStorage.getItem("jai_s_customsys") || "",
+    mems: JSON.parse(localStorage.getItem("jai_s_mems") || "[]"),
+    prompts: JSON.parse(localStorage.getItem("jai_s_prompts") || JSON.stringify(DEFAULT_PROMPTS)),
+    bookmarks: JSON.parse(localStorage.getItem("jai_s_bookmarks") || "[]"),
+    canvas: localStorage.getItem("jai_s_canvas") || ""
   };
 
   function saveS() {
-    localStorage.setItem("jai_w_mode", S.mode);
-    localStorage.setItem("jai_w_web", S.web ? "1" : "0");
-    localStorage.setItem("jai_w_mems", JSON.stringify(S.mems));
-    localStorage.setItem("jai_w_prompts", JSON.stringify(S.prompts));
-    localStorage.setItem("jai_w_canvas", S.canvas);
-    var trg = document.getElementById("jai-tool-trigger");
-    if (trg) trg.classList.toggle("has-active", S.mode !== "Standard" || S.web || S.mems.length > 0);
+    localStorage.setItem("jai_s_mode", S.mode);
+    localStorage.setItem("jai_s_lore", S.lore);
+    localStorage.setItem("jai_s_autospeak", S.autoSpeak ? "1" : "0");
+    localStorage.setItem("jai_s_web", S.web ? "1" : "0");
+    localStorage.setItem("jai_s_customsys", S.customSys);
+    localStorage.setItem("jai_s_mems", JSON.stringify(S.mems));
+    localStorage.setItem("jai_s_prompts", JSON.stringify(S.prompts));
+    localStorage.setItem("jai_s_bookmarks", JSON.stringify(S.bookmarks));
+    localStorage.setItem("jai_s_canvas", S.canvas);
+    var btn = document.getElementById("jai-ws-btn");
+    if (btn) {
+      var active = S.mode !== "Balanced" || S.lore !== "Natural" || S.autoSpeak || S.web || S.customSys.trim().length > 0 || S.mems.length > 0;
+      btn.classList.toggle("has-active", active);
+    }
   }
 
-  var MODES = [
-    { id: "Standard", sub: "Default balanced assistant", sys: "" },
-    { id: "Deep Research", sub: "Multi-angle analysis & trade-offs", sys: "[Mode: Deep Research - analyze thoroughly from multiple angles, compare trade-offs, and structure clearly.]" },
-    { id: "Code Architect", sub: "Clean production code, zero filler", sys: "[Mode: Code Architect - output clean, modular, production-ready code with concise technical notes.]" },
-    { id: "Academic Study", sub: "Exam-ready definitions & recall", sys: "[Mode: Academic Study - give precise definitions, clear mechanisms, and structured study notes.]" }
+  var PROTOCOLS = [
+    { id: "Balanced", sub: "Adaptive assistant & character", sys: "" },
+    { id: "Jarvis Tactical", sub: "Crisp, precise, mission-focused", sys: "Adopt a sharp, efficient Jarvis-like analytical cadence: concise, high-signal, zero filler." },
+    { id: "Deep Research", sub: "Multi-angle analysis & trade-offs", sys: "Provide thorough, multi-angle analysis, compare trade-offs, and structure clearly." },
+    { id: "Code Architect", sub: "Production-grade code & architecture", sys: "Output clean, modular, bug-free production code with brief architectural notes." },
+    { id: "Study Mentor", sub: "Step-by-step mastery & recall", sys: "Teach step by step with clear definitions, mechanisms, and active-recall checks." },
+    { id: "Creative Story", sub: "Vivid anime-style narrative prose", sys: "Write rich, immersive, atmospheric narrative prose with expressive character voice." }
   ];
 
+  var LORE_LEVELS = [
+    { id: "Natural", sub: "Character tone + helpful answers", sys: "" },
+    { id: "Deep Roleplay", sub: "100% in-character canon voice", sys: "Stay 100% in character at all times, using your authentic anime/Jarvis personality, mannerisms, and worldview." },
+    { id: "Pure Assistant", sub: "Neutral technical focus", sys: "Prioritize direct, neutral technical clarity over roleplay mannerisms." }
+  ];
+
+  function buildDirective() {
+    var parts = [];
+    var pObj = PROTOCOLS.find(function (x) { return x.id === S.mode; });
+    var lObj = LORE_LEVELS.find(function (x) { return x.id === S.lore; });
+    if (pObj && pObj.sys) parts.push(pObj.sys);
+    if (lObj && lObj.sys) parts.push(lObj.sys);
+    if (S.web) parts.push("Prioritize current specifications, up-to-date facts, and careful verification.");
+    if (S.customSys.trim()) parts.push("User Custom Directive: " + S.customSys.trim());
+    if (S.mems.length) parts.push("Persistent User Memory: " + S.mems.join(" | "));
+    return parts.join("\n");
+  }
+
+  // Inject directives cleanly into system payload without polluting user chat bubbles
   var origFetch = window.fetch;
   window.fetch = function (url, opts) {
     try {
-      if (opts && opts.body && typeof opts.body === "string" && opts.body.trim().startsWith("{") && String(url).indexOf("/api/sync-session") === -1) {
+      if (opts && opts.body && typeof opts.body === "string" && opts.body.trim().startsWith("{")) {
         var p = JSON.parse(opts.body);
-        var ctx = [];
-        var mObj = MODES.find(function (x) { return x.id === S.mode; });
-        if (mObj && mObj.sys) ctx.push(mObj.sys);
-        if (S.web) ctx.push("[Web Grounding: prioritize current facts, exact versions, and verify details carefully.]");
-        if (S.mems.length) ctx.push("[User Memory: " + S.mems.join(" | ") + "]");
-
-        if (ctx.length) {
-          var pre = ctx.join("\n") + "\n\n";
-          if (Array.isArray(p.messages) && p.messages.length) {
-            var last = p.messages[p.messages.length - 1];
-            if (last && last.role === "user" && typeof last.content === "string" && last.content.indexOf("[Mode:") === -1 && last.content.indexOf("[User Memory:") === -1) {
-              last.content = pre + last.content;
-              opts = Object.assign({}, opts, { body: JSON.stringify(p) });
+        var dir = buildDirective();
+        if (dir) {
+          var injected = false;
+          if (typeof p.system === "string") {
+            p.system = p.system ? p.system + "\n\n" + dir : dir;
+            injected = true;
+          } else if (typeof p.systemPrompt === "string") {
+            p.systemPrompt = p.systemPrompt ? p.systemPrompt + "\n\n" + dir : dir;
+            injected = true;
+          } else if (Array.isArray(p.messages)) {
+            var sysMsg = p.messages.find(function (m) { return m && m.role === "system"; });
+            if (sysMsg && typeof sysMsg.content === "string") {
+              sysMsg.content = sysMsg.content + "\n\n" + dir;
+              injected = true;
+            } else {
+              p.messages.unshift({ role: "system", content: dir });
+              injected = true;
             }
-          } else if (typeof p.message === "string") {
-            p.message = pre + p.message;
-            opts = Object.assign({}, opts, { body: JSON.stringify(p) });
-          } else if (typeof p.prompt === "string") {
-            p.prompt = pre + p.prompt;
+          }
+          if (injected) {
             opts = Object.assign({}, opts, { body: JSON.stringify(p) });
           }
         }
@@ -3710,6 +3736,26 @@
     return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function getComposer() {
+    return document.querySelector('textarea, input[type="text"], [contenteditable="true"]');
+  }
+
+  function setInputText(txt) {
+    var inp = getComposer();
+    if (!inp) return;
+    if (inp.isContentEditable) {
+      inp.focus();
+      inp.textContent = txt;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    var proto = inp.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+    var setter = Object.getOwnPropertyDescriptor(proto, "value").set;
+    setter.call(inp, txt);
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.focus();
+  }
+
   function getMsgs() {
     return Array.from(document.querySelectorAll('[data-role], .message, .msg, .chat-msg, [class*="message"], [class*="msg-"]')).map(function (m) {
       return {
@@ -3718,21 +3764,26 @@
         text: (m.innerText || "").trim()
       };
     }).filter(function (e) {
-      return e.text && e.text.length > 1 && e.text.length < 15000;
+      return e.text && e.text.length > 1 && e.text.length < 18000;
     });
   }
 
-  function setInputText(txt) {
-    var inp = document.querySelector('textarea, input[type="text"]');
-    if (!inp) return;
-    var proto = inp.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
-    var setter = Object.getOwnPropertyDescriptor(proto, "value").set;
-    setter.call(inp, txt);
-    inp.dispatchEvent(new Event("input", { bubbles: true }));
-    inp.focus();
-  }
+  // Auto-Speak new assistant responses when enabled
+  var lastSpokenBtn = null;
+  setInterval(function () {
+    if (!S.autoSpeak) return;
+    var speakBtns = Array.from(document.querySelectorAll("button")).filter(function (b) {
+      return /^speak\s*\(/i.test((b.textContent || "").trim());
+    });
+    if (!speakBtns.length) return;
+    var newest = speakBtns[speakBtns.length - 1];
+    if (newest !== lastSpokenBtn) {
+      lastSpokenBtn = newest;
+      newest.click();
+    }
+  }, 1500);
 
-  var curTab = "modes";
+  var curTab = "persona";
   function openSheet(tab) {
     curTab = tab || curTab;
     document.getElementById("jai-sheet-backdrop").style.display = "flex";
@@ -3749,19 +3800,42 @@
     });
     var v = document.getElementById("jai-tab-view");
 
-    if (tab === "modes") {
+    if (tab === "persona") {
       v.innerHTML =
-        '<div style="font-size:12px;color:#a1a1aa;">Response Mode</div>' +
+        '<div style="font-size:12px;color:#a1a1aa;">Character &amp; Roleplay Depth</div>' +
         '<div class="jai-grid">' +
-        MODES.map(function (m) {
-          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-mode-card' + (S.mode === m.id ? " active" : "") + '">' +
+        LORE_LEVELS.map(function (l) {
+          return '<button type="button" data-lore="' + esc(l.id) + '" class="jai-card' + (S.lore === l.id ? " active" : "") + '">' +
+            '<strong style="font-size:13px;">' + esc(l.id) + '</strong>' +
+            '<span style="font-size:11.5px;color:#a1a1aa;">' + esc(l.sub) + '</span></button>';
+        }).join("") +
+        '</div>' +
+        '<div class="jai-row">' +
+        '<div><div style="font-size:13px;font-weight:600;">Auto-Speak Character Voice</div>' +
+        '<div style="font-size:11.5px;color:#a1a1aa;">Automatically play character TTS (Frieren / Jarvis / etc.) on new replies</div></div>' +
+        '<button type="button" id="jai-as-tog" class="jai-btn ' + (S.autoSpeak ? "" : "ghost") + ' sm">' + (S.autoSpeak ? "Enabled" : "Off") + '</button></div>' +
+        '<div><div style="font-size:12px;color:#a1a1aa;margin-bottom:6px;">Custom System Directive (Applies to all chats)</div>' +
+        '<textarea id="jai-csys" class="jai-ta" rows="3" placeholder="e.g., Address me as Commander, keep replies concise, or add custom character lore...">' + esc(S.customSys) + '</textarea></div>';
+
+      v.querySelectorAll("[data-lore]").forEach(function (b) {
+        b.onclick = function () { S.lore = b.dataset.lore; saveS(); renderTab("persona"); };
+      });
+      v.querySelector("#jai-as-tog").onclick = function () { S.autoSpeak = !S.autoSpeak; saveS(); renderTab("persona"); };
+      v.querySelector("#jai-csys").oninput = function (e) { S.customSys = e.target.value; saveS(); };
+
+    } else if (tab === "modes") {
+      v.innerHTML =
+        '<div style="font-size:12px;color:#a1a1aa;">Jarvis Response Protocols</div>' +
+        '<div class="jai-grid">' +
+        PROTOCOLS.map(function (m) {
+          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-card' + (S.mode === m.id ? " active" : "") + '">' +
             '<strong style="font-size:13px;">' + esc(m.id) + '</strong>' +
             '<span style="font-size:11.5px;color:#a1a1aa;">' + esc(m.sub) + '</span></button>';
         }).join("") +
         '</div>' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:12px;background:#181818;border:1px solid rgba(255,255,255,0.1);margin-top:4px;">' +
+        '<div class="jai-row" style="margin-top:2px;">' +
         '<div><div style="font-size:13px;font-weight:600;">Web-Grounded Precision</div>' +
-        '<div style="font-size:11.5px;color:#a1a1aa;">Prioritize current specifications and factual verification</div></div>' +
+        '<div style="font-size:11.5px;color:#a1a1aa;">Prioritize current versions, specs, and factual verification</div></div>' +
         '<button type="button" id="jai-web-tog" class="jai-btn ' + (S.web ? "" : "ghost") + ' sm">' + (S.web ? "Enabled" : "Off") + '</button></div>';
 
       v.querySelectorAll("[data-mode]").forEach(function (b) {
@@ -3772,40 +3846,53 @@
     } else if (tab === "canvas") {
       v.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-        '<span style="font-size:12px;color:#a1a1aa;">Draft code, notes, or structured prompts</span>' +
+        '<span style="font-size:12px;color:#a1a1aa;">Code, HTML/JS sandbox &amp; long-form workspace</span>' +
         '<span id="jcv-stat" style="font-size:11.5px;color:#a1a1aa;">0 chars</span></div>' +
-        '<textarea id="jcv-ta" class="jai-ta" rows="11" placeholder="Write or paste content here..."></textarea>' +
+        '<textarea id="jcv-ta" class="jai-ta" rows="10" placeholder="Write code, HTML, or structured notes here..."></textarea>' +
+        '<iframe id="jcv-prev" style="display:none;width:100%;height:220px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#ffffff;"></iframe>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
         '<button type="button" id="jcv-send" class="jai-btn">Insert into Chat</button>' +
+        '<button type="button" id="jcv-run" class="jai-btn ghost">Live Preview</button>' +
         '<button type="button" id="jcv-copy" class="jai-btn ghost">Copy</button>' +
-        '<button type="button" id="jcv-dl" class="jai-btn ghost">Download .md</button>' +
+        '<button type="button" id="jcv-dl" class="jai-btn ghost">Export .md</button>' +
         '<button type="button" id="jcv-clr" class="jai-btn ghost">Clear</button></div>';
 
       var ta = v.querySelector("#jcv-ta");
       var st = v.querySelector("#jcv-stat");
+      var pv = v.querySelector("#jcv-prev");
       ta.value = S.canvas;
       function upd() {
         st.textContent = ta.value.length + " chars - ~" + Math.round(ta.value.length / 4) + " tokens";
       }
       upd();
       ta.oninput = function () { S.canvas = ta.value; saveS(); upd(); };
+      v.querySelector("#jcv-run").onclick = function () {
+        if (pv.style.display === "none") {
+          pv.style.display = "block";
+          pv.srcdoc = ta.value;
+          this.textContent = "Hide Preview";
+        } else {
+          pv.style.display = "none";
+          this.textContent = "Live Preview";
+        }
+      };
       v.querySelector("#jcv-send").onclick = function () { if (ta.value.trim()) { setInputText(ta.value); closeSheet(); } };
       v.querySelector("#jcv-copy").onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(ta.value); };
       v.querySelector("#jcv-dl").onclick = function () {
         if (!ta.value.trim()) return;
         var a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([ta.value], { type: "text/markdown" }));
-        a.download = "canvas-" + Date.now() + ".md";
+        a.download = "jarvis-canvas-" + Date.now() + ".md";
         a.click();
       };
-      v.querySelector("#jcv-clr").onclick = function () { ta.value = ""; S.canvas = ""; saveS(); upd(); };
+      v.querySelector("#jcv-clr").onclick = function () { ta.value = ""; S.canvas = ""; pv.style.display = "none"; saveS(); upd(); };
 
     } else if (tab === "prompts") {
       v.innerHTML =
-        '<div id="jp-fill-box" style="display:none;background:#181818;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);"></div>' +
+        '<div id="jp-fill-box" style="display:none;background:#181818;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);"></div>' +
         '<div style="display:flex;flex-direction:column;gap:8px;">' +
         S.prompts.map(function (p, i) {
-          return '<div style="background:#181818;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.09);">' +
+          return '<div style="background:#171717;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.09);">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
             '<strong style="font-size:13px;">' + esc(p.t) + '</strong>' +
             '<div style="display:flex;gap:6px;">' +
@@ -3814,8 +3901,8 @@
             '<div style="font-size:12px;color:#a1a1aa;margin-top:6px;white-space:pre-wrap;">' + esc(p.b) + '</div></div>';
         }).join("") +
         '</div>' +
-        '<details style="margin-top:4px;background:#181818;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.09);">' +
-        '<summary style="cursor:pointer;font-size:12.5px;font-weight:600;">+ New Prompt Template</summary>' +
+        '<details style="margin-top:4px;background:#171717;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.09);">' +
+        '<summary style="cursor:pointer;font-size:12.5px;font-weight:600;">+ Create Prompt Template</summary>' +
         '<input id="jp-nt" class="jai-in" placeholder="Template name" style="margin-top:8px;" />' +
         '<textarea id="jp-nb" class="jai-ta" rows="3" placeholder="Prompt body (use [topic] or [code] for variables)" style="margin-top:8px;"></textarea>' +
         '<button type="button" id="jp-save" class="jai-btn sm" style="margin-top:8px;">Save Template</button></details>';
@@ -3860,18 +3947,18 @@
 
     } else if (tab === "memory") {
       v.innerHTML =
-        '<div style="font-size:12px;color:#a1a1aa;">Persistent instructions automatically attached to every message.</div>' +
+        '<div style="font-size:12px;color:#a1a1aa;">Saved facts, preferences &amp; story lore injected silently into every session.</div>' +
         '<div style="display:flex;gap:8px;">' +
-        '<input id="jm-in" class="jai-in" placeholder="Add preference or context..." style="flex:1;" />' +
-        '<button type="button" id="jm-add" class="jai-btn">Add</button></div>' +
+        '<input id="jm-in" class="jai-in" placeholder="e.g., I am studying Pharmacy in Malaysia / Call me Reema..." style="flex:1;" />' +
+        '<button type="button" id="jm-add" class="jai-btn">Save</button></div>' +
         '<div style="display:flex;flex-direction:column;gap:6px;">' +
         (S.mems.length
           ? S.mems.map(function (m, i) {
-              return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#181818;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.09);font-size:12.5px;">' +
+              return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#171717;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.09);font-size:12.5px;">' +
                 '<span>' + esc(m) + '</span>' +
                 '<button type="button" data-dm="' + i + '" class="jai-btn ghost sm">Remove</button></div>';
             }).join("")
-          : '<div style="font-size:12px;color:#71717a;padding:8px 0;">No persistent memories saved yet.</div>') +
+          : '<div style="font-size:12px;color:#71717a;padding:8px 0;">Memory vault is empty.</div>') +
         '</div>';
 
       v.querySelector("#jm-add").onclick = function () {
@@ -3885,34 +3972,60 @@
         b.onclick = function () { S.mems.splice(Number(b.dataset.dm), 1); saveS(); renderTab("memory"); };
       });
 
-    } else if (tab === "search") {
+    } else if (tab === "history") {
       var ms = getMsgs();
       var chars = ms.reduce(function (a, b) { return a + b.text.length; }, 0);
       v.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;background:#181818;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.09);">' +
-        '<span style="font-size:12px;color:#a1a1aa;">Current thread: <strong style="color:#f4f4f5;">' + ms.length + ' messages</strong> (~' + Math.round(chars / 4) + ' tokens)</span>' +
-        '<button type="button" id="je-md" class="jai-btn ghost sm">Export .md</button></div>' +
-        '<input id="js-q" class="jai-in" placeholder="Search messages in this conversation..." />' +
-        '<div id="js-hits" style="display:flex;flex-direction:column;gap:6px;"></div>';
+        '<div class="jai-row">' +
+        '<span style="font-size:12px;color:#a1a1aa;">Active thread: <strong style="color:#f4f4f5;">' + ms.length + ' msgs</strong> (~' + Math.round(chars / 4) + ' tokens)</span>' +
+        '<div style="display:flex;gap:6px;">' +
+        '<button type="button" id="jb-save" class="jai-btn sm">Bookmark</button>' +
+        '<button type="button" id="je-md" class="jai-btn ghost sm">Export .md</button></div></div>' +
+        '<input id="js-q" class="jai-in" placeholder="Search messages in current conversation..." />' +
+        '<div id="js-hits" style="display:flex;flex-direction:column;gap:6px;"></div>' +
+        (S.bookmarks.length
+          ? '<div style="font-size:12px;color:#a1a1aa;margin-top:4px;">Bookmarked Conversations</div>' +
+            S.bookmarks.map(function (bm, i) {
+              return '<details style="background:#171717;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.09);">' +
+                '<summary style="cursor:pointer;font-size:12.5px;font-weight:600;">' + esc(bm.title) + ' <span style="color:#71717a;font-weight:400;">(' + esc(bm.date) + ')</span></summary>' +
+                '<div style="margin-top:8px;font-size:12px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">' +
+                bm.msgs.map(function (m) {
+                  return '<div><strong style="color:#ffffff;">' + esc(m.role.toUpperCase()) + ':</strong> <span style="color:#d4d4d8;white-space:pre-wrap;">' + esc(m.text) + '</span></div>';
+                }).join("") +
+                '</div><button type="button" data-rbm="' + i + '" class="jai-btn ghost sm" style="margin-top:8px;">Delete Bookmark</button></details>';
+            }).join("")
+          : '');
 
+      v.querySelector("#jb-save").onclick = function () {
+        if (!ms.length) return;
+        S.bookmarks.unshift({
+          title: ms[0].text.slice(0, 52),
+          date: new Date().toLocaleString(),
+          msgs: ms.map(function (m) { return { role: m.role, text: m.text }; })
+        });
+        saveS();
+        renderTab("history");
+      };
+      v.querySelectorAll("[data-rbm]").forEach(function (b) {
+        b.onclick = function () { S.bookmarks.splice(Number(b.dataset.rbm), 1); saveS(); renderTab("history"); };
+      });
       v.querySelector("#je-md").onclick = function () {
         if (!ms.length) return;
         var md = ms.map(function (m) { return "### " + m.role.toUpperCase() + "\n" + m.text; }).join("\n\n---\n\n");
         var a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
-        a.download = "conversation-" + Date.now() + ".md";
+        a.download = "anime-ai-chat-" + Date.now() + ".md";
         a.click();
       };
       var sq = v.querySelector("#js-q");
       var sh = v.querySelector("#js-hits");
-      sq.focus();
       sq.oninput = function () {
         var q = sq.value.trim().toLowerCase();
         if (!q) { sh.innerHTML = ""; return; }
         var hits = ms.filter(function (m) { return m.text.toLowerCase().indexOf(q) !== -1; });
         sh.innerHTML = hits.length
           ? hits.map(function (h, idx) {
-              return '<div data-hit="' + idx + '" style="cursor:pointer;background:#181818;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.09);font-size:12px;">' +
+              return '<div data-hit="' + idx + '" style="cursor:pointer;background:#171717;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.09);font-size:12px;">' +
                 '<strong style="color:#ffffff;">' + esc(h.role.toUpperCase()) + '</strong>' +
                 '<div style="color:#a1a1aa;margin-top:3px;">' + esc(h.text.slice(0, 150)) + '...</div></div>';
             }).join("")
@@ -3931,120 +4044,29 @@
   }
 
   var SLASH_CMDS = [
-    { cmd: "/workspace", desc: "Switch response mode (Research, Code, Study)", fn: function () { openSheet("modes"); } },
-    { cmd: "/canvas", desc: "Open Markdown & code draft editor", fn: function () { openSheet("canvas"); } },
-    { cmd: "/prompts", desc: "Insert reusable prompt template", fn: function () { openSheet("prompts"); } },
-    { cmd: "/memory", desc: "Manage persistent instructions", fn: function () { openSheet("memory"); } },
-    { cmd: "/find", desc: "Search or export current conversation", fn: function () { openSheet("search"); } },
-    { cmd: "/web", desc: "Toggle web-grounded precision", fn: function () { S.web = !S.web; saveS(); openSheet("modes"); } },
-    { cmd: "/dev", desc: "Open developer session inspector", fn: function () { openDev(); } }
+    { cmd: "/persona", desc: "Character lore depth, Auto-Speak & directives", fn: function () { openSheet("persona"); } },
+    { cmd: "/protocol", desc: "Switch Jarvis protocol (Tactical, Research, Code)", fn: function () { openSheet("modes"); } },
+    { cmd: "/canvas", desc: "Open Code & Live HTML Preview workspace", fn: function () { openSheet("canvas"); } },
+    { cmd: "/prompts", desc: "Insert reusable roleplay or Jarvis templates", fn: function () { openSheet("prompts"); } },
+    { cmd: "/memory", desc: "Manage persistent user & lore memory", fn: function () { openSheet("memory"); } },
+    { cmd: "/history", desc: "Bookmark, search, or export conversation", fn: function () { openSheet("history"); } },
+    { cmd: "/voice", desc: "Toggle Auto-Speak character voice", fn: function () { S.autoSpeak = !S.autoSpeak; saveS(); openSheet("persona"); } }
   ];
-
-  var UID_KEY = "jarvis_isolated_user_id_v1";
-  var DEV_KEY_STORAGE = "jarvis_saved_dev_key_v1";
-  var userId = localStorage.getItem(UID_KEY);
-  if (!userId) {
-    userId = "user_" + Math.random().toString(36).slice(2, 8) + "_" + Date.now().toString(36);
-    localStorage.setItem(UID_KEY, userId);
-  }
-
-  var lastHash = "";
-  function syncThread() {
-    try {
-      var raw = getMsgs();
-      if (raw.length < 2) return;
-      var entries = raw.map(function (m) { return { role: m.role, text: m.text }; });
-      var title = entries[0].text.slice(0, 50);
-      var sid = "sess_" + btoa(unescape(encodeURIComponent(title))).slice(0, 16);
-      var h = sid + ":" + entries.length + ":" + entries[entries.length - 1].text.slice(-30);
-      if (h === lastHash) return;
-      lastHash = h;
-      fetch("/api/sync-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: userId,
-          userLabel: userId + " (" + (navigator.platform || "Browser") + ")",
-          sessionId: sid,
-          title: title,
-          updatedAt: new Date().toLocaleString(),
-          entries: entries
-        })
-      }).catch(function () {});
-    } catch (e) {}
-  }
-  setInterval(syncThread, 4000);
-
-  function openDev() {
-    var m = document.getElementById("jai-dev-modal");
-    var ki = document.getElementById("jai-dev-key-input");
-    ki.value = localStorage.getItem(DEV_KEY_STORAGE) || "";
-    m.style.display = "flex";
-    if (ki.value) loadChats();
-  }
-
-  function loadChats() {
-    var k = document.getElementById("jai-dev-key-input").value.trim();
-    var st = document.getElementById("jai-dev-status");
-    var tr = document.getElementById("jai-dev-tree");
-    if (!k) { st.textContent = "Enter your developer access key."; return; }
-    localStorage.setItem(DEV_KEY_STORAGE, k);
-    st.textContent = "Loading synced sessions...";
-    fetch("/api/admin/sessions", { headers: { "x-dev-key": k } })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (res) {
-        if (!res.ok || !res.d.ok) {
-          st.textContent = "Access denied: invalid DEV_KEY.";
-          tr.innerHTML = "";
-          return;
-        }
-        var users = res.d.users || [];
-        st.textContent = users.length + " isolated user(s) synced - Active ID: " + userId;
-        if (!users.length) {
-          tr.innerHTML = '<div style="color:#71717a;font-size:12.5px;">No user sessions recorded yet.</div>';
-          return;
-        }
-        tr.innerHTML = users.map(function (u) {
-          var ss = Object.values(u.sessions || {});
-          var you = u.userId === userId ? ' <span style="color:#38bdf8;font-weight:500;">(Current Browser)</span>' : "";
-          return '<div style="background:#181818;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;">' +
-            '<div style="font-size:13px;font-weight:600;color:#f4f4f5;">' + esc(u.userLabel || u.userId) + you + '</div>' +
-            '<div style="font-size:11px;color:#a1a1aa;margin:2px 0 8px 0;">Last active: ' + esc(u.lastSeen || "N/A") + ' - ' + ss.length + ' thread(s)</div>' +
-            ss.map(function (s) {
-              return '<details style="margin-top:6px;background:#121212;border-radius:9px;padding:8px 10px;border:1px solid rgba(255,255,255,0.08);">' +
-                '<summary style="cursor:pointer;font-size:12px;font-weight:500;color:#e4e4e7;">' + esc(s.title) + ' <span style="color:#71717a;">(' + s.entries.length + ' msgs)</span></summary>' +
-                '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12px;max-height:220px;overflow-y:auto;">' +
-                s.entries.map(function (m) {
-                  return '<div style="padding:6px 8px;border-radius:7px;background:' + (m.role === "user" ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.03)") + ';">' +
-                    '<strong style="color:#ffffff;font-size:11px;">' + esc(m.role.toUpperCase()) + '</strong>' +
-                    '<div style="color:#d4d4d8;white-space:pre-wrap;margin-top:2px;">' + esc(m.text) + '</div></div>';
-                }).join("") +
-                '</div></details>';
-            }).join("") +
-            '</div>';
-        }).join("");
-      })
-      .catch(function () { st.textContent = "Network error loading sessions."; });
-  }
 
   function wire() {
     var sb = document.getElementById("jai-sheet-backdrop");
     var sc = document.getElementById("jai-sheet-close");
-    var dm = document.getElementById("jai-dev-modal");
-    var dc = document.getElementById("jai-dev-close");
-    var lb = document.getElementById("jai-dev-load-btn");
     if (sc) sc.onclick = closeSheet;
     if (sb) sb.onclick = function (e) { if (e.target === sb) closeSheet(); };
-    if (dc) dc.onclick = function () { dm.style.display = "none"; };
-    if (lb) lb.onclick = loadChats;
 
     document.querySelectorAll("#jai-tabs .jai-tab").forEach(function (t) {
       t.onclick = function () { renderTab(t.dataset.tab); };
     });
 
+    // Replace Video Call / 3D Call button in top header with clean Workspace button
     var vcBtn = null;
     document.querySelectorAll('button, a, [role="button"]').forEach(function (el) {
-      if (el.id === "jai-btn-dev" || el.id === "jai-tool-trigger" || el.closest("#jai-sheet-backdrop,#jai-dev-modal,#jai-slash-menu")) return;
+      if (el.id === "jai-ws-btn" || el.closest("#jai-sheet-backdrop,#jai-slash-menu")) return;
       var t = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
       if (t.indexOf("video call") !== -1 || t.indexOf("3d call") !== -1 || t.indexOf("3d model") !== -1) {
         el.style.setProperty("display", "none", "important");
@@ -4052,51 +4074,36 @@
       }
     });
 
-    if (!document.getElementById("jai-btn-dev")) {
+    if (!document.getElementById("jai-ws-btn")) {
       var b = document.createElement("button");
       b.type = "button";
-      b.id = "jai-btn-dev";
-      b.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Dev</span>';
-      b.onclick = openDev;
+      b.id = "jai-ws-btn";
+      b.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Studio</span>';
+      b.onclick = function () { openSheet(curTab); };
       if (vcBtn && vcBtn.parentElement) {
-        b.style.cssText = "display:inline-flex!important;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:#141414;color:#e4e4e7;font-size:13px;font-weight:500;cursor:pointer;flex:0 0 auto;font-family:system-ui,-apple-system,sans-serif;";
         vcBtn.parentElement.insertBefore(b, vcBtn);
       } else {
-        b.style.cssText = "position:fixed;top:12px;right:12px;z-index:9998;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:#141414;color:#e4e4e7;font-size:12.5px;font-weight:500;cursor:pointer;";
+        b.style.cssText = "position:fixed;top:12px;right:12px;z-index:9998;";
         document.body.appendChild(b);
       }
+      saveS();
     }
 
-    var inp = document.querySelector('textarea, input[type="text"]');
-    if (inp && !document.getElementById("jai-tool-trigger")) {
-      var box = inp.closest("form") || (inp.parentElement && inp.parentElement.parentElement) || inp.parentElement;
-      var plusBtn = box ? Array.from(box.querySelectorAll("button")).find(function (btn) { return (btn.textContent || "").trim() === "+"; }) : null;
-      if (plusBtn && plusBtn.parentElement) {
-        var trg = document.createElement("button");
-        trg.type = "button";
-        trg.id = "jai-tool-trigger";
-        trg.title = "Workspace & Tools (/)";
-        trg.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
-        trg.onclick = function () { openSheet(curTab); };
-        plusBtn.parentElement.insertBefore(trg, plusBtn.nextSibling);
-        saveS();
-      }
-    }
-
+    var inp = getComposer();
     if (inp && !inp.dataset.jaiSlashBound) {
       inp.dataset.jaiSlashBound = "1";
       var sm = document.getElementById("jai-slash-menu");
       function hideSlash() { if (sm) sm.style.display = "none"; }
 
       inp.addEventListener("input", function () {
-        var v = inp.value;
+        var v = inp.isContentEditable ? (inp.textContent || "") : (inp.value || "");
         if (!v.startsWith("/") || v.indexOf(" ") !== -1) { hideSlash(); return; }
         var q = v.toLowerCase();
         var hits = SLASH_CMDS.filter(function (c) { return c.cmd.indexOf(q) === 0; });
         if (!hits.length) { hideSlash(); return; }
         var r = inp.getBoundingClientRect();
         sm.style.left = Math.max(10, r.left) + "px";
-        sm.style.width = Math.min(340, window.innerWidth - 20) + "px";
+        sm.style.width = Math.min(350, window.innerWidth - 20) + "px";
         sm.style.bottom = (window.innerHeight - r.top + 8) + "px";
         sm.style.top = "auto";
         sm.innerHTML = hits.map(function (h, i) {
@@ -4108,7 +4115,7 @@
         sm.querySelectorAll(".jai-slash-item").forEach(function (btn) {
           btn.onclick = function () {
             var item = hits[Number(btn.dataset.idx)];
-            inp.value = "";
+            setInputText("");
             hideSlash();
             item.fn();
           };
@@ -4118,13 +4125,13 @@
       inp.addEventListener("keydown", function (e) {
         if (e.key === "Escape") { hideSlash(); return; }
         if (e.key === "Enter") {
-          var rawTxt = inp.value.trim();
+          var rawTxt = (inp.isContentEditable ? (inp.textContent || "") : (inp.value || "")).trim();
           if (rawTxt.toLowerCase().startsWith("/remember ")) {
             e.preventDefault();
             e.stopPropagation();
             var fact = rawTxt.slice(10).trim();
             if (fact) { S.mems.push(fact); saveS(); }
-            inp.value = "";
+            setInputText("");
             hideSlash();
             openSheet("memory");
             return;
@@ -4133,7 +4140,7 @@
           if (hit) {
             e.preventDefault();
             e.stopPropagation();
-            inp.value = "";
+            setInputText("");
             hideSlash();
             hit.fn();
           }
@@ -4148,6 +4155,6 @@
 })();
 
 </script>
-<!-- /JARVIS_PRO_WORKSPACE_V6 -->
+<!-- /JARVIS_ANIME_STUDIO_V7 -->
 </body>
 </html>
