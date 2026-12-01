@@ -3389,18 +3389,14 @@
   
   </script>
 
-<!-- JARVIS_APPLE_LIQUID_GLASS_V10 -->
+<!-- JARVIS_APPLE_LIQUID_GLASS_V11 -->
 <style>
 :root {
   --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-  --glass-bg: rgba(28, 28, 30, 0.68);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
   --apple-blue: #0A84FF;
   --apple-green: #30D158;
 }
 
-/* Global Apple Typography & OLED Canvas Polish */
 html, body {
   background: #000000 !important;
   font-family: var(--apple-font) !important;
@@ -3408,15 +3404,15 @@ html, body {
   letter-spacing: -0.012em;
 }
 
-/* Floating Liquid Glass Top Header */
-header, nav, [class*="header"], [class*="navbar"], [class*="top-bar"] {
-  background: rgba(12, 12, 14, 0.72) !important;
+/* Clean Translucent Apple Navigation Bar */
+header, nav {
+  background: rgba(0, 0, 0, 0.78) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-/* Top-Right Liquid Glass Mode Capsule */
+/* Top-Right Apple Mode Capsule */
 #jai-mode-pill {
   display: inline-flex !important;
   align-items: center;
@@ -3424,92 +3420,127 @@ header, nav, [class*="header"], [class*="navbar"], [class*="top-bar"] {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  box-shadow: var(--glass-specular), 0 6px 20px rgba(0, 0, 0, 0.45);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(28, 28, 30, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   flex: 0 0 auto;
   font-family: var(--apple-font);
-  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.16s;
+  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s;
 }
 #jai-mode-pill:active {
-  transform: scale(0.94);
-  background: rgba(58, 58, 60, 0.78);
+  transform: scale(0.95);
+  background: rgba(44, 44, 46, 0.9);
 }
 #jai-mode-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--apple-green);
-  box-shadow: 0 0 10px rgba(48, 209, 88, 0.75);
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
 }
 
-/* Concentric Floating Liquid Glass Composer */
-form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
-  border-radius: 28px !important;
-  background: rgba(26, 26, 28, 0.78) !important;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.13) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+/* Single-Layer Apple Composer (Fixes triple-nested boxes) */
+.jai-composer-shell {
+  border-radius: 26px !important;
+  background: #1C1C1E !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+  padding: 10px 12px !important;
+}
+.jai-composer-shell * {
+  box-shadow: none !important;
+}
+.jai-composer-shell textarea,
+.jai-composer-shell input[type="text"],
+.jai-composer-shell [contenteditable="true"] {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  font-size: 16px !important;
+  color: #FFFFFF !important;
+}
+.jai-composer-shell > div {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+.jai-disclaimer-clean {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #636366 !important;
+  font-size: 11px !important;
 }
 
-/* Apple Messages Style User Bubbles */
+/* Apple Messages Blue User Bubbles */
 [data-role="user"], [class*="user-msg"], [class*="userMessage"], .message.user {
   background: linear-gradient(180deg, #1A8CFF 0%, #007AFF 100%) !important;
   color: #FFFFFF !important;
   border-radius: 22px 22px 6px 22px !important;
   border: none !important;
   box-shadow: 0 4px 16px rgba(10, 132, 255, 0.25) !important;
-  font-size: 15px !important;
+  font-size: 15.5px !important;
   line-height: 1.45 !important;
 }
 
-/* Liquid Glass Character Hero Avatar Badge */
+/* Centered Apple Intelligence Hero Section */
+.jai-hero-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+}
 #jai-glass-orb {
-  width: 68px;
-  height: 68px;
-  border-radius: 22px;
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
   padding: 3px;
-  background: linear-gradient(145deg, rgba(255,255,255,0.28), rgba(255,255,255,0.04));
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-  margin-bottom: 18px;
-  display: inline-flex;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.05));
+  box-shadow:
+    0 0 36px rgba(10, 132, 255, 0.22),
+    0 14px 32px rgba(0, 0, 0, 0.75),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  margin: 0 auto 18px auto;
+  display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
+  overflow: hidden;
 }
 #jai-glass-orb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 19px;
+  border-radius: 21px;
   display: block;
 }
 #jai-glass-orb-fallback {
   width: 100%;
   height: 100%;
-  border-radius: 19px;
-  background: radial-gradient(circle at 30% 30%, #2c2c2e, #121214);
+  border-radius: 21px;
+  background: radial-gradient(circle at 30% 30%, #2C2C2E, #141416);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
-/* Concentric 2x2 Quick Action Cards on Home */
+/* Concentric 2x2 Apple Action Cards */
 #jai-hero-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
-  max-width: 440px;
-  margin-top: 22px;
+  margin-top: 24px;
   font-family: var(--apple-font);
 }
 .jai-hero-card {
@@ -3519,11 +3550,9 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
   gap: 4px;
   padding: 13px 14px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(28, 28, 30, 0.62);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border: 0.5px solid rgba(255, 255, 255, 0.11);
+  background: rgba(28, 28, 30, 0.78);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
   color: #F5F5F7;
   text-align: left;
   cursor: pointer;
@@ -3531,15 +3560,12 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
 }
 .jai-hero-card:active {
   transform: scale(0.96);
-  background: rgba(44, 44, 46, 0.8);
+  background: rgba(44, 44, 46, 0.92);
 }
 .jai-hero-title {
   font-size: 13.5px;
   font-weight: 600;
   color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 .jai-hero-sub {
   font-size: 11.5px;
@@ -3552,11 +3578,11 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
   display: none;
   position: fixed;
   z-index: 9995;
-  background: rgba(28, 28, 30, 0.82);
+  background: rgba(28, 28, 30, 0.88);
   backdrop-filter: blur(28px) saturate(190%);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 20px 50px rgba(0, 0, 0, 0.8);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 20px 50px rgba(0, 0, 0, 0.85);
   border-radius: 18px;
   padding: 6px;
   font-family: var(--apple-font);
@@ -3590,12 +3616,12 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
   color: #98989D;
 }
 
-/* Liquid Glass Modal Sheet */
+/* iOS Sheet */
 #jai-sheet-backdrop {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.68);
+  background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   z-index: 10000;
@@ -3616,11 +3642,11 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
   max-height: 88vh;
   display: flex;
   flex-direction: column;
-  background: rgba(24, 24, 26, 0.88);
+  background: rgba(24, 24, 26, 0.92);
   backdrop-filter: blur(32px) saturate(190%);
   -webkit-backdrop-filter: blur(32px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 30px 80px rgba(0, 0, 0, 0.9);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 30px 80px rgba(0, 0, 0, 0.9);
   border-radius: 28px;
   padding: 12px 18px 22px 18px;
   color: #F5F5F7;
@@ -3665,9 +3691,9 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
   transition: background 0.16s, color 0.16s;
 }
 .jai-tab.active {
-  background: rgba(99, 99, 102, 0.48);
+  background: rgba(99, 99, 102, 0.5);
   color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 .jai-dock-label {
   font-size: 11.5px;
@@ -3678,9 +3704,9 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
   padding: 0 6px;
 }
 .jai-group {
-  background: rgba(44, 44, 46, 0.52);
+  background: rgba(44, 44, 46, 0.55);
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 0.5px solid rgba(255, 255, 255, 0.09);
   overflow: hidden;
 }
 .jai-group-row {
@@ -3689,16 +3715,16 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
   justify-content: space-between;
   gap: 12px;
   padding: 13px 15px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
 }
 .jai-group-row:last-child {
   border-bottom: none;
 }
 .jai-in, .jai-ta {
   width: 100%;
-  background: rgba(44, 44, 46, 0.6);
+  background: rgba(44, 44, 46, 0.62);
   color: #F5F5F7;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
   padding: 11px 14px;
   font-size: 14px;
@@ -3967,7 +3993,7 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
         '<div class="jai-group">' +
         PROTOCOLS.map(function (m) {
           var on = S.mode === m.id;
-          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.07);color:inherit;text-align:left;cursor:pointer;">' +
+          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(255,255,255,0.08);color:inherit;text-align:left;cursor:pointer;">' +
             '<div><div style="font-size:14px;font-weight:500;">' + esc(m.id) + '</div>' +
             '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">' + esc(m.sub) + '</div></div>' +
             '<span style="color:#0A84FF;font-size:16px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
@@ -3990,7 +4016,7 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
         '<div class="jai-group">' +
         LORE_LEVELS.map(function (l) {
           var on = S.lore === l.id;
-          return '<button type="button" data-lore="' + esc(l.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.07);color:inherit;text-align:left;cursor:pointer;">' +
+          return '<button type="button" data-lore="' + esc(l.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(255,255,255,0.08);color:inherit;text-align:left;cursor:pointer;">' +
             '<div><div style="font-size:14px;font-weight:500;">' + esc(l.id) + '</div>' +
             '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">' + esc(l.sub) + '</div></div>' +
             '<span style="color:#0A84FF;font-size:16px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
@@ -4016,7 +4042,7 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
         '<span class="jai-dock-label">Code &amp; Markdown Workspace</span>' +
         '<span id="jcv-stat" style="font-size:11.5px;color:#8E8E93;">0 chars</span></div>' +
         '<textarea id="jcv-ta" class="jai-ta" rows="10" placeholder="Draft code, HTML/JS, or structured prompts here..."></textarea>' +
-        '<iframe id="jcv-prev" style="display:none;width:100%;height:220px;border-radius:14px;border:1px solid rgba(255,255,255,0.12);background:#ffffff;"></iframe>' +
+        '<iframe id="jcv-prev" style="display:none;width:100%;height:220px;border-radius:14px;border:0.5px solid rgba(255,255,255,0.14);background:#ffffff;"></iframe>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
         '<button type="button" id="jcv-send" class="jai-btn">Insert into Chat</button>' +
         '<button type="button" id="jcv-run" class="jai-btn ghost">Live Preview</button>' +
@@ -4056,7 +4082,7 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
 
     } else if (tab === "prompts") {
       v.innerHTML =
-        '<div id="jp-fill-box" style="display:none;background:rgba(44,44,46,0.7);padding:13px;border-radius:16px;border:1px solid rgba(255,255,255,0.14);"></div>' +
+        '<div id="jp-fill-box" style="display:none;background:rgba(44,44,46,0.72);padding:13px;border-radius:16px;border:0.5px solid rgba(255,255,255,0.14);"></div>' +
         '<div class="jai-group">' +
         S.prompts.map(function (p, i) {
           return '<div class="jai-group-row" style="align-items:flex-start;">' +
@@ -4067,7 +4093,7 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
             '<button type="button" data-del="' + i + '" class="jai-btn ghost sm">Delete</button></div></div>';
         }).join("") +
         '</div>' +
-        '<details style="background:rgba(44,44,46,0.52);padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,0.08);">' +
+        '<details style="background:rgba(44,44,46,0.55);padding:12px 14px;border-radius:16px;border:0.5px solid rgba(255,255,255,0.09);">' +
         '<summary style="cursor:pointer;font-size:13.5px;font-weight:500;">+ New Prompt Template</summary>' +
         '<input id="jp-nt" class="jai-in" placeholder="Template name" style="margin-top:10px;" />' +
         '<textarea id="jp-nb" class="jai-ta" rows="3" placeholder="Prompt body (use [topic] or [code] for variables)" style="margin-top:8px;"></textarea>' +
@@ -4220,13 +4246,55 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
     { cmd: "/voice", desc: "Toggle Auto-Speak character voice", fn: function () { S.autoSpeak = !S.autoSpeak; saveS(); openSheet("persona"); } }
   ];
 
-  // Upgrade the home hero screen with a Liquid Glass character orb, refined Apple subtitle, and 2x2 starter cards
+  // Find the active Gem avatar image from the composer selector button
+  function findActiveGemAvatar() {
+    var inp = getComposer();
+    if (inp) {
+      var shell = inp.closest("form") || (inp.parentElement && inp.parentElement.parentElement) || inp.parentElement;
+      if (shell) {
+        var img = shell.querySelector("button img");
+        if (img && img.src) return img.src;
+      }
+    }
+    var anyImg = Array.from(document.querySelectorAll("button img")).find(function (i) {
+      return i.src && i.width >= 16 && i.width <= 64;
+    });
+    return anyImg ? anyImg.src : "";
+  }
+
+  // Style ONLY the single outer composer card & clean up the disclaimer text
+  function polishComposer() {
+    var inp = getComposer();
+    if (!inp) return;
+    var shell = inp.closest("form");
+    if (!shell) {
+      var cur = inp.parentElement;
+      while (cur && cur.parentElement && cur.offsetHeight < 170) {
+        if (cur.querySelector("button")) shell = cur;
+        cur = cur.parentElement;
+      }
+    }
+    if (shell && !shell.classList.contains("jai-composer-shell")) {
+      shell.classList.add("jai-composer-shell");
+    }
+    Array.from(document.querySelectorAll("div, p, span")).forEach(function (el) {
+      if (el.children.length === 0 && (el.textContent || "").indexOf("Jarvis AI can make mistakes") !== -1) {
+        el.classList.add("jai-disclaimer-clean");
+        if (el.parentElement && el.parentElement !== document.body && el.parentElement.offsetHeight < 48) {
+          el.parentElement.classList.add("jai-disclaimer-clean");
+        }
+      }
+    });
+  }
+
   function upgradeHomeHero() {
     var subEl = Array.from(document.querySelectorAll("p, div, span")).find(function (el) {
       var t = (el.textContent || "").trim();
-      return (t.indexOf("Tap + below to attach photos") === 0 || t.indexOf("Choose a prompt below") === 0) && el.children.length === 0;
+      return (t.indexOf("Tap + below to attach photos") === 0 || t.indexOf("Ask anything, switch protocols") === 0) && el.children.length === 0;
     });
     if (!subEl || !subEl.parentElement) return;
+
+    subEl.parentElement.classList.add("jai-hero-wrap");
 
     if (!subEl.dataset.jaiAppleSub) {
       subEl.dataset.jaiAppleSub = "1";
@@ -4234,24 +4302,39 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
       subEl.style.color = "#8E8E93";
       subEl.style.fontSize = "14.5px";
       subEl.style.lineHeight = "1.45";
+      subEl.style.maxWidth = "340px";
+      subEl.style.margin = "0 auto";
     }
 
     var hEl = subEl.previousElementSibling;
     if (hEl) {
       hEl.style.letterSpacing = "-0.025em";
       hEl.style.fontWeight = "700";
+      hEl.style.textAlign = "center";
       var cubeBox = hEl.previousElementSibling;
       if (cubeBox && !document.getElementById("jai-glass-orb")) {
-        var gemImg = document.querySelector('button img[src*="anilist"], button img[src*="http"], [class*="gem"] img');
+        var avatarUrl = findActiveGemAvatar();
         var orb = document.createElement("div");
         orb.id = "jai-glass-orb";
-        if (gemImg && gemImg.src) {
-          orb.innerHTML = '<img src="' + esc(gemImg.src) + '" alt="Active Character" />';
+        if (avatarUrl) {
+          orb.innerHTML = '<img src="' + esc(avatarUrl) + '" alt="Character" />';
         } else {
-          orb.innerHTML = '<div id="jai-glass-orb-fallback"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg></div>';
+          orb.innerHTML = '<div id="jai-glass-orb-fallback"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg></div>';
         }
         cubeBox.style.display = "none";
         cubeBox.parentElement.insertBefore(orb, cubeBox);
+      }
+    }
+
+    // Keep hero orb synced with active Gem avatar
+    var orbEl = document.getElementById("jai-glass-orb");
+    var latestUrl = findActiveGemAvatar();
+    if (orbEl && latestUrl) {
+      var existingImg = orbEl.querySelector("img");
+      if (!existingImg) {
+        orbEl.innerHTML = '<img src="' + esc(latestUrl) + '" alt="Character" />';
+      } else if (existingImg.src !== latestUrl) {
+        existingImg.src = latestUrl;
       }
     }
 
@@ -4288,7 +4371,6 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
       t.onclick = function () { renderTab(t.dataset.tab); };
     });
 
-    // Replace Video Call in top-right header with Liquid Glass active protocol capsule
     var vcBtn = null;
     document.querySelectorAll('button, a, [role="button"]').forEach(function (el) {
       if (el.id === "jai-mode-pill" || el.closest("#jai-sheet-backdrop,#jai-slash-menu,#jai-hero-cards")) return;
@@ -4311,14 +4393,8 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
       }
     }
 
+    polishComposer();
     upgradeHomeHero();
-
-    // Sync Liquid Glass orb portrait when user switches character Gem
-    var orbImg = document.querySelector("#jai-glass-orb img");
-    var gemImg = document.querySelector('button img[src*="anilist"], button img[src*="http"], [class*="gem"] img');
-    if (orbImg && gemImg && gemImg.src && orbImg.src !== gemImg.src) {
-      orbImg.src = gemImg.src;
-    }
 
     var inp = getComposer();
     if (inp && !inp.dataset.jaiSlashBound) {
@@ -4386,6 +4462,6 @@ form, [class*="composer"], [class*="input-box"], [class*="chat-input"] {
 })();
 
 </script>
-<!-- /JARVIS_APPLE_LIQUID_GLASS_V10 -->
+<!-- /JARVIS_APPLE_LIQUID_GLASS_V11 -->
 </body>
 </html>
