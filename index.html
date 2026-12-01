@@ -891,7 +891,7 @@ window.__customVrmActive = false;
 })();
 </script>
 
-<!-- JARVIS_PRO_AI_SUITE_V2 -->
+<!-- JARVIS_PRO_AI_SUITE_V3 -->
 <style>
   #jarvis-ai-toolbar {
     display: flex;
@@ -899,12 +899,13 @@ window.__customVrmActive = false;
     align-items: center;
     gap: 6px;
     padding: 6px 10px;
-    background: rgba(15, 23, 42, 0.92);
+    background: rgba(15, 23, 42, 0.94);
     border-top: 1px solid rgba(148, 163, 184, 0.2);
     border-bottom: 1px solid rgba(148, 163, 184, 0.2);
     backdrop-filter: blur(12px);
     font-family: system-ui, -apple-system, sans-serif;
     z-index: 40;
+    position: relative;
   }
   .jai-btn {
     display: inline-flex;
@@ -913,7 +914,7 @@ window.__customVrmActive = false;
     padding: 5px 9px;
     border-radius: 999px;
     border: 1px solid rgba(148, 163, 184, 0.25);
-    background: rgba(30, 41, 59, 0.88);
+    background: rgba(30, 41, 59, 0.9);
     color: #e2e8f0;
     font-size: 12px;
     font-weight: 500;
@@ -921,11 +922,16 @@ window.__customVrmActive = false;
     transition: all 0.15s ease;
     white-space: nowrap;
   }
-  .jai-btn:hover { background: rgba(51, 65, 85, 0.95); }
+  .jai-btn:hover { background: rgba(51, 65, 85, 0.98); }
   .jai-btn.active {
     background: rgba(56, 189, 248, 0.22);
     border-color: #38bdf8;
     color: #7dd3fc;
+  }
+  .jai-btn.danger {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: #ef4444;
+    color: #fca5a5;
   }
   #jai-style-select {
     padding: 4px 8px;
@@ -936,14 +942,40 @@ window.__customVrmActive = false;
     font-size: 12px;
     outline: none;
   }
-  #jai-context-strip {
+  #jai-slash-menu {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 10px;
+    right: 10px;
+    max-width: 420px;
+    background: #0f172a;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.6);
+    z-index: 999;
+  }
+  .jai-slash-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #f1f5f9;
+  }
+  .jai-slash-item:hover { background: rgba(56, 189, 248, 0.2); }
+  .jai-slash-desc { color: #94a3b8; font-size: 11px; }
+  #jai-context-strip, #jai-followup-strip {
     display: none;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     padding: 6px 10px;
     background: rgba(15, 23, 42, 0.96);
-    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
     font-size: 12px;
     color: #cbd5e1;
   }
@@ -965,11 +997,21 @@ window.__customVrmActive = false;
     font-weight: 700;
     padding: 0 2px;
   }
+  .jai-followup-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    background: rgba(168, 85, 247, 0.14);
+    color: #e9d5ff;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .jai-followup-chip:hover { background: rgba(168, 85, 247, 0.28); }
   .jai-modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.8);
+    background: rgba(2, 6, 23, 0.82);
     z-index: 9999;
     align-items: center;
     justify-content: center;
@@ -977,8 +1019,8 @@ window.__customVrmActive = false;
   }
   .jai-modal-card {
     width: 100%;
-    max-width: 520px;
-    max-height: 85vh;
+    max-width: 560px;
+    max-height: 88vh;
     display: flex;
     flex-direction: column;
     background: #0f172a;
@@ -990,7 +1032,7 @@ window.__customVrmActive = false;
   }
   .jai-textarea {
     width: 100%;
-    min-height: 120px;
+    min-height: 140px;
     margin: 10px 0;
     padding: 10px;
     border-radius: 10px;
@@ -998,6 +1040,7 @@ window.__customVrmActive = false;
     background: #1e293b;
     color: #f8fafc;
     font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     resize: vertical;
     box-sizing: border-box;
   }
@@ -1054,7 +1097,7 @@ window.__customVrmActive = false;
       <button type="button" id="jai-mem-close" class="jai-btn">✕</button>
     </div>
     <p style="font-size:12px;color:#94a3b8;margin:6px 0 0;">Saved permanently across sessions and injected into every prompt:</p>
-    <textarea id="jai-memory-text" class="jai-textarea" placeholder="e.g., Call me Reema. Keep answers direct and technical."></textarea>
+    <textarea id="jai-memory-text" class="jai-textarea" style="font-family:inherit;" placeholder="e.g., Call me Reema. Keep answers direct and technical."></textarea>
     <div id="jai-pinned-preview" style="font-size:11px;color:#7dd3fc;margin-bottom:8px;"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" id="jai-mem-clear" class="jai-btn">Clear All</button>
@@ -1075,6 +1118,28 @@ window.__customVrmActive = false;
     </div>
     <input type="text" id="jai-hist-search" placeholder="Search saved chats..." style="margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#f8fafc;font-size:13px;" />
     <div id="jai-session-list"></div>
+  </div>
+</div>
+
+<!-- Editable Canvas Modal -->
+<div id="jai-canvas-modal" class="jai-modal-backdrop">
+  <div class="jai-modal-card" style="max-width:680px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong style="font-size:15px;">📝 Interactive Canvas Workspace</strong>
+      <button type="button" id="jai-canv-close" class="jai-btn">✕</button>
+    </div>
+    <textarea id="jai-canvas-editor" class="jai-textarea" style="min-height:240px;" placeholder="Write or paste code, notes, or drafts here..."></textarea>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" id="jai-canv-polish" class="jai-btn">✨ AI Polish</button>
+        <button type="button" id="jai-canv-fix" class="jai-btn">🛠️ Fix Bugs</button>
+        <button type="button" id="jai-canv-run" class="jai-btn">🪟 Run HTML</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="jai-canv-dl" class="jai-btn">⬇️ Download</button>
+        <button type="button" id="jai-canv-send" class="jai-btn active">Send to Chat</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1178,16 +1243,28 @@ window.__customVrmActive = false;
     });
   }
 
-  // 3. State: Memory, Pinned Context, Attachments, Style Modes, Sessions
+  // 3. State & Slash Commands
   const MEM_KEY = 'jarvis_persistent_memory_v1';
   const PIN_KEY = 'jarvis_pinned_context_v1';
   const SESS_KEY = 'jarvis_chat_sessions_v1';
+  const CANV_KEY = 'jarvis_canvas_draft_v1';
 
   let webSearchMode = false;
   let responseStyle = 'persona';
-  let pendingImage = null; // { name, dataUrl }
-  let pendingDoc = null;   // { name, text }
+  let pendingImage = null;
+  let pendingDoc = null;
   let lastUserPromptText = '';
+  let activeAbortController = null;
+
+  const SLASH_COMMANDS = [
+    { cmd: '/canvas', desc: 'Open editable writing & code workspace', action: 'open_canvas' },
+    { cmd: '/summarize', desc: 'Summarize thread into key bullets', template: 'Summarize our conversation so far into clear, concise bullet points with key takeaways.' },
+    { cmd: '/refactor', desc: 'Optimize & clean up code structure', template: 'Refactor the following code for clarity, performance, and best practices:\n\n' },
+    { cmd: '/rewrite', desc: 'Rewrite text with sharper tone', template: 'Rewrite the following text to be clearer, sharper, and more natural:\n\n' },
+    { cmd: '/brainstorm', desc: 'Generate 10 creative angles/ideas', template: 'Brainstorm 10 creative, actionable ideas for: ' },
+    { cmd: '/explain', desc: 'Break down step-by-step simply', template: 'Explain this step-by-step in plain English with a concrete example: ' },
+    { cmd: '/search', desc: 'Toggle live Web Search mode', action: 'toggle_web' }
+  ];
 
   function getSavedMemory() { return (localStorage.getItem(MEM_KEY) || '').trim(); }
   function getPinnedContext() {
@@ -1199,17 +1276,13 @@ window.__customVrmActive = false;
     const strip = document.getElementById('jai-context-strip');
     if (!strip) return;
     const chips = [];
-    if (pendingImage) {
-      chips.push(`<span class="jai-chip">🖼️ ${pendingImage.name} <button type="button" data-clear="img">✕</button></span>`);
-    }
+    if (pendingImage) chips.push(`<span class="jai-chip">🖼️ ${pendingImage.name} <button type="button" data-clear="img">✕</button></span>`);
     if (pendingDoc) {
       const kb = Math.max(1, Math.round(pendingDoc.text.length / 1024));
       chips.push(`<span class="jai-chip">📄 ${pendingDoc.name} (${kb}KB) <button type="button" data-clear="doc">✕</button></span>`);
     }
     const pins = getPinnedContext();
-    if (pins.length > 0) {
-      chips.push(`<span class="jai-chip">📌 ${pins.length} Pinned <button type="button" data-clear="pins">✕</button></span>`);
-    }
+    if (pins.length > 0) chips.push(`<span class="jai-chip">📌 ${pins.length} Pinned <button type="button" data-clear="pins">✕</button></span>`);
     strip.innerHTML = chips.join('');
     strip.style.display = chips.length > 0 ? 'flex' : 'none';
     strip.querySelectorAll('button[data-clear]').forEach((b) => {
@@ -1223,7 +1296,28 @@ window.__customVrmActive = false;
     });
   }
 
-  // Intercept outgoing chat requests to inject Memory, Pinned Context, Doc text, Image, Web Search, and Style Mode
+  function renderFollowUpChips() {
+    const strip = document.getElementById('jai-followup-strip');
+    if (!strip) return;
+    const msgs = document.querySelectorAll('[data-role="assistant"], .assistant, .bot-message');
+    if (msgs.length === 0) { strip.style.display = 'none'; return; }
+    const suggestions = [
+      { label: '🔍 Deep Dive', prompt: 'Go deeper into the technical details of your last answer.' },
+      { label: '💡 Concrete Example', prompt: 'Give me a real-world, step-by-step example of that.' },
+      { label: '✅ Action Checklist', prompt: 'Turn that into a short, actionable step-by-step checklist.' }
+    ];
+    strip.innerHTML = `<span style="font-size:11px;color:#94a3b8;">Next:</span>` + suggestions.map((s, i) =>
+      `<button type="button" class="jai-followup-chip" data-fidx="${i}">${s.label}</button>`
+    ).join('');
+    strip.style.display = 'flex';
+    strip.querySelectorAll('.jai-followup-chip').forEach((btn) => {
+      btn.onclick = () => {
+        const item = suggestions[Number(btn.getAttribute('data-fidx'))];
+        if (item) sendPromptText(item.prompt);
+      };
+    });
+  }
+
   const STYLE_PROMPTS = {
     persona: '',
     concise: '[Response Style]: Be ultra-concise, direct, and bullet-pointed. Skip fluff.',
@@ -1231,53 +1325,69 @@ window.__customVrmActive = false;
     codeonly: '[Response Style]: Output clean, production-ready code with minimal commentary.'
   };
 
+  function setStopButtonVisible(show) {
+    const stopBtn = document.getElementById('jai-btn-stop');
+    if (stopBtn) stopBtn.style.display = show ? 'inline-flex' : 'none';
+  }
+
   const origFetch = window.fetch;
   window.fetch = async function(resource, init) {
+    const url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
+    const isChatReq = init && init.body && typeof init.body === 'string' && (url.includes('/api/chat') || url.includes('/chat') || url.includes('completions'));
+    if (!isChatReq) return origFetch.apply(this, arguments);
+
     try {
-      const url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
-      if (init && init.body && typeof init.body === 'string' && (url.includes('/api/chat') || url.includes('/chat') || url.includes('completions'))) {
-        const payload = JSON.parse(init.body);
-        const directives = [];
-        const mem = getSavedMemory();
-        const pins = getPinnedContext();
+      const payload = JSON.parse(init.body);
+      const directives = [];
+      const mem = getSavedMemory();
+      const pins = getPinnedContext();
 
-        if (mem) directives.push(`[Persistent Memory]: ${mem}`);
-        if (pins.length > 0) directives.push(`[Pinned Context]:\n- ${pins.join('\n- ')}`);
-        if (STYLE_PROMPTS[responseStyle]) directives.push(STYLE_PROMPTS[responseStyle]);
-        if (webSearchMode) directives.push(`[Web Search Mode]: Prioritize current facts, verify details, and cite sources clearly.`);
-        if (pendingDoc) directives.push(`[Attached Document: ${pendingDoc.name}]\n\`\`\`\n${pendingDoc.text.slice(0, 14000)}\n\`\`\``);
-        if (pendingImage) {
-          payload.image = pendingImage.dataUrl;
-          payload.imageUrl = pendingImage.dataUrl;
-          directives.push(`[Attached Image: ${pendingImage.name}]`);
-        }
-
-        if (Array.isArray(payload.messages) && payload.messages.length > 0) {
-          const lastU = [...payload.messages].reverse().find(m => m.role === 'user');
-          if (lastU && typeof lastU.content === 'string') {
-            lastUserPromptText = lastU.content;
-            if (pendingImage) lastU.image = pendingImage.dataUrl;
-          }
-          if (directives.length > 0) {
-            const block = directives.join('\n\n') + '\n\n';
-            const sysIdx = payload.messages.findIndex(m => m.role === 'system');
-            if (sysIdx !== -1) payload.messages[sysIdx].content = block + payload.messages[sysIdx].content;
-            else payload.messages.unshift({ role: 'system', content: block.trim() });
-          }
-        } else if (typeof payload.message === 'string') {
-          lastUserPromptText = payload.message;
-          if (directives.length > 0) {
-            payload.systemPrompt = (payload.systemPrompt ? payload.systemPrompt + '\n\n' : '') + directives.join('\n\n');
-          }
-        }
-
-        init = Object.assign({}, init, { body: JSON.stringify(payload) });
-        pendingImage = null;
-        pendingDoc = null;
-        renderContextChips();
+      if (mem) directives.push(`[Persistent Memory]: ${mem}`);
+      if (pins.length > 0) directives.push(`[Pinned Context]:\n- ${pins.join('\n- ')}`);
+      if (STYLE_PROMPTS[responseStyle]) directives.push(STYLE_PROMPTS[responseStyle]);
+      if (webSearchMode) directives.push(`[Web Search Mode]: Prioritize current facts, verify details, and cite sources clearly.`);
+      if (pendingDoc) directives.push(`[Attached Document: ${pendingDoc.name}]\n\`\`\`\n${pendingDoc.text.slice(0, 14000)}\n\`\`\``);
+      if (pendingImage) {
+        payload.image = pendingImage.dataUrl;
+        payload.imageUrl = pendingImage.dataUrl;
+        directives.push(`[Attached Image: ${pendingImage.name}]`);
       }
+
+      if (Array.isArray(payload.messages) && payload.messages.length > 0) {
+        const lastU = [...payload.messages].reverse().find(m => m.role === 'user');
+        if (lastU && typeof lastU.content === 'string') {
+          lastUserPromptText = lastU.content;
+          if (pendingImage) lastU.image = pendingImage.dataUrl;
+        }
+        if (directives.length > 0) {
+          const block = directives.join('\n\n') + '\n\n';
+          const sysIdx = payload.messages.findIndex(m => m.role === 'system');
+          if (sysIdx !== -1) payload.messages[sysIdx].content = block + payload.messages[sysIdx].content;
+          else payload.messages.unshift({ role: 'system', content: block.trim() });
+        }
+      } else if (typeof payload.message === 'string') {
+        lastUserPromptText = payload.message;
+        if (directives.length > 0) {
+          payload.systemPrompt = (payload.systemPrompt ? payload.systemPrompt + '\n\n' : '') + directives.join('\n\n');
+        }
+      }
+
+      activeAbortController = new AbortController();
+      init = Object.assign({}, init, { body: JSON.stringify(payload), signal: activeAbortController.signal });
+      pendingImage = null;
+      pendingDoc = null;
+      renderContextChips();
     } catch (_) {}
-    return origFetch.apply(this, arguments);
+
+    setStopButtonVisible(true);
+    try {
+      const resp = await origFetch.call(this, resource, init);
+      setTimeout(renderFollowUpChips, 600);
+      return resp;
+    } finally {
+      setStopButtonVisible(false);
+      activeAbortController = null;
+    }
   };
 
   function findChatInput() {
@@ -1295,7 +1405,6 @@ window.__customVrmActive = false;
     else box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
   }
 
-  // Multi-session snapshot persistence
   function getSessions() {
     try { return JSON.parse(localStorage.getItem(SESS_KEY) || '[]'); } catch (_) { return []; }
   }
@@ -1304,7 +1413,7 @@ window.__customVrmActive = false;
     if (msgs.length < 2) return;
     const entries = msgs.map((m) => ({
       role: m.getAttribute('data-role') || (m.className.includes('user') ? 'user' : 'assistant'),
-      text: (m.innerText || '').replace(/(Copy|Read|Pin|Retry|Preview)/g, '').trim()
+      text: (m.innerText || '').replace(/(Copy|Read|Pin|Retry|Edit|Preview)/g, '').trim()
     })).filter(e => e.text);
     if (entries.length < 2) return;
 
@@ -1354,11 +1463,16 @@ window.__customVrmActive = false;
       btn.onclick = (ev) => {
         ev.stopPropagation();
         const sid = Number(btn.getAttribute('data-del-sid'));
-        const next = getSessions().filter(s => s.id !== sid);
-        localStorage.setItem(SESS_KEY, JSON.stringify(next));
+        localStorage.setItem(SESS_KEY, JSON.stringify(getSessions().filter(s => s.id !== sid)));
         renderSessionList(document.getElementById('jai-hist-search').value);
       };
     });
+  }
+
+  function openCanvasWithContent(initialText) {
+    const editor = document.getElementById('jai-canvas-editor');
+    editor.value = initialText !== undefined ? initialText : (localStorage.getItem(CANV_KEY) || '');
+    document.getElementById('jai-canvas-modal').style.display = 'flex';
   }
 
   function injectToolbar() {
@@ -1368,13 +1482,18 @@ window.__customVrmActive = false;
     const formOrBar = input.closest('form') || input.parentElement;
     if (!formOrBar || !formOrBar.parentElement) return;
 
-    const strip = document.createElement('div');
-    strip.id = 'jai-context-strip';
+    const followStrip = document.createElement('div');
+    followStrip.id = 'jai-followup-strip';
+
+    const ctxStrip = document.createElement('div');
+    ctxStrip.id = 'jai-context-strip';
 
     const bar = document.createElement('div');
     bar.id = 'jarvis-ai-toolbar';
     bar.innerHTML = `
+      <div id="jai-slash-menu"></div>
       <button type="button" id="jai-btn-hist" class="jai-btn" title="Saved Chats">🗂️ Chats</button>
+      <button type="button" id="jai-btn-canv" class="jai-btn" title="Editable Writing/Code Canvas">📝 Canvas</button>
       <button type="button" id="jai-btn-web" class="jai-btn" title="Web Search Mode">🌐 Web</button>
       <button type="button" id="jai-btn-img" class="jai-btn" title="Attach Image">📎 Image</button>
       <button type="button" id="jai-btn-doc" class="jai-btn" title="Attach Text/Code File">📄 Doc</button>
@@ -1387,36 +1506,97 @@ window.__customVrmActive = false;
         <option value="codeonly">💻 Code Only</option>
       </select>
       <button type="button" id="jai-btn-exp" class="jai-btn" title="Export Chat (.md)">⬇️ Export</button>
+      <button type="button" id="jai-btn-stop" class="jai-btn danger" style="display:none;" title="Stop Generation">⏹ Stop</button>
     `;
 
-    formOrBar.parentElement.insertBefore(strip, formOrBar);
+    formOrBar.parentElement.insertBefore(followStrip, formOrBar);
+    formOrBar.parentElement.insertBefore(ctxStrip, formOrBar);
     formOrBar.parentElement.insertBefore(bar, formOrBar);
     renderContextChips();
+    renderFollowUpChips();
+
+    // Slash command listener on chat input
+    const slashMenu = document.getElementById('jai-slash-menu');
+    input.addEventListener('input', () => {
+      const val = input.value;
+      if (val.startsWith('/') && !val.includes(' ')) {
+        const matches = SLASH_COMMANDS.filter(c => c.cmd.startsWith(val.toLowerCase()));
+        if (matches.length > 0) {
+          slashMenu.innerHTML = matches.map((m, idx) =>
+            `<div class="jai-slash-item" data-sidx="${idx}"><strong>${m.cmd}</strong><span class="jai-slash-desc">${m.desc}</span></div>`
+          ).join('');
+          slashMenu.style.display = 'block';
+          slashMenu.querySelectorAll('.jai-slash-item').forEach((row) => {
+            row.onclick = () => {
+              const item = matches[Number(row.getAttribute('data-sidx'))];
+              slashMenu.style.display = 'none';
+              if (item.action === 'open_canvas') {
+                input.value = '';
+                openCanvasWithContent();
+              } else if (item.action === 'toggle_web') {
+                input.value = '';
+                document.getElementById('jai-btn-web').click();
+              } else if (item.template) {
+                input.value = item.template;
+                input.focus();
+              }
+            };
+          });
+          return;
+        }
+      }
+      slashMenu.style.display = 'none';
+    });
+
+    // Stop button
+    document.getElementById('jai-btn-stop').onclick = () => {
+      if (activeAbortController) activeAbortController.abort();
+      setStopButtonVisible(false);
+    };
+
+    // Canvas controls
+    const canvEditor = document.getElementById('jai-canvas-editor');
+    canvEditor.oninput = () => localStorage.setItem(CANV_KEY, canvEditor.value);
+    document.getElementById('jai-btn-canv').onclick = () => openCanvasWithContent();
+    document.getElementById('jai-canv-close').onclick = () => { document.getElementById('jai-canvas-modal').style.display = 'none'; };
+    document.getElementById('jai-canv-polish').onclick = () => {
+      document.getElementById('jai-canvas-modal').style.display = 'none';
+      sendPromptText(`Polish and improve this draft:\n\n${canvEditor.value}`);
+    };
+    document.getElementById('jai-canv-fix').onclick = () => {
+      document.getElementById('jai-canvas-modal').style.display = 'none';
+      sendPromptText(`Find and fix any bugs or issues in this code:\n\n\`\`\`\n${canvEditor.value}\n\`\`\``);
+    };
+    document.getElementById('jai-canv-run').onclick = () => {
+      document.getElementById('jai-artifact-frame').srcdoc = canvEditor.value;
+      document.getElementById('jai-artifact-modal').style.display = 'flex';
+    };
+    document.getElementById('jai-canv-dl').onclick = () => {
+      const isHtml = /<html|<body|<div/i.test(canvEditor.value);
+      const blob = new Blob([canvEditor.value], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = isHtml ? 'canvas-app.html' : 'canvas-notes.md';
+      a.click();
+    };
+    document.getElementById('jai-canv-send').onclick = () => {
+      document.getElementById('jai-canvas-modal').style.display = 'none';
+      sendPromptText(canvEditor.value);
+    };
 
     // History Drawer
     const histModal = document.getElementById('jai-history-modal');
-    document.getElementById('jai-btn-hist').onclick = () => {
-      renderSessionList();
-      histModal.style.display = 'flex';
-    };
+    document.getElementById('jai-btn-hist').onclick = () => { renderSessionList(); histModal.style.display = 'flex'; };
     document.getElementById('jai-hist-close').onclick = () => { histModal.style.display = 'none'; };
     document.getElementById('jai-hist-search').oninput = (e) => renderSessionList(e.target.value);
-    document.getElementById('jai-new-chat-btn').onclick = () => {
-      saveCurrentSessionSnapshot();
-      location.reload();
-    };
+    document.getElementById('jai-new-chat-btn').onclick = () => { saveCurrentSessionSnapshot(); location.reload(); };
 
     // Web Search Toggle
     const webBtn = document.getElementById('jai-btn-web');
-    webBtn.onclick = () => {
-      webSearchMode = !webSearchMode;
-      webBtn.classList.toggle('active', webSearchMode);
-    };
+    webBtn.onclick = () => { webSearchMode = !webSearchMode; webBtn.classList.toggle('active', webSearchMode); };
 
     // Style Selector
-    document.getElementById('jai-style-select').onchange = (e) => {
-      responseStyle = e.target.value;
-    };
+    document.getElementById('jai-style-select').onchange = (e) => { responseStyle = e.target.value; };
 
     // Image Upload
     document.getElementById('jai-btn-img').onclick = () => {
@@ -1427,10 +1607,7 @@ window.__customVrmActive = false;
         const file = picker.files && picker.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
-          pendingImage = { name: file.name, dataUrl: reader.result };
-          renderContextChips();
-        };
+        reader.onload = () => { pendingImage = { name: file.name, dataUrl: reader.result }; renderContextChips(); };
         reader.readAsDataURL(file);
       };
       picker.click();
@@ -1444,8 +1621,7 @@ window.__customVrmActive = false;
       picker.onchange = async () => {
         const file = picker.files && picker.files[0];
         if (!file) return;
-        const text = await file.text();
-        pendingDoc = { name: file.name, text };
+        pendingDoc = { name: file.name, text: await file.text() };
         renderContextChips();
       };
       picker.click();
@@ -1485,7 +1661,7 @@ window.__customVrmActive = false;
     memBtn.onclick = () => {
       memText.value = getSavedMemory();
       const pins = getPinnedContext();
-      document.getElementById('jai-pinned-preview').textContent = pins.length ? `📌 Pinned messages active: ${pins.length}` : 'No pinned messages yet (click 📌 Pin on any message).';
+      document.getElementById('jai-pinned-preview').textContent = pins.length ? `📌 Pinned messages active: ${pins.length}` : 'No pinned messages yet.';
       memModal.style.display = 'flex';
     };
     document.getElementById('jai-mem-close').onclick = () => { memModal.style.display = 'none'; };
@@ -1510,7 +1686,7 @@ window.__customVrmActive = false;
       const lines = ['# Chat Export (' + new Date().toLocaleString() + ')\n'];
       blocks.forEach((b) => {
         const role = b.getAttribute('data-role') || (b.className.includes('user') ? 'User' : 'Assistant');
-        const txt = (b.innerText || '').replace(/(Copy|Read|Pin|Retry|Preview)/g, '').trim();
+        const txt = (b.innerText || '').replace(/(Copy|Read|Pin|Retry|Edit|Canvas|Preview)/g, '').trim();
         if (txt) lines.push(`### ${role.toUpperCase()}\n${txt}\n`);
       });
       const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
@@ -1521,7 +1697,7 @@ window.__customVrmActive = false;
     };
   }
 
-  // 4. Per-Message Actions (Copy, Read Aloud, Pin, Retry) + Live Artifact Preview on Code Blocks
+  // 4. Per-Message Actions (Copy, Read, Pin, Retry, Open in Canvas, Edit User Message) + Code Artifact Preview
   function enhanceMessages() {
     document.getElementById('jai-art-close').onclick = () => {
       document.getElementById('jai-artifact-modal').style.display = 'none';
@@ -1544,7 +1720,14 @@ window.__customVrmActive = false;
         copyBtn.textContent = 'Copied!';
         setTimeout(() => { copyBtn.textContent = 'Copy Code'; }, 1300);
       };
-      bar.appendChild(copyBtn);
+
+      const canvBtn = document.createElement('button');
+      canvBtn.type = 'button';
+      canvBtn.className = 'jai-mini-btn';
+      canvBtn.textContent = '📝 Canvas';
+      canvBtn.onclick = () => openCanvasWithContent(code);
+
+      bar.append(copyBtn, canvBtn);
 
       if (/<html|<body|<div|<script|<style|<!doctype/i.test(code)) {
         const runBtn = document.createElement('button');
@@ -1552,8 +1735,7 @@ window.__customVrmActive = false;
         runBtn.className = 'jai-mini-btn';
         runBtn.textContent = '🪟 Preview';
         runBtn.onclick = () => {
-          const frame = document.getElementById('jai-artifact-frame');
-          frame.srcdoc = code;
+          document.getElementById('jai-artifact-frame').srcdoc = code;
           document.getElementById('jai-artifact-modal').style.display = 'flex';
         };
         bar.appendChild(runBtn);
@@ -1561,6 +1743,30 @@ window.__customVrmActive = false;
       pre.parentElement.insertBefore(bar, pre);
     });
 
+    // User messages: Edit & Resend
+    document.querySelectorAll('[data-role="user"], .user-message, .message.user').forEach((msg) => {
+      if (msg.querySelector('.jai-user-actions')) return;
+      const raw = (msg.innerText || '').trim();
+      if (!raw) return;
+      const bar = document.createElement('div');
+      bar.className = 'jai-msg-actions jai-user-actions';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'jai-mini-btn';
+      editBtn.textContent = '✏️ Edit';
+      editBtn.onclick = () => {
+        const box = findChatInput();
+        if (box) {
+          box.value = msg.innerText.replace(/Edit$/, '').trim();
+          box.dispatchEvent(new Event('input', { bubbles: true }));
+          box.focus();
+        }
+      };
+      bar.appendChild(editBtn);
+      msg.appendChild(bar);
+    });
+
+    // Assistant messages: Copy, Read, Pin, Canvas, Retry
     document.querySelectorAll('[data-role="assistant"], .assistant, .bot-message').forEach((msg) => {
       if (msg.querySelector('.jai-msg-actions')) return;
       const rawText = (msg.innerText || '').trim();
@@ -1569,13 +1775,14 @@ window.__customVrmActive = false;
       const actions = document.createElement('div');
       actions.className = 'jai-msg-actions';
 
+      const cleanText = () => msg.innerText.replace(/(Copy|Copied!|Read|Stop|Pin|Pinned!|Canvas|Retry|Preview)/g, '').trim();
+
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'jai-mini-btn';
       copyBtn.textContent = 'Copy';
       copyBtn.onclick = () => {
-        const clean = msg.innerText.replace(/(Copy|Read|Pin|Retry|Preview)/g, '').trim();
-        navigator.clipboard.writeText(clean);
+        navigator.clipboard.writeText(cleanText());
         copyBtn.textContent = 'Copied!';
         setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1300);
       };
@@ -1590,8 +1797,7 @@ window.__customVrmActive = false;
           readBtn.textContent = '🔊 Read';
           return;
         }
-        const clean = msg.innerText.replace(/(Copy|Read|Pin|Retry|Preview)/g, '').trim();
-        const utter = new SpeechSynthesisUtterance(clean);
+        const utter = new SpeechSynthesisUtterance(cleanText());
         utter.onend = () => { readBtn.textContent = '🔊 Read'; };
         readBtn.textContent = '⏹ Stop';
         window.speechSynthesis.speak(utter);
@@ -1602,24 +1808,27 @@ window.__customVrmActive = false;
       pinBtn.className = 'jai-mini-btn';
       pinBtn.textContent = '📌 Pin';
       pinBtn.onclick = () => {
-        const clean = msg.innerText.replace(/(Copy|Read|Pin|Retry|Preview)/g, '').trim().slice(0, 500);
         const pins = getPinnedContext();
-        pins.push(clean);
+        pins.push(cleanText().slice(0, 500));
         setPinnedContext(pins);
         renderContextChips();
         pinBtn.textContent = 'Pinned!';
         setTimeout(() => { pinBtn.textContent = '📌 Pin'; }, 1300);
       };
 
+      const canvBtn = document.createElement('button');
+      canvBtn.type = 'button';
+      canvBtn.className = 'jai-mini-btn';
+      canvBtn.textContent = '📝 Canvas';
+      canvBtn.onclick = () => openCanvasWithContent(cleanText());
+
       const retryBtn = document.createElement('button');
       retryBtn.type = 'button';
       retryBtn.className = 'jai-mini-btn';
       retryBtn.textContent = '🔄 Retry';
-      retryBtn.onclick = () => {
-        if (lastUserPromptText) sendPromptText(lastUserPromptText);
-      };
+      retryBtn.onclick = () => { if (lastUserPromptText) sendPromptText(lastUserPromptText); };
 
-      actions.append(copyBtn, readBtn, pinBtn, retryBtn);
+      actions.append(copyBtn, readBtn, pinBtn, canvBtn, retryBtn);
       msg.appendChild(actions);
     });
   }
@@ -1641,7 +1850,7 @@ window.__customVrmActive = false;
   else boot();
 })();
 </script>
-<!-- /JARVIS_PRO_AI_SUITE_V2 -->
+<!-- /JARVIS_PRO_AI_SUITE_V3 -->
 
 </body>
 </html></textarea>
