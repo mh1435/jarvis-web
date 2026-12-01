@@ -752,6 +752,109 @@
 </script>
 <!-- /JARVIS_OTHER_HALF_V14 -->
 
+
+<!-- JARVIS_REST_OF_IT_V15 -->
+<script>
+(function () {
+  if (window.__jaiRestOfItBound) return;
+  window.__jaiRestOfItBound = true;
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (r) {
+      r.forEach(function (x) { x.unregister(); });
+    }).catch(function () {});
+  }
+
+  var lastSpoken = null;
+  setInterval(function () {
+    if (localStorage.getItem("jai_as") !== "1") return;
+    var bs = Array.from(document.querySelectorAll("button")).filter(function (b) {
+      return /^speak\s*\(/i.test((b.textContent || "").trim());
+    });
+    if (bs.length && bs[bs.length - 1] !== lastSpoken) {
+      lastSpoken = bs[bs.length - 1];
+      lastSpoken.click();
+    }
+  }, 1500);
+
+  function getInp() {
+    return document.querySelector('textarea, input[type="text"], [contenteditable="true"]');
+  }
+
+  function setInp(val) {
+    var el = getInp();
+    if (!el) return;
+    if (el.isContentEditable) {
+      el.focus();
+      el.textContent = val;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    var pr = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(pr, "value").set.call(el, val);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.focus();
+  }
+
+  new MutationObserver(function () {
+    var view = document.getElementById("jai-tab-view");
+    if (!view) return;
+
+    // Add live character & approximate token readout in Threads tab
+    if (!view.dataset.jaiTokAdded && view.textContent.indexOf("messages") !== -1 && view.textContent.indexOf("Bookmark") !== -1) {
+      var msgs = Array.from(document.querySelectorAll('[data-role],.message,.msg,.chat-msg,[class*="message"]'));
+      var chars = msgs.reduce(function (a, m) { return a + (m.innerText || "").trim().length; }, 0);
+      var stat = document.createElement("div");
+      stat.style.cssText = "font-size:11.5px;color:#8E8E93;padding:0 6px;";
+      stat.textContent = chars + " chars · ~" + Math.round(chars / 4) + " est. tokens";
+      view.insertBefore(stat, view.firstChild);
+      view.dataset.jaiTokAdded = "1";
+    }
+    if (!view.textContent.match(/messages/i)) {
+      delete view.dataset.jaiTokAdded;
+    }
+
+    // Intercept prompt "Use" buttons when template has [bracket] variables
+    view.querySelectorAll("[data-u]").forEach(function (btn) {
+      if (btn.dataset.jaiVarBound) return;
+      btn.dataset.jaiVarBound = "1";
+      var origClick = btn.onclick;
+      btn.onclick = function (e) {
+        var prompts = JSON.parse(localStorage.getItem("jai_pr") || "[]");
+        var p = prompts[Number(btn.dataset.u)];
+        if (!p || !p.b) return origClick && origClick.call(this, e);
+        var tags = Array.from(new Set(p.b.match(/\[([^\]]+)\]/g) || []));
+        if (!tags.length) return origClick && origClick.call(this, e);
+        e.stopImmediatePropagation();
+        var box = document.getElementById("jai-var-box");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "jai-var-box";
+          box.style.cssText = "background:rgba(44,44,46,.78);padding:12px;border-radius:16px;border:.5px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:8px;";
+          view.insertBefore(box, view.firstChild);
+        }
+        box.innerHTML =
+          '<div style="font-size:13px;font-weight:600;">Fill Variables: ' + p.t.replace(/</g, "&lt;") + '</div>' +
+          tags.map(function (tg) {
+            return '<input class="jai-in" data-vtag="' + tg.replace(/"/g, "&quot;") + '" placeholder="' + tg.slice(1, -1).replace(/"/g, "&quot;") + '" />';
+          }).join("") +
+          '<div style="display:flex;gap:8px;margin-top:4px;"><button type="button" id="jai-v-ins" class="jai-btn sm">Insert</button><button type="button" id="jai-v-can" class="jai-btn ghost sm">Cancel</button></div>';
+        box.querySelector("#jai-v-can").onclick = function () { box.remove(); };
+        box.querySelector("#jai-v-ins").onclick = function () {
+          var out = p.b;
+          box.querySelectorAll("[data-vtag]").forEach(function (inp) {
+            if (inp.value.trim()) out = out.split(inp.dataset.vtag).join(inp.value.trim());
+          });
+          setInp(out);
+          document.getElementById("jai-sheet-backdrop").style.display = "none";
+        };
+      };
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<!-- /JARVIS_REST_OF_IT_V15 -->
+
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
