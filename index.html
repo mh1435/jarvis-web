@@ -758,6 +758,325 @@
 </script>
 <!-- /JARVIS_LOGIN_FIX -->
 
+
+<!-- JARVIS_APPLE_FULL_RESTORE -->
+<style>
+:root{--af:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;--ab:#0A84FF;--ag:#30D158;--gb:rgba(28,28,30,.82);--gd:rgba(255,255,255,.15);--gs:inset 0 .5px 0 rgba(255,255,255,.22),0 20px 54px rgba(0,0,0,.85)}
+html,body{background:#000!important;font-family:var(--af)!important;-webkit-font-smoothing:antialiased}
+header,nav{background:rgba(0,0,0,.78)!important;backdrop-filter:blur(24px) saturate(180%)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;border-bottom:.5px solid rgba(255,255,255,.1)!important}
+.jai-apple-popover,.jai-apple-settings-panel,#jai-slash-menu,.jai-sheet{background:var(--gb)!important;backdrop-filter:blur(28px) saturate(190%)!important;-webkit-backdrop-filter:blur(28px) saturate(190%)!important;border:.5px solid var(--gd)!important;box-shadow:var(--gs)!important;color:#F5F5F7!important}
+.jai-apple-popover,.jai-apple-settings-panel{border-radius:20px!important}
+.jai-apple-sidebar{background:rgba(18,18,20,.92)!important;backdrop-filter:blur(28px) saturate(185%)!important;-webkit-backdrop-filter:blur(28px) saturate(185%)!important;border-right:.5px solid rgba(255,255,255,.12)!important;color:#F5F5F7!important}
+.jai-apple-popover button,.jai-apple-sidebar button,.jai-apple-sidebar a{border-radius:12px!important}
+.jai-apple-settings-panel input,.jai-apple-settings-panel select,.jai-apple-settings-panel textarea,.jai-in,.jai-ta{width:100%;background:rgba(44,44,46,.65)!important;border:.5px solid rgba(255,255,255,.14)!important;border-radius:12px!important;padding:10px 13px;font-size:13.5px;color:#FFF!important;box-sizing:border-box;outline:none;font-family:inherit}
+.jai-in:focus,.jai-ta:focus,.jai-apple-settings-panel input:focus,.jai-apple-settings-panel select:focus,.jai-apple-settings-panel textarea:focus{border-color:var(--ab)!important}
+#jai-mode-pill{display:inline-flex!important;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;border:.5px solid var(--gd);background:var(--gb);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 .5px 0 rgba(255,255,255,.22);color:#FFF;font-size:13px;font-weight:500;cursor:pointer;flex:0 0 auto;font-family:var(--af)}
+#jai-mode-pill:active,.jai-hero-card:active,.jai-btn:active{transform:scale(.96)}
+#jai-mode-dot{width:7px;height:7px;border-radius:50%;background:var(--ag);box-shadow:0 0 8px rgba(48,209,88,.7)}
+.jai-composer-shell{border-radius:26px!important;background:#1C1C1E!important;border:.5px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 .5px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.65)!important;padding:10px 12px!important}
+.jai-composer-shell *,.jai-disclaimer-clean{box-shadow:none!important}
+.jai-composer-shell textarea,.jai-composer-shell input[type="text"],.jai-composer-shell [contenteditable="true"],.jai-composer-shell>div{background:transparent!important;border:none!important;border-radius:0!important;outline:none!important}
+.jai-disclaimer-clean{background:transparent!important;border:none!important;color:#636366!important;font-size:11px!important}
+[data-role="user"],[class*="user-msg"],[class*="userMessage"],.message.user{background:linear-gradient(180deg,#1A8CFF,#007AFF)!important;color:#FFF!important;border-radius:22px 22px 6px 22px!important;border:none!important}
+.jai-hero-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;max-width:440px!important;margin:0 auto!important}
+#jai-glass-orb{width:76px;height:76px;border-radius:24px;padding:3px;background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(255,255,255,.05));box-shadow:0 0 36px rgba(10,132,255,.22),0 14px 32px rgba(0,0,0,.75);margin:0 auto 18px;overflow:hidden}
+#jai-glass-orb img{width:100%;height:100%;object-fit:cover;border-radius:21px;display:block}
+#jai-hero-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:24px}
+.jai-hero-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:13px 14px;border-radius:18px;border:.5px solid rgba(255,255,255,.11);background:rgba(28,28,30,.78);color:#F5F5F7;text-align:left;cursor:pointer;transition:transform .15s}
+.jai-hero-title{font-size:13.5px;font-weight:600;color:#FFF}.jai-hero-sub{font-size:11.5px;color:#8E8E93}
+#jai-slash-menu{display:none;position:fixed;z-index:9995;border-radius:18px;padding:6px;max-height:260px;overflow-y:auto}
+.jai-slash-item{display:flex;justify-content:space-between;gap:12px;width:100%;padding:9px 12px;border:none;border-radius:12px;background:transparent;color:#F5F5F7;font-size:13px;text-align:left;cursor:pointer}
+.jai-slash-item:hover{background:rgba(255,255,255,.1)}.jai-slash-cmd{font-weight:600}.jai-slash-desc{font-size:11.5px;color:#98989D}
+#jai-sheet-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);z-index:10000;align-items:flex-end;justify-content:center;padding:10px;font-family:var(--af)}
+@media(min-width:640px){#jai-sheet-backdrop{align-items:center;padding:20px}}
+.jai-sheet{width:100%;max-width:600px;max-height:88vh;display:flex;flex-direction:column;border-radius:28px;padding:12px 18px 20px}
+.jai-grabber{width:36px;height:5px;border-radius:999px;background:rgba(255,255,255,.24);margin:0 auto 12px}
+.jai-sheet-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px}
+.jai-seg{display:flex;gap:2px;padding:3px;border-radius:13px;background:rgba(118,118,128,.24);overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.jai-seg::-webkit-scrollbar{display:none}
+.jai-tab{flex:1 0 auto;padding:6px 12px;border-radius:10px;border:none;background:transparent;color:#98989D;font-size:12.5px;font-weight:500;cursor:pointer}
+.jai-tab.active{background:rgba(99,99,102,.5);color:#FFF}
+.jai-lbl{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:#8E8E93;padding:0 6px}
+.jai-group{background:rgba(44,44,46,.55);border-radius:18px;border:.5px solid rgba(255,255,255,.09);overflow:hidden}
+.jai-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:.5px solid rgba(255,255,255,.08)}
+.jai-row:last-child{border-bottom:none}
+.jai-btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 15px;border-radius:999px;border:none;background:var(--ab);color:#FFF;font-size:12.5px;font-weight:600;cursor:pointer}
+.jai-btn.ghost{background:rgba(118,118,128,.28);color:#F5F5F7}.jai-btn.sm{padding:5px 11px;font-size:12px}
+.jai-sw{width:46px;height:27px;border-radius:999px;border:none;background:rgba(120,120,128,.36);position:relative;cursor:pointer;flex:0 0 auto}
+.jai-sw::after{content:"";position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:#FFF;transition:transform .2s}
+.jai-sw.on{background:var(--ag)}.jai-sw.on::after{transform:translateX(19px)}
+.jai-hl{outline:2px solid var(--ab)!important;outline-offset:3px;border-radius:14px}
+</style>
+<div id="jai-slash-menu"></div><div id="jai-sheet-backdrop"><div class="jai-sheet"><div class="jai-grabber"></div><div class="jai-sheet-head"><strong style="font-size:17px;font-weight:600;">Intelligence &amp; Persona</strong><button type="button" id="jai-sheet-close" class="jai-btn ghost sm">Done</button></div><div class="jai-seg" id="jai-tabs"><button type="button" class="jai-tab" data-tab="modes">Protocols</button><button type="button" class="jai-tab" data-tab="persona">Persona</button><button type="button" class="jai-tab" data-tab="canvas">Canvas</button><button type="button" class="jai-tab" data-tab="prompts">Prompts</button><button type="button" class="jai-tab" data-tab="memory">Memory</button><button type="button" class="jai-tab" data-tab="history">Threads</button></div><div id="jai-tab-view" style="overflow-y:auto;display:flex;flex-direction:column;gap:12px;max-height:64vh;"></div></div></div>
+<script>
+(function(){
+if(window.__jaiFullUiBound)return;
+window.__jaiFullUiBound=true;
+var S={
+  mode:localStorage.getItem("jai_mode")||"Balanced",
+  lore:localStorage.getItem("jai_lore")||"Natural",
+  autoSpeak:localStorage.getItem("jai_as")==="1",
+  web:localStorage.getItem("jai_web")==="1",
+  csys:localStorage.getItem("jai_csys")||"",
+  mems:JSON.parse(localStorage.getItem("jai_mems")||"[]"),
+  prompts:JSON.parse(localStorage.getItem("jai_pr")||JSON.stringify([
+    {t:"In-Character Scene",b:"Respond strictly in character as my active Gem. Set the scene briefly and react to: [situation]"},
+    {t:"Jarvis Briefing",b:"Give an executive Jarvis briefing on [topic]: key facts, trade-offs, and 3 next actions."},
+    {t:"Code Audit & Fix",b:"Review [code] for bugs and edge cases, then return clean production-ready code."},
+    {t:"Study Breakdown",b:"Explain [topic] clearly with core mechanisms and 3 active-recall questions."}
+  ])),
+  bms:JSON.parse(localStorage.getItem("jai_bms")||"[]"),
+  canvas:localStorage.getItem("jai_cv")||""
+};
+function save(){
+  localStorage.setItem("jai_mode",S.mode);localStorage.setItem("jai_lore",S.lore);
+  localStorage.setItem("jai_as",S.autoSpeak?"1":"0");localStorage.setItem("jai_web",S.web?"1":"0");
+  localStorage.setItem("jai_csys",S.csys);localStorage.setItem("jai_mems",JSON.stringify(S.mems));
+  localStorage.setItem("jai_pr",JSON.stringify(S.prompts));localStorage.setItem("jai_bms",JSON.stringify(S.bms));
+  localStorage.setItem("jai_cv",S.canvas);
+  var l=document.getElementById("jai-mode-label");if(l)l.textContent=S.mode;
+}
+var PROTOCOLS=[
+  {id:"Balanced",sub:"Adaptive assistant & character voice",sys:""},
+  {id:"Tactical",sub:"Concise, high-signal Jarvis answers",sys:"Use a sharp, concise Jarvis analytical cadence with zero filler."},
+  {id:"Research",sub:"Multi-angle analysis & trade-offs",sys:"Analyze thoroughly from multiple angles and compare trade-offs."},
+  {id:"Architect",sub:"Clean, modular production code",sys:"Output clean, modular production code with brief notes."},
+  {id:"Study",sub:"Step-by-step mastery & recall",sys:"Teach step by step with definitions, mechanisms, and recall checks."},
+  {id:"Story",sub:"Atmospheric anime narrative prose",sys:"Write vivid, atmospheric narrative prose in character."}
+];
+var LORES=[
+  {id:"Natural",sub:"Authentic tone + clear answers",sys:""},
+  {id:"Deep Roleplay",sub:"100% canon in-character voice",sys:"Stay 100% in character with authentic personality and worldview."},
+  {id:"Pure Assistant",sub:"Direct neutral technical clarity",sys:"Prioritize neutral technical clarity over roleplay mannerisms."}
+];
+function directive(){
+  var p=PROTOCOLS.find(function(x){return x.id===S.mode;});
+  var l=LORES.find(function(x){return x.id===S.lore;});
+  var out=[];
+  if(p&&p.sys)out.push(p.sys);if(l&&l.sys)out.push(l.sys);
+  if(S.web)out.push("Prioritize current specs, facts, and verification.");
+  if(S.csys.trim())out.push("Directive: "+S.csys.trim());
+  if(S.mems.length)out.push("Memory: "+S.mems.join(" | "));
+  return out.join("\n");
+}
+var origFetch=window.fetch;
+window.fetch=function(url,opts){
+  try{
+    if(opts&&typeof opts.body==="string"&&opts.body.trim().startsWith("{")){
+      var body=JSON.parse(opts.body),d=directive();
+      if(d){
+        if(typeof body.system==="string"){body.system=(body.system?body.system+"\n\n":"")+d;opts=Object.assign({},opts,{body:JSON.stringify(body)});}
+        else if(Array.isArray(body.messages)){
+          var sm=body.messages.find(function(m){return m&&m.role==="system";});
+          if(sm)sm.content=(sm.content||"")+"\n\n"+d;
+          else body.messages.unshift({role:"system",content:d});
+          opts=Object.assign({},opts,{body:JSON.stringify(body)});
+        }
+      }
+    }
+  }catch(e){}
+  return origFetch.apply(this,arguments);
+};
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function comp(){return document.querySelector('textarea,input[type="text"],[contenteditable="true"]');}
+function setComp(txt){
+  var el=comp();if(!el)return;
+  if(el.isContentEditable){el.focus();el.textContent=txt;el.dispatchEvent(new Event("input",{bubbles:true}));return;}
+  var pr=el.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(pr,"value").set.call(el,txt);
+  el.dispatchEvent(new Event("input",{bubbles:true}));el.focus();
+}
+function msgs(){
+  return Array.from(document.querySelectorAll('[data-role],.message,.msg,.chat-msg,[class*="message"]')).map(function(m){
+    return {el:m,role:m.getAttribute("data-role")||(/user/i.test(m.className)?"user":"assistant"),text:(m.innerText||"").trim()};
+  }).filter(function(x){return x.text&&x.text.length>1&&x.text.length<18000;});
+}
+var lastSpoken=null;
+setInterval(function(){
+  if(!S.autoSpeak)return;
+  var bs=Array.from(document.querySelectorAll("button")).filter(function(b){return /^speak\s*\(/i.test((b.textContent||"").trim());});
+  if(bs.length&&bs[bs.length-1]!==lastSpoken){lastSpoken=bs[bs.length-1];lastSpoken.click();}
+},1500);
+
+var curTab="modes";
+function openSheet(t){curTab=t||curTab;document.getElementById("jai-sheet-backdrop").style.display="flex";renderTab(curTab);}
+function closeSheet(){document.getElementById("jai-sheet-backdrop").style.display="none";}
+
+function choiceGroup(label,items,cur){
+  return '<div class="jai-lbl">'+label+'</div><div class="jai-group">'+items.map(function(it){
+    return '<button type="button" data-v="'+esc(it.id)+'" class="jai-row" style="width:100%;background:transparent;border:none;border-bottom:.5px solid rgba(255,255,255,.08);color:inherit;text-align:left;cursor:pointer;"><div><div style="font-size:14px;font-weight:500;">'+esc(it.id)+'</div><div style="font-size:12px;color:#8E8E93;margin-top:2px;">'+esc(it.sub)+'</div></div><span style="color:#0A84FF;font-weight:700;">'+(cur===it.id?"✓":"")+'</span></button>';
+  }).join("")+'</div>';
+}
+function swRow(id,title,sub,on){
+  return '<div class="jai-group"><div class="jai-row"><div><div style="font-size:14px;font-weight:500;">'+title+'</div><div style="font-size:12px;color:#8E8E93;margin-top:2px;">'+sub+'</div></div><button type="button" id="'+id+'" class="jai-sw'+(on?" on":"")+'"></button></div></div>';
+}
+
+function renderTab(tab){
+  curTab=tab;
+  document.querySelectorAll("#jai-tabs .jai-tab").forEach(function(b){b.classList.toggle("active",b.dataset.tab===tab);});
+  var v=document.getElementById("jai-tab-view");
+  if(tab==="modes"){
+    v.innerHTML=choiceGroup("Intelligence Protocols",PROTOCOLS,S.mode)+swRow("j-web","Web-Grounded Precision","Prioritize current facts & specs",S.web);
+    v.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){S.mode=b.dataset.v;save();renderTab("modes");};});
+    v.querySelector("#j-web").onclick=function(){S.web=!S.web;save();renderTab("modes");};
+  }else if(tab==="persona"){
+    v.innerHTML=choiceGroup("Character & Roleplay Depth",LORES,S.lore)+swRow("j-as","Auto-Speak Replies","Play character voice automatically",S.autoSpeak)+'<div><div class="jai-lbl" style="margin-bottom:6px;">Custom Directive</div><textarea id="j-cs" class="jai-ta" rows="3" placeholder="Custom tone or character notes...">'+esc(S.csys)+'</textarea></div>';
+    v.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){S.lore=b.dataset.v;save();renderTab("persona");};});
+    v.querySelector("#j-as").onclick=function(){S.autoSpeak=!S.autoSpeak;save();renderTab("persona");};
+    v.querySelector("#j-cs").oninput=function(e){S.csys=e.target.value;save();};
+  }else if(tab==="canvas"){
+    v.innerHTML='<textarea id="j-cv" class="jai-ta" rows="10" placeholder="Draft code, HTML/JS, or notes...">'+esc(S.canvas)+'</textarea><iframe id="j-pv" style="display:none;width:100%;height:210px;border-radius:14px;border:.5px solid rgba(255,255,255,.14);background:#fff;"></iframe><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="j-ins" class="jai-btn">Insert</button><button type="button" id="j-run" class="jai-btn ghost">Preview</button><button type="button" id="j-dl" class="jai-btn ghost">Export .md</button><button type="button" id="j-clr" class="jai-btn ghost">Clear</button></div>';
+    var cv=v.querySelector("#j-cv"),pv=v.querySelector("#j-pv");
+    cv.oninput=function(){S.canvas=cv.value;save();};
+    v.querySelector("#j-run").onclick=function(){var show=pv.style.display==="none";pv.style.display=show?"block":"none";if(show)pv.srcdoc=cv.value;};
+    v.querySelector("#j-ins").onclick=function(){if(cv.value.trim()){setComp(cv.value);closeSheet();}};
+    v.querySelector("#j-dl").onclick=function(){if(!cv.value.trim())return;var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([cv.value],{type:"text/markdown"}));a.download="canvas-"+Date.now()+".md";a.click();};
+    v.querySelector("#j-clr").onclick=function(){cv.value="";S.canvas="";pv.style.display="none";save();};
+  }else if(tab==="prompts"){
+    v.innerHTML='<div id="jp-fill" style="display:none;background:rgba(44,44,46,.75);padding:12px;border-radius:16px;border:.5px solid rgba(255,255,255,.14);"></div><div class="jai-group">'+S.prompts.map(function(p,i){return '<div class="jai-row"><div style="flex:1;min-width:0;"><div style="font-size:13.5px;font-weight:500;">'+esc(p.t)+'</div><div style="font-size:12px;color:#8E8E93;margin-top:2px;">'+esc(p.b)+'</div></div><div style="display:flex;gap:6px;"><button type="button" data-u="'+i+'" class="jai-btn sm">Use</button><button type="button" data-d="'+i+'" class="jai-btn ghost sm">Del</button></div></div>';}).join("")+'</div><details style="background:rgba(44,44,46,.55);padding:12px 14px;border-radius:16px;"><summary style="cursor:pointer;font-size:13px;font-weight:500;">+ New Template</summary><input id="j-pt" class="jai-in" placeholder="Title" style="margin-top:8px;"/><textarea id="j-pb" class="jai-ta" rows="2" placeholder="Prompt (use [topic] for placeholders)..." style="margin-top:8px;"></textarea><button type="button" id="j-ps" class="jai-btn sm" style="margin-top:8px;">Save</button></details>';
+    v.querySelector("#j-ps").onclick=function(){var t=v.querySelector("#j-pt").value.trim(),b=v.querySelector("#j-pb").value.trim();if(t&&b){S.prompts.unshift({t:t,b:b});save();renderTab("prompts");}};
+    v.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){S.prompts.splice(+b.dataset.d,1);save();renderTab("prompts");};});
+    v.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){
+      var p=S.prompts[+b.dataset.u];
+      var tags=Array.from(new Set(p.b.match(/\[([^\]]+)\]/g)||[]));
+      if(!tags.length){setComp(p.b);closeSheet();return;}
+      var fb=v.querySelector("#jp-fill");fb.style.display="block";
+      fb.innerHTML='<div style="font-size:13px;font-weight:600;margin-bottom:6px;">'+esc(p.t)+'</div>'+tags.map(function(tg){return '<input class="jai-in" data-tag="'+esc(tg)+'" placeholder="'+esc(tg.slice(1,-1))+'" style="margin-top:6px;"/>';}).join("")+'<div style="display:flex;gap:6px;margin-top:8px;"><button type="button" id="jp-go" class="jai-btn sm">Insert</button><button type="button" id="jp-no" class="jai-btn ghost sm">Cancel</button></div>';
+      fb.querySelector("#jp-no").onclick=function(){fb.style.display="none";};
+      fb.querySelector("#jp-go").onclick=function(){var out=p.b;fb.querySelectorAll("[data-tag]").forEach(function(inp){if(inp.value.trim())out=out.split(inp.dataset.tag).join(inp.value.trim());});setComp(out);closeSheet();};
+    };});
+  }else if(tab==="memory"){
+    v.innerHTML='<div style="display:flex;gap:8px;"><input id="j-mi" class="jai-in" placeholder="Save fact or preference..."/><button type="button" id="j-ma" class="jai-btn">Add</button></div>'+(S.mems.length?'<div class="jai-group">'+S.mems.map(function(m,i){return '<div class="jai-row"><span style="font-size:13.5px;">'+esc(m)+'</span><button type="button" data-dm="'+i+'" class="jai-btn ghost sm">Remove</button></div>';}).join("")+'</div>':'');
+    v.querySelector("#j-ma").onclick=function(){var val=v.querySelector("#j-mi").value.trim();if(val){S.mems.push(val);save();renderTab("memory");}};
+    v.querySelectorAll("[data-dm]").forEach(function(b){b.onclick=function(){S.mems.splice(+b.dataset.dm,1);save();renderTab("memory");};});
+  }else if(tab==="history"){
+    var ms=msgs(),chars=ms.reduce(function(a,x){return a+x.text.length;},0);
+    v.innerHTML='<div class="jai-group"><div class="jai-row"><span style="font-size:12.5px;color:#8E8E93;">'+ms.length+' msgs (~'+Math.round(chars/4)+' tokens)</span><div style="display:flex;gap:6px;"><button type="button" id="j-bm" class="jai-btn sm">Bookmark</button><button type="button" id="j-ex" class="jai-btn ghost sm">Export .md</button></div></div></div><input id="j-sq" class="jai-in" placeholder="Search current thread..."/><div id="j-sh"></div>'+(S.bms.length?'<div class="jai-group">'+S.bms.map(function(bm,i){return '<div class="jai-row"><span style="font-size:13px;">'+esc(bm.title)+'</span><button type="button" data-rb="'+i+'" class="jai-btn ghost sm">Delete</button></div>';}).join("")+'</div>':'');
+    v.querySelector("#j-bm").onclick=function(){if(ms.length){S.bms.unshift({title:ms[0].text.slice(0,48),msgs:ms.map(function(x){return{role:x.role,text:x.text};})});save();renderTab("history");}};
+    v.querySelectorAll("[data-rb]").forEach(function(b){b.onclick=function(){S.bms.splice(+b.dataset.rb,1);save();renderTab("history");};});
+    v.querySelector("#j-ex").onclick=function(){if(!ms.length)return;var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ms.map(function(x){return"### "+x.role.toUpperCase()+"\n"+x.text;}).join("\n\n---\n\n")],{type:"text/markdown"}));a.download="chat-"+Date.now()+".md";a.click();};
+    var sq=v.querySelector("#j-sq"),sh=v.querySelector("#j-sh");
+    sq.oninput=function(){var q=sq.value.trim().toLowerCase();if(!q){sh.innerHTML="";return;}var hits=ms.filter(function(x){return x.text.toLowerCase().indexOf(q)!==-1;});sh.innerHTML=hits.map(function(h,idx){return '<div data-hit="'+idx+'" style="cursor:pointer;padding:9px 12px;border-radius:12px;background:rgba(44,44,46,.6);margin-top:6px;font-size:12.5px;"><strong>'+esc(h.role.toUpperCase())+'</strong>: '+esc(h.text.slice(0,120))+'</div>';}).join("");sh.querySelectorAll("[data-hit]").forEach(function(el){el.onclick=function(){var t=hits[+el.dataset.hit].el;closeSheet();t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("jai-hl");setTimeout(function(){t.classList.remove("jai-hl");},2000);};});};
+  }
+}
+
+var SLASH=[
+  {cmd:"/protocol",desc:"Intelligence modes",fn:function(){openSheet("modes");}},
+  {cmd:"/persona",desc:"Voice & roleplay",fn:function(){openSheet("persona");}},
+  {cmd:"/canvas",desc:"Code & preview",fn:function(){openSheet("canvas");}},
+  {cmd:"/prompts",desc:"Templates",fn:function(){openSheet("prompts");}},
+  {cmd:"/memory",desc:"Saved context",fn:function(){openSheet("memory");}},
+  {cmd:"/threads",desc:"Search & export",fn:function(){openSheet("history");}}
+];
+
+function avatarUrl(){
+  var el=comp(),sh=el&&(el.closest("form")||el.parentElement);
+  var img=(sh&&sh.querySelector("button img"))||Array.from(document.querySelectorAll("button img")).find(function(i){return i.src&&i.width>=16&&i.width<=64;});
+  return img?img.src:"";
+}
+
+function wire(){
+  var sc=document.getElementById("jai-sheet-close"),sb=document.getElementById("jai-sheet-backdrop");
+  if(sc)sc.onclick=closeSheet;
+  if(sb)sb.onclick=function(e){if(e.target===this)closeSheet();};
+  document.querySelectorAll("#jai-tabs .jai-tab").forEach(function(t){t.onclick=function(){renderTab(t.dataset.tab);};});
+
+  var vc=null;
+  document.querySelectorAll("button,a,[role='button']").forEach(function(el){
+    if(el.id==="jai-mode-pill"||el.closest("#jai-sheet-backdrop,#jai-slash-menu,#jai-hero-cards"))return;
+    var tx=(el.textContent||"").toLowerCase();
+    if(tx.indexOf("video call")!==-1||tx.indexOf("3d call")!==-1){el.style.setProperty("display","none","important");if(!vc)vc=el;}
+  });
+  if(!document.getElementById("jai-mode-pill")&&vc&&vc.parentElement){
+    var pill=document.createElement("button");pill.type="button";pill.id="jai-mode-pill";
+    pill.innerHTML='<span id="jai-mode-dot"></span><span id="jai-mode-label">'+esc(S.mode)+'</span><span style="color:#8E8E93;font-size:11px;">⌄</span>';
+    pill.onclick=function(){openSheet(curTab);};vc.parentElement.insertBefore(pill,vc);
+  }
+
+  document.querySelectorAll("div,section,aside,ul").forEach(function(el){
+    if(el.id==="jai-sheet-backdrop"||el.id==="jai-slash-menu"||el.closest("#jai-sheet-backdrop,#jai-slash-menu"))return;
+    var st=getComputedStyle(el),tx=(el.innerText||"").toLowerCase();
+    if((tx.indexOf("voice provider")!==-1||tx.indexOf("api key")!==-1||tx.indexOf("settings")!==-1)&&el.querySelector("input,select,textarea")&&el.offsetHeight>120)el.classList.add("jai-apple-settings-panel");
+    else if(st.position==="fixed"&&el.offsetWidth>180&&el.offsetWidth<innerWidth*.92&&el.offsetHeight>innerHeight*.5)el.classList.add("jai-apple-sidebar");
+    else if((st.position==="fixed"||st.position==="absolute"||el.getAttribute("role")==="menu")&&el.offsetParent&&el.offsetHeight>45&&el.offsetHeight<innerHeight*.85&&el.offsetWidth>100)el.classList.add("jai-apple-popover");
+  });
+
+  var inp=comp();
+  if(inp){
+    var shell=inp.closest("form");
+    if(shell)shell.classList.add("jai-composer-shell");
+    Array.from(document.querySelectorAll("div,p,span")).forEach(function(d){
+      if(!d.children.length&&(d.textContent||"").indexOf("Jarvis AI can make mistakes")!==-1)d.classList.add("jai-disclaimer-clean");
+    });
+    if(!inp.dataset.jaiB){
+      inp.dataset.jaiB="1";
+      var sm=document.getElementById("jai-slash-menu");
+      function hide(){sm.style.display="none";}
+      inp.addEventListener("input",function(){
+        var v=inp.isContentEditable?(inp.textContent||""):(inp.value||"");
+        if(!v.startsWith("/")||v.indexOf(" ")!==-1){hide();return;}
+        var hits=SLASH.filter(function(c){return c.cmd.indexOf(v.toLowerCase())===0;});
+        if(!hits.length){hide();return;}
+        var r=inp.getBoundingClientRect();
+        sm.style.left=Math.max(10,r.left)+"px";sm.style.width=Math.min(340,innerWidth-20)+"px";sm.style.bottom=(innerHeight-r.top+8)+"px";sm.style.top="auto";
+        sm.innerHTML=hits.map(function(h,i){return '<button type="button" class="jai-slash-item" data-i="'+i+'"><span class="jai-slash-cmd">'+esc(h.cmd)+'</span><span class="jai-slash-desc">'+esc(h.desc)+'</span></button>';}).join("");
+        sm.style.display="block";
+        sm.querySelectorAll(".jai-slash-item").forEach(function(b){b.onclick=function(){setComp("");hide();hits[+b.dataset.i].fn();};});
+      });
+      inp.addEventListener("keydown",function(e){
+        if(e.key==="Escape"){hide();return;}
+        if(e.key==="Enter"){
+          var rawT=(inp.isContentEditable?(inp.textContent||""):(inp.value||"")).trim();
+          if(rawT.toLowerCase().indexOf("/remember ")===0){
+            e.preventDefault();e.stopPropagation();
+            var fact=rawT.slice(10).trim();
+            if(fact){S.mems.push(fact);save();}
+            setComp("");hide();openSheet("memory");return;
+          }
+          var hit=SLASH.find(function(c){return c.cmd===rawT.toLowerCase();});
+          if(hit){e.preventDefault();e.stopPropagation();setComp("");hide();hit.fn();}
+        }
+      },true);
+    }
+  }
+
+  var sub=Array.from(document.querySelectorAll("p,div,span")).find(function(e){return !e.children.length&&((e.textContent||"").trim().indexOf("Tap + below")==0||(e.textContent||"").trim().indexOf("Ask anything, switch")==0);});
+  if(sub&&sub.parentElement){
+    sub.parentElement.classList.add("jai-hero-wrap");
+    sub.textContent="Ask anything, switch protocols above, or start below.";
+    sub.style.color="#8E8E93";sub.style.fontSize="14px";
+    var h=sub.previousElementSibling,cb=h&&h.previousElementSibling,u=avatarUrl();
+    if(h&&cb&&!document.getElementById("jai-glass-orb")){
+      var orb=document.createElement("div");orb.id="jai-glass-orb";
+      if(u)orb.innerHTML='<img src="'+esc(u)+'" alt=""/>';
+      cb.style.display="none";cb.parentElement.insertBefore(orb,cb);
+    }
+    var oi=document.querySelector("#jai-glass-orb img");if(oi&&u&&oi.src!==u)oi.src=u;
+    if(!document.getElementById("jai-hero-cards")){
+      var cards=[
+        {t:"Roleplay Scene",s:"In-character dialogue",p:"Set a quiet atmospheric scene in character and ask what brings me here tonight."},
+        {t:"Jarvis Briefing",s:"Concise analysis",p:"Give me a concise Jarvis briefing on: "},
+        {t:"Code Architect",s:"Clean production code",p:"Write clean, modular code for: "},
+        {t:"Study Breakdown",s:"Mechanisms & recall",p:"Break down this topic clearly with 3 recall questions: "}
+      ];
+      var g=document.createElement("div");g.id="jai-hero-cards";
+      g.innerHTML=cards.map(function(c,i){return '<button type="button" class="jai-hero-card" data-c="'+i+'"><span class="jai-hero-title">'+esc(c.t)+'</span><span class="jai-hero-sub">'+esc(c.s)+'</span></button>';}).join("");
+      sub.parentElement.insertBefore(g,sub.nextSibling);
+      g.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){setComp(cards[+b.dataset.c].p);};});
+    }
+  }
+}
+
+var tmr=null;
+function runWire(){tmr=null;try{wire();}catch(e){}}
+function sched(){if(!tmr)tmr=setTimeout(runWire,180);}
+if(document.readyState==="loading")addEventListener("DOMContentLoaded",runWire);else runWire();
+if(document.body)new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});
+})();
+
+</script>
+<!-- /JARVIS_APPLE_FULL_RESTORE -->
+
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
