@@ -243,14 +243,23 @@ button:not(:disabled):active { transform: scale(.97); }
     --focus-ring: #dadade;
   }
 
-  body { height: var(--mobile-visible-height, 100dvh); }
+  html, body { width: 100%; min-width: 0; overflow: hidden; }
+  body { height: var(--mobile-visible-height, 100dvh); min-height: 0; }
+  .main { width: 100%; min-width: 0; min-height: 0; overflow: hidden; }
   .topbar {
-    min-height: 54px;
+    flex: 0 0 56px;
+    min-width: 0;
     margin: max(8px, env(safe-area-inset-top)) 10px 0;
     padding: 4px 7px;
     border: 1px solid var(--border-subtle);
     border-radius: 24px;
   }
+  .topbar-left { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  #modelBtn { flex: 1 1 auto; min-width: 0; max-width: min(54vw, 245px); padding-inline: 9px; }
+  #modelBtn span { min-width: 0; }
+  .topbar > #jai-mode-pill { flex: 0 1 auto; max-width: 36vw; min-width: 0; overflow: hidden; padding-inline: 10px; white-space: nowrap; }
+  #jai-mode-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sync-status { max-width: 32vw; overflow: hidden; text-overflow: ellipsis; }
   .model-popover { top: calc(max(8px, env(safe-area-inset-top)) + 62px); }
   html:not(.light) .topbar, html:not(.light) .composer-box {
     background: linear-gradient(160deg, rgba(255, 255, 255, .075), transparent 58%),
@@ -260,35 +269,50 @@ button:not(:disabled):active { transform: scale(.97); }
   #modelBtn, #jai-mode-pill { min-height: 42px; }
   .topbar-left { gap: 6px; }
   .chat-scroll {
+    flex: 1 1 0;
     min-height: 0;
+    min-width: 0;
+    width: 100%;
     padding: 18px max(16px, env(safe-area-inset-right)) 22px max(16px, env(safe-area-inset-left));
     overscroll-behavior-y: contain;
   }
+  .empty-state, .messages { min-width: 0; }
+  .msg, .msg-bubble { min-width: 0; max-width: 100%; }
+  .msg.user .msg-bubble { max-width: 92%; }
   .empty-state { padding: 24px 0; }
   .hero-badge { width: 58px; height: 58px; border-radius: 19px; margin-bottom: 18px; }
   .empty-title { font-size: clamp(29px, 8vw, 40px); }
   .starter-prompts { margin-top: 21px; }
   .composer-wrap {
     flex-shrink: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: none;
     padding: 4px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
   .composer-box, .jai-composer-shell {
+    min-width: 0;
+    width: 100%;
     padding: 9px 10px !important;
     border-radius: 24px !important;
     backdrop-filter: blur(18px) saturate(135%) !important;
     -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
   }
   .composer-input { font-size: 16px; }
-  .composer-actions-left, .composer-actions-right { gap: 5px; }
-  .composer-actions-left .plus-btn, .composer-actions-right button { flex: 0 0 44px; }
-  .composer-actions-left button, .composer-actions-right button { min-height: 44px; }
-  .composer-actions-left .plus-btn, .composer-actions-right button { min-width: 44px; }
-  #bottomGemPill { max-width: 27vw !important; height: 44px !important; }
+  .composer-actions-left, .composer-actions-right { gap: 2px; }
+  .composer-bar, .composer-actions-left, .composer-actions-right { min-width: 0; }
+  .composer-actions-left { flex: 0 1 auto; overflow: visible; }
+  .composer-actions-right { flex: 0 0 auto; }
+  .composer-actions-left .plus-btn, .composer-actions-right button { flex: 0 0 40px; }
+  .composer-actions-left button, .composer-actions-right button { min-height: 40px; }
+  .composer-actions-left .plus-btn, .composer-actions-right button { min-width: 40px; }
+  #assistantOpen { flex: 0 0 52px; min-width: 0; max-width: 52px; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  #bottomGemPill { flex: 0 1 86px !important; width: 86px !important; max-width: 86px !important; height: 40px !important; min-width: 0 !important; padding-inline: 4px !important; overflow: hidden; }
   #bottomGemMenu {
     width: min(270px, calc(100vw - 28px)) !important;
     bottom: calc(88px + max(env(safe-area-inset-bottom), var(--mobile-bottom-inset, 0px))) !important;
   }
-  #assistantOpen { padding-inline: 10px; white-space: nowrap; }
+  #assistantOpen { white-space: nowrap; }
   .bottom-sheet {
     bottom: var(--mobile-bottom-inset, 0px);
     max-height: calc(var(--mobile-visible-height, 100dvh) - 48px);
