@@ -660,224 +660,6 @@
 })();
 </script>
 
-
-
-
-
-
-<!-- JARVIS_CLEAN_GLASS_V1 -->
-<style id="jai-glass-css">
-:root {
-  --af: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-  --ab: #0A84FF;
-  --ag: #30D158;
-  --gb: rgba(28, 28, 30, 0.84);
-  --gd: rgba(255, 255, 255, 0.15);
-}
-html, body {
-  background: #000000 !important;
-  font-family: var(--af) !important;
-  -webkit-font-smoothing: antialiased;
-}
-header, nav {
-  background: rgba(0, 0, 0, 0.78) !important;
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.1) !important;
-}
-#jai-mode-pill {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 0.5px solid var(--gd);
-  background: var(--gb);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  flex: 0 0 auto;
-}
-#jai-mode-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ag);
-}
-.jai-glass-surface {
-  background: var(--gb) !important;
-  backdrop-filter: blur(26px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
-  border: 0.5px solid var(--gd) !important;
-  border-radius: 20px !important;
-  color: #F5F5F7 !important;
-}
-#jai-sheet-backdrop {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(14px);
-  align-items: flex-end;
-  justify-content: center;
-  padding: 12px;
-}
-#jai-sheet-backdrop.open {
-  display: flex;
-}
-.jai-sheet {
-  width: 100%;
-  max-width: 580px;
-  max-height: 85vh;
-  overflow-y: auto;
-  border-radius: 26px;
-  padding: 16px 18px 20px;
-  background: rgba(24, 24, 26, 0.94);
-  border: 0.5px solid var(--gd);
-  color: #F5F5F7;
-}
-.jai-btn {
-  border: none;
-  border-radius: 999px;
-  padding: 7px 14px;
-  background: var(--ab);
-  color: #FFFFFF;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.jai-btn.ghost {
-  background: rgba(118, 118, 128, 0.28);
-  color: #F5F5F7;
-}
-</style>
-<div id="jai-sheet-backdrop">
-  <div class="jai-sheet">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong style="font-size:16px;">Protocol &amp; Studio</strong>
-      <button type="button" id="jai-sheet-close" class="jai-btn ghost">Done</button>
-    </div>
-    <div id="jai-protocol-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
-    <div style="font-size:12px;color:#8E8E93;margin-bottom:6px;">Custom Directive</div>
-    <textarea id="jai-directive-ta" rows="3" style="width:100%;box-sizing:border-box;border-radius:14px;border:0.5px solid rgba(255,255,255,0.14);background:rgba(44,44,46,0.7);color:#fff;padding:10px 12px;font-family:inherit;"></textarea>
-  </div>
-</div>
-<script>
-(function () {
-  if (window.__jaiCleanGlassBound) return;
-  window.__jaiCleanGlassBound = true;
-
-  var PROTOCOLS = ["Balanced", "Tactical", "Research", "Architect", "Study", "Story"];
-  var mode = localStorage.getItem("jai_mode") || "Balanced";
-  var directive = localStorage.getItem("jai_directive") || "";
-
-  function isAuthUi(el) {
-    if (!el) return false;
-    if (el.closest("#g_id_onload, [data-client_id], [src*='accounts.google.com'], iframe[src*='accounts.google.com']")) return true;
-    var txt = (el.innerText || "").toLowerCase();
-    return txt.indexOf("sign in to continue") !== -1 || txt.indexOf("sign in with your google account") !== -1;
-  }
-
-  function syncLabel() {
-    var lbl = document.getElementById("jai-mode-label");
-    if (lbl) lbl.textContent = mode;
-  }
-
-  function renderSheet() {
-    var list = document.getElementById("jai-protocol-list");
-    var ta = document.getElementById("jai-directive-ta");
-    if (!list || !ta) return;
-    ta.value = directive;
-    list.innerHTML = PROTOCOLS.map(function (p) {
-      var active = p === mode;
-      return '<button type="button" data-p="' + p + '" class="jai-btn' + (active ? "" : " ghost") + '">' + p + "</button>";
-    }).join("");
-    list.querySelectorAll("[data-p]").forEach(function (btn) {
-      btn.onclick = function () {
-        mode = btn.getAttribute("data-p");
-        localStorage.setItem("jai_mode", mode);
-        syncLabel();
-        renderSheet();
-      };
-    });
-    ta.oninput = function () {
-      directive = ta.value;
-      localStorage.setItem("jai_directive", directive);
-    };
-  }
-
-  function mountPill() {
-    if (document.getElementById("jai-mode-pill")) return;
-    var vc = Array.from(document.querySelectorAll("button, a, [role='button']")).find(function (el) {
-      if (isAuthUi(el)) return false;
-      var t = (el.textContent || "").toLowerCase();
-      return t.indexOf("video call") !== -1 || t.indexOf("3d call") !== -1;
-    });
-    if (!vc || !vc.parentElement) return;
-    var pill = document.createElement("button");
-    pill.type = "button";
-    pill.id = "jai-mode-pill";
-    pill.innerHTML = '<span id="jai-mode-dot"></span><span id="jai-mode-label">' + mode + '</span><span style="color:#8E8E93;">&#8964;</span>';
-    pill.onclick = function () {
-      renderSheet();
-      var bd = document.getElementById("jai-sheet-backdrop");
-      if (bd) bd.classList.add("open");
-    };
-    vc.parentElement.insertBefore(pill, vc);
-  }
-
-  function stylePopovers() {
-    document.querySelectorAll("div, section, aside").forEach(function (el) {
-      if (el.id === "jai-sheet-backdrop" || el.closest("#jai-sheet-backdrop") || isAuthUi(el)) return;
-      var st = getComputedStyle(el);
-      if ((st.position === "fixed" || st.position === "absolute") &&
-          el.offsetParent !== null &&
-          el.offsetWidth > 120 &&
-          el.offsetHeight > 48 &&
-          el.offsetHeight < window.innerHeight * 0.85) {
-        el.classList.add("jai-glass-surface");
-      }
-    });
-  }
-
-  function wire() {
-    var closeBtn = document.getElementById("jai-sheet-close");
-    var backdrop = document.getElementById("jai-sheet-backdrop");
-    if (closeBtn && backdrop) {
-      closeBtn.onclick = function () { backdrop.classList.remove("open"); };
-      backdrop.onclick = function (e) { if (e.target === backdrop) backdrop.classList.remove("open"); };
-    }
-    mountPill();
-    stylePopovers();
-    syncLabel();
-  }
-
-  var timer = null;
-  function runDebounced() {
-    timer = null;
-    try { wire(); } catch (err) {}
-  }
-  function schedule() {
-    if (!timer) timer = setTimeout(runDebounced, 200);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runDebounced);
-  } else {
-    runDebounced();
-  }
-  if (document.body) {
-    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
-  }
-})();
-
-</script>
-<!-- /JARVIS_CLEAN_GLASS_V1 -->
 </body>
 </html></textarea>
     <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
@@ -3606,5 +3388,1181 @@ header, nav {
     })();
   
   </script>
+
+<!-- JARVIS_APPLE_MENUS_SETTINGS_V12 -->
+<style>
+:root {
+  --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --apple-blue: #0A84FF;
+  --apple-green: #30D158;
+}
+
+html, body {
+  background: #000000 !important;
+  font-family: var(--apple-font) !important;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.012em;
+}
+
+/* Clean Translucent Apple Navigation Bar */
+header, nav {
+  background: rgba(0, 0, 0, 0.78) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Apple Liquid Glass Styling for Native Menus, Popovers, Sidebars & Settings */
+.jai-apple-popover {
+  background: rgba(28, 28, 30, 0.88) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 20px 54px rgba(0, 0, 0, 0.85) !important;
+  border-radius: 20px !important;
+  color: #F5F5F7 !important;
+}
+.jai-apple-popover button,
+.jai-apple-popover [role="menuitem"],
+.jai-apple-popover [role="option"] {
+  border-radius: 12px !important;
+  font-family: var(--apple-font) !important;
+  transition: background 0.14s ease !important;
+}
+.jai-apple-popover button:hover,
+.jai-apple-popover [role="menuitem"]:hover,
+.jai-apple-popover [role="option"]:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.jai-apple-sidebar {
+  background: rgba(18, 18, 20, 0.9) !important;
+  backdrop-filter: blur(30px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(185%) !important;
+  border-right: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  color: #F5F5F7 !important;
+}
+.jai-apple-sidebar button,
+.jai-apple-sidebar a {
+  border-radius: 12px !important;
+  font-family: var(--apple-font) !important;
+}
+
+.jai-apple-settings-panel {
+  background: rgba(24, 24, 26, 0.94) !important;
+  backdrop-filter: blur(32px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 28px 70px rgba(0, 0, 0, 0.9) !important;
+  border-radius: 24px !important;
+  color: #F5F5F7 !important;
+}
+.jai-apple-settings-panel input,
+.jai-apple-settings-panel select,
+.jai-apple-settings-panel textarea {
+  background: rgba(44, 44, 46, 0.65) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 12px !important;
+  color: #FFFFFF !important;
+  font-family: var(--apple-font) !important;
+}
+.jai-apple-settings-panel input:focus,
+.jai-apple-settings-panel select:focus,
+.jai-apple-settings-panel textarea:focus {
+  border-color: var(--apple-blue) !important;
+  outline: none !important;
+}
+.jai-apple-settings-panel input[type="checkbox"] {
+  accent-color: var(--apple-green) !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Top-Right Apple Mode Capsule */
+#jai-mode-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(28, 28, 30, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font-family: var(--apple-font);
+  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s;
+}
+#jai-mode-pill:active {
+  transform: scale(0.95);
+  background: rgba(44, 44, 46, 0.9);
+}
+#jai-mode-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--apple-green);
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
+}
+
+/* Single-Layer Apple Composer */
+.jai-composer-shell {
+  border-radius: 26px !important;
+  background: #1C1C1E !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+  padding: 10px 12px !important;
+}
+.jai-composer-shell * {
+  box-shadow: none !important;
+}
+.jai-composer-shell textarea,
+.jai-composer-shell input[type="text"],
+.jai-composer-shell [contenteditable="true"] {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  font-size: 16px !important;
+  color: #FFFFFF !important;
+}
+.jai-composer-shell > div {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+.jai-disclaimer-clean {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #636366 !important;
+  font-size: 11px !important;
+}
+
+/* Apple Messages Blue User Bubbles */
+[data-role="user"], [class*="user-msg"], [class*="userMessage"], .message.user {
+  background: linear-gradient(180deg, #1A8CFF 0%, #007AFF 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 22px 22px 6px 22px !important;
+  border: none !important;
+  box-shadow: 0 4px 16px rgba(10, 132, 255, 0.25) !important;
+  font-size: 15.5px !important;
+  line-height: 1.45 !important;
+}
+
+/* Centered Apple Intelligence Hero Section */
+.jai-hero-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+}
+#jai-glass-orb {
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
+  padding: 3px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.05));
+  box-shadow:
+    0 0 36px rgba(10, 132, 255, 0.22),
+    0 14px 32px rgba(0, 0, 0, 0.75),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  margin: 0 auto 18px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#jai-glass-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 21px;
+  display: block;
+}
+#jai-glass-orb-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 21px;
+  background: radial-gradient(circle at 30% 30%, #2C2C2E, #141416);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+/* Concentric 2x2 Apple Action Cards */
+#jai-hero-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 24px;
+  font-family: var(--apple-font);
+}
+.jai-hero-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  border: 0.5px solid rgba(255, 255, 255, 0.11);
+  background: rgba(28, 28, 30, 0.78);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+  color: #F5F5F7;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s;
+}
+.jai-hero-card:active {
+  transform: scale(0.96);
+  background: rgba(44, 44, 46, 0.92);
+}
+.jai-hero-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+.jai-hero-sub {
+  font-size: 11.5px;
+  color: #8E8E93;
+  line-height: 1.32;
+}
+
+/* Frosted Liquid Glass Slash Command Popover */
+#jai-slash-menu {
+  display: none;
+  position: fixed;
+  z-index: 9995;
+  background: rgba(28, 28, 30, 0.88);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 20px 50px rgba(0, 0, 0, 0.85);
+  border-radius: 18px;
+  padding: 6px;
+  font-family: var(--apple-font);
+  max-height: 270px;
+  overflow-y: auto;
+}
+.jai-slash-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #F5F5F7;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.jai-slash-item:hover, .jai-slash-item:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+.jai-slash-cmd {
+  font-weight: 600;
+  color: #FFFFFF;
+}
+.jai-slash-desc {
+  font-size: 11.5px;
+  color: #98989D;
+}
+
+/* iOS Sheet */
+#jai-sheet-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 10000;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 10px;
+  font-family: var(--apple-font);
+}
+@media (min-width: 640px) {
+  #jai-sheet-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+}
+.jai-sheet {
+  width: 100%;
+  max-width: 600px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(24, 24, 26, 0.92);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 30px 80px rgba(0, 0, 0, 0.9);
+  border-radius: 28px;
+  padding: 12px 18px 22px 18px;
+  color: #F5F5F7;
+}
+.jai-grabber {
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  margin: 0 auto 12px auto;
+}
+.jai-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+.jai-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
+  background: rgba(118, 118, 128, 0.24);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 14px;
+}
+.jai-seg::-webkit-scrollbar {
+  display: none;
+}
+.jai-tab {
+  flex: 1 0 auto;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #98989D;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s;
+}
+.jai-tab.active {
+  background: rgba(99, 99, 102, 0.5);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+}
+.jai-dock-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #8E8E93;
+  padding: 0 6px;
+}
+.jai-group {
+  background: rgba(44, 44, 46, 0.55);
+  border-radius: 18px;
+  border: 0.5px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+.jai-group-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+.jai-group-row:last-child {
+  border-bottom: none;
+}
+.jai-in, .jai-ta {
+  width: 100%;
+  background: rgba(44, 44, 46, 0.62);
+  color: #F5F5F7;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+}
+.jai-in:focus, .jai-ta:focus {
+  border-color: var(--apple-blue);
+}
+.jai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: none;
+  background: var(--apple-blue);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.jai-btn:active {
+  transform: scale(0.95);
+}
+.jai-btn.ghost {
+  background: rgba(118, 118, 128, 0.28);
+  color: #F5F5F7;
+}
+.jai-btn.sm {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+.jai-switch {
+  position: relative;
+  width: 46px;
+  height: 27px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(120, 120, 128, 0.36);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 0.22s;
+}
+.jai-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.jai-switch.on {
+  background: var(--apple-green);
+}
+.jai-switch.on::after {
+  transform: translateX(19px);
+}
+.jai-hl {
+  outline: 2px solid var(--apple-blue) !important;
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+</style>
+<div id="jai-slash-menu"></div>
+<div id="jai-sheet-backdrop">
+  <div class="jai-sheet">
+    <div class="jai-grabber"></div>
+    <div class="jai-sheet-head">
+      <strong style="font-size:17px;font-weight:600;letter-spacing:-0.015em;">Intelligence &amp; Persona</strong>
+      <button type="button" id="jai-sheet-close" class="jai-btn ghost sm">Done</button>
+    </div>
+    <div class="jai-seg" id="jai-tabs">
+      <button type="button" class="jai-tab" data-tab="modes">Protocols</button>
+      <button type="button" class="jai-tab" data-tab="persona">Persona</button>
+      <button type="button" class="jai-tab" data-tab="canvas">Canvas</button>
+      <button type="button" class="jai-tab" data-tab="prompts">Prompts</button>
+      <button type="button" class="jai-tab" data-tab="memory">Memory</button>
+      <button type="button" class="jai-tab" data-tab="history">Threads</button>
+    </div>
+    <div id="jai-tab-view" style="overflow-y:auto;display:flex;flex-direction:column;gap:12px;max-height:64vh;"></div>
+  </div>
+</div>
+<script>
+(function () {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (r) {
+      r.forEach(function (x) { x.unregister(); });
+    }).catch(function () {});
+  }
+
+  var DEFAULT_PROMPTS = [
+    { t: "In-Character Scene", b: "Respond strictly in character as my active Gem. Set the scene briefly, keep your signature cadence, and react to: [situation]" },
+    { t: "Jarvis Briefing", b: "Give an executive Jarvis briefing on [topic]: key facts, critical trade-offs, and 3 concrete next actions." },
+    { t: "Code Architecture & Audit", b: "Review [code] for bugs, edge cases, and performance bottlenecks, then return clean production-ready code." },
+    { t: "First-Principles Study", b: "Break down [topic] from first principles with clear structure, mechanisms, and 3 active-recall questions." }
+  ];
+
+  var S = {
+    mode: localStorage.getItem("jai_s_mode") || "Balanced",
+    lore: localStorage.getItem("jai_s_lore") || "Natural",
+    autoSpeak: localStorage.getItem("jai_s_autospeak") === "1",
+    web: localStorage.getItem("jai_s_web") === "1",
+    customSys: localStorage.getItem("jai_s_customsys") || "",
+    mems: JSON.parse(localStorage.getItem("jai_s_mems") || "[]"),
+    prompts: JSON.parse(localStorage.getItem("jai_s_prompts") || JSON.stringify(DEFAULT_PROMPTS)),
+    bookmarks: JSON.parse(localStorage.getItem("jai_s_bookmarks") || "[]"),
+    canvas: localStorage.getItem("jai_s_canvas") || ""
+  };
+
+  function isAuthUi(el) {
+    if (!el) return false;
+    if (el.closest("#g_id_onload, [data-client_id], [src*='accounts.google.com'], iframe[src*='accounts.google.com'], .nsm7Bb-HzV7m-LgbsSe")) return true;
+    var txt = (el.innerText || "").toLowerCase();
+    return txt.indexOf("sign in to continue") !== -1 || txt.indexOf("sign in with your google account") !== -1;
+  }
+
+  function updatePill() {
+    var lbl = document.getElementById("jai-mode-label");
+    if (lbl) lbl.textContent = S.mode;
+  }
+
+  function saveS() {
+    localStorage.setItem("jai_s_mode", S.mode);
+    localStorage.setItem("jai_s_lore", S.lore);
+    localStorage.setItem("jai_s_autospeak", S.autoSpeak ? "1" : "0");
+    localStorage.setItem("jai_s_web", S.web ? "1" : "0");
+    localStorage.setItem("jai_s_customsys", S.customSys);
+    localStorage.setItem("jai_s_mems", JSON.stringify(S.mems));
+    localStorage.setItem("jai_s_prompts", JSON.stringify(S.prompts));
+    localStorage.setItem("jai_s_bookmarks", JSON.stringify(S.bookmarks));
+    localStorage.setItem("jai_s_canvas", S.canvas);
+    updatePill();
+  }
+
+  var PROTOCOLS = [
+    { id: "Balanced", sub: "Adaptive assistant & character voice", sys: "" },
+    { id: "Tactical", sub: "Jarvis-style concise, high-signal answers", sys: "Adopt a sharp, efficient Jarvis analytical cadence: concise, high-signal, zero filler." },
+    { id: "Research", sub: "Multi-angle analysis & trade-offs", sys: "Provide thorough, multi-angle analysis, compare trade-offs, and structure clearly." },
+    { id: "Architect", sub: "Modular, bug-free production code", sys: "Output clean, modular, bug-free production code with brief architectural notes." },
+    { id: "Study", sub: "Step-by-step mastery & active recall", sys: "Teach step by step with clear definitions, mechanisms, and active-recall checks." },
+    { id: "Story", sub: "Atmospheric anime narrative prose", sys: "Write rich, immersive, atmospheric narrative prose with expressive character voice." }
+  ];
+
+  var LORE_LEVELS = [
+    { id: "Natural", sub: "Authentic tone + clear answers", sys: "" },
+    { id: "Deep Roleplay", sub: "100% canon in-character immersion", sys: "Stay 100% in character at all times, using your authentic anime/Jarvis personality and worldview." },
+    { id: "Pure Assistant", sub: "Direct neutral technical clarity", sys: "Prioritize direct, neutral technical clarity over roleplay mannerisms." }
+  ];
+
+  function buildDirective() {
+    var parts = [];
+    var pObj = PROTOCOLS.find(function (x) { return x.id === S.mode; });
+    var lObj = LORE_LEVELS.find(function (x) { return x.id === S.lore; });
+    if (pObj && pObj.sys) parts.push(pObj.sys);
+    if (lObj && lObj.sys) parts.push(lObj.sys);
+    if (S.web) parts.push("Prioritize current specifications, up-to-date facts, and careful verification.");
+    if (S.customSys.trim()) parts.push("User Directive: " + S.customSys.trim());
+    if (S.mems.length) parts.push("Persistent Memory: " + S.mems.join(" | "));
+    return parts.join("\n");
+  }
+
+  var origFetch = window.fetch;
+  window.fetch = function (url, opts) {
+    try {
+      if (opts && opts.body && typeof opts.body === "string" && opts.body.trim().startsWith("{")) {
+        var p = JSON.parse(opts.body);
+        var dir = buildDirective();
+        if (dir) {
+          var injected = false;
+          if (typeof p.system === "string") {
+            p.system = p.system ? p.system + "\n\n" + dir : dir;
+            injected = true;
+          } else if (typeof p.systemPrompt === "string") {
+            p.systemPrompt = p.systemPrompt ? p.systemPrompt + "\n\n" + dir : dir;
+            injected = true;
+          } else if (Array.isArray(p.messages)) {
+            var sysMsg = p.messages.find(function (m) { return m && m.role === "system"; });
+            if (sysMsg && typeof sysMsg.content === "string") {
+              sysMsg.content = sysMsg.content + "\n\n" + dir;
+              injected = true;
+            } else {
+              p.messages.unshift({ role: "system", content: dir });
+              injected = true;
+            }
+          }
+          if (injected) {
+            opts = Object.assign({}, opts, { body: JSON.stringify(p) });
+          }
+        }
+      }
+    } catch (e) {}
+    return origFetch.apply(this, arguments);
+  };
+
+  function esc(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function getComposer() {
+    var all = Array.from(document.querySelectorAll('textarea, input[type="text"], [contenteditable="true"]'));
+    return all.find(function (el) { return !isAuthUi(el) && !el.closest("#jai-sheet-backdrop"); }) || null;
+  }
+
+  function setInputText(txt) {
+    var inp = getComposer();
+    if (!inp) return;
+    if (inp.isContentEditable) {
+      inp.focus();
+      inp.textContent = txt;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    var proto = inp.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+    var setter = Object.getOwnPropertyDescriptor(proto, "value").set;
+    setter.call(inp, txt);
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.focus();
+  }
+
+  function getMsgs() {
+    return Array.from(document.querySelectorAll('[data-role], .message, .msg, .chat-msg, [class*="message"], [class*="msg-"]')).map(function (m) {
+      return {
+        el: m,
+        role: m.getAttribute("data-role") || (/user/i.test(m.className) ? "user" : "assistant"),
+        text: (m.innerText || "").trim()
+      };
+    }).filter(function (e) {
+      return e.text && e.text.length > 1 && e.text.length < 18000;
+    });
+  }
+
+  var lastSpokenBtn = null;
+  setInterval(function () {
+    if (!S.autoSpeak) return;
+    var speakBtns = Array.from(document.querySelectorAll("button")).filter(function (b) {
+      return /^speak\s*\(/i.test((b.textContent || "").trim());
+    });
+    if (!speakBtns.length) return;
+    var newest = speakBtns[speakBtns.length - 1];
+    if (newest !== lastSpokenBtn) {
+      lastSpokenBtn = newest;
+      newest.click();
+    }
+  }, 1500);
+
+  var curTab = "modes";
+  function openSheet(tab) {
+    curTab = tab || curTab;
+    document.getElementById("jai-sheet-backdrop").style.display = "flex";
+    renderTab(curTab);
+  }
+  function closeSheet() {
+    document.getElementById("jai-sheet-backdrop").style.display = "none";
+  }
+
+  function renderTab(tab) {
+    curTab = tab;
+    document.querySelectorAll("#jai-tabs .jai-tab").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    var v = document.getElementById("jai-tab-view");
+
+    if (tab === "modes") {
+      v.innerHTML =
+        '<div class="jai-dock-label">Intelligence Protocols</div>' +
+        '<div class="jai-group">' +
+        PROTOCOLS.map(function (m) {
+          var on = S.mode === m.id;
+          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(255,255,255,0.08);color:inherit;text-align:left;cursor:pointer;">' +
+            '<div><div style="font-size:14px;font-weight:500;">' + esc(m.id) + '</div>' +
+            '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">' + esc(m.sub) + '</div></div>' +
+            '<span style="color:#0A84FF;font-size:16px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
+        }).join("") +
+        '</div>' +
+        '<div class="jai-group">' +
+        '<div class="jai-group-row">' +
+        '<div><div style="font-size:14px;font-weight:500;">Web-Grounded Precision</div>' +
+        '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">Prioritize current specifications and factual verification</div></div>' +
+        '<button type="button" id="jai-web-tog" class="jai-switch' + (S.web ? " on" : "") + '" aria-label="Web Grounding"></button></div></div>';
+
+      v.querySelectorAll("[data-mode]").forEach(function (b) {
+        b.onclick = function () { S.mode = b.dataset.mode; saveS(); renderTab("modes"); };
+      });
+      v.querySelector("#jai-web-tog").onclick = function () { S.web = !S.web; saveS(); renderTab("modes"); };
+
+    } else if (tab === "persona") {
+      v.innerHTML =
+        '<div class="jai-dock-label">Roleplay &amp; Character Depth</div>' +
+        '<div class="jai-group">' +
+        LORE_LEVELS.map(function (l) {
+          var on = S.lore === l.id;
+          return '<button type="button" data-lore="' + esc(l.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(255,255,255,0.08);color:inherit;text-align:left;cursor:pointer;">' +
+            '<div><div style="font-size:14px;font-weight:500;">' + esc(l.id) + '</div>' +
+            '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">' + esc(l.sub) + '</div></div>' +
+            '<span style="color:#0A84FF;font-size:16px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
+        }).join("") +
+        '</div>' +
+        '<div class="jai-group">' +
+        '<div class="jai-group-row">' +
+        '<div><div style="font-size:14px;font-weight:500;">Auto-Speak Replies</div>' +
+        '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">Automatically play character voice on new responses</div></div>' +
+        '<button type="button" id="jai-as-tog" class="jai-switch' + (S.autoSpeak ? " on" : "") + '" aria-label="Auto-Speak"></button></div></div>' +
+        '<div><div class="jai-dock-label" style="margin-bottom:6px;">Custom Character &amp; System Directive</div>' +
+        '<textarea id="jai-csys" class="jai-ta" rows="3" placeholder="e.g., Address me as Commander, keep answers concise, or set custom lore...">' + esc(S.customSys) + '</textarea></div>';
+
+      v.querySelectorAll("[data-lore]").forEach(function (b) {
+        b.onclick = function () { S.lore = b.dataset.lore; saveS(); renderTab("persona"); };
+      });
+      v.querySelector("#jai-as-tog").onclick = function () { S.autoSpeak = !S.autoSpeak; saveS(); renderTab("persona"); };
+      v.querySelector("#jai-csys").oninput = function (e) { S.customSys = e.target.value; saveS(); };
+
+    } else if (tab === "canvas") {
+      v.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">' +
+        '<span class="jai-dock-label">Code &amp; Markdown Workspace</span>' +
+        '<span id="jcv-stat" style="font-size:11.5px;color:#8E8E93;">0 chars</span></div>' +
+        '<textarea id="jcv-ta" class="jai-ta" rows="10" placeholder="Draft code, HTML/JS, or structured prompts here..."></textarea>' +
+        '<iframe id="jcv-prev" style="display:none;width:100%;height:220px;border-radius:14px;border:0.5px solid rgba(255,255,255,0.14);background:#ffffff;"></iframe>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" id="jcv-send" class="jai-btn">Insert into Chat</button>' +
+        '<button type="button" id="jcv-run" class="jai-btn ghost">Live Preview</button>' +
+        '<button type="button" id="jcv-copy" class="jai-btn ghost">Copy</button>' +
+        '<button type="button" id="jcv-dl" class="jai-btn ghost">Export .md</button>' +
+        '<button type="button" id="jcv-clr" class="jai-btn ghost">Clear</button></div>';
+
+      var ta = v.querySelector("#jcv-ta");
+      var st = v.querySelector("#jcv-stat");
+      var pv = v.querySelector("#jcv-prev");
+      ta.value = S.canvas;
+      function upd() {
+        st.textContent = ta.value.length + " chars · ~" + Math.round(ta.value.length / 4) + " tokens";
+      }
+      upd();
+      ta.oninput = function () { S.canvas = ta.value; saveS(); upd(); };
+      v.querySelector("#jcv-run").onclick = function () {
+        if (pv.style.display === "none") {
+          pv.style.display = "block";
+          pv.srcdoc = ta.value;
+          this.textContent = "Hide Preview";
+        } else {
+          pv.style.display = "none";
+          this.textContent = "Live Preview";
+        }
+      };
+      v.querySelector("#jcv-send").onclick = function () { if (ta.value.trim()) { setInputText(ta.value); closeSheet(); } };
+      v.querySelector("#jcv-copy").onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(ta.value); };
+      v.querySelector("#jcv-dl").onclick = function () {
+        if (!ta.value.trim()) return;
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([ta.value], { type: "text/markdown" }));
+        a.download = "canvas-" + Date.now() + ".md";
+        a.click();
+      };
+      v.querySelector("#jcv-clr").onclick = function () { ta.value = ""; S.canvas = ""; pv.style.display = "none"; saveS(); upd(); };
+
+    } else if (tab === "prompts") {
+      v.innerHTML =
+        '<div id="jp-fill-box" style="display:none;background:rgba(44,44,46,0.72);padding:13px;border-radius:16px;border:0.5px solid rgba(255,255,255,0.14);"></div>' +
+        '<div class="jai-group">' +
+        S.prompts.map(function (p, i) {
+          return '<div class="jai-group-row" style="align-items:flex-start;">' +
+            '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;">' + esc(p.t) + '</div>' +
+            '<div style="font-size:12px;color:#8E8E93;margin-top:3px;white-space:pre-wrap;">' + esc(p.b) + '</div></div>' +
+            '<div style="display:flex;gap:6px;flex:0 0 auto;">' +
+            '<button type="button" data-use="' + i + '" class="jai-btn sm">Use</button>' +
+            '<button type="button" data-del="' + i + '" class="jai-btn ghost sm">Delete</button></div></div>';
+        }).join("") +
+        '</div>' +
+        '<details style="background:rgba(44,44,46,0.55);padding:12px 14px;border-radius:16px;border:0.5px solid rgba(255,255,255,0.09);">' +
+        '<summary style="cursor:pointer;font-size:13.5px;font-weight:500;">+ New Prompt Template</summary>' +
+        '<input id="jp-nt" class="jai-in" placeholder="Template name" style="margin-top:10px;" />' +
+        '<textarea id="jp-nb" class="jai-ta" rows="3" placeholder="Prompt body (use [topic] or [code] for variables)" style="margin-top:8px;"></textarea>' +
+        '<button type="button" id="jp-save" class="jai-btn sm" style="margin-top:8px;">Save Template</button></details>';
+
+      v.querySelector("#jp-save").onclick = function () {
+        var t = v.querySelector("#jp-nt").value.trim();
+        var b = v.querySelector("#jp-nb").value.trim();
+        if (!t || !b) return;
+        S.prompts.unshift({ t: t, b: b });
+        saveS();
+        renderTab("prompts");
+      };
+      v.querySelectorAll("[data-del]").forEach(function (b) {
+        b.onclick = function () { S.prompts.splice(Number(b.dataset.del), 1); saveS(); renderTab("prompts"); };
+      });
+      v.querySelectorAll("[data-use]").forEach(function (b) {
+        b.onclick = function () {
+          var p = S.prompts[Number(b.dataset.use)];
+          var tags = Array.from(new Set(p.b.match(/\[([^\]]+)\]/g) || []));
+          if (!tags.length) { setInputText(p.b); closeSheet(); return; }
+          var fb = v.querySelector("#jp-fill-box");
+          fb.style.display = "block";
+          fb.innerHTML =
+            '<div style="font-size:13.5px;font-weight:600;margin-bottom:6px;">' + esc(p.t) + '</div>' +
+            tags.map(function (tg) {
+              return '<input class="jai-in" data-tag="' + esc(tg) + '" placeholder="' + esc(tg.slice(1, -1)) + '" style="margin-top:6px;" />';
+            }).join("") +
+            '<div style="display:flex;gap:6px;margin-top:10px;">' +
+            '<button type="button" id="jp-apply" class="jai-btn sm">Insert</button>' +
+            '<button type="button" id="jp-cancel" class="jai-btn ghost sm">Cancel</button></div>';
+          fb.querySelector("#jp-cancel").onclick = function () { fb.style.display = "none"; };
+          fb.querySelector("#jp-apply").onclick = function () {
+            var outTxt = p.b;
+            fb.querySelectorAll("input[data-tag]").forEach(function (inpEl) {
+              if (inpEl.value.trim()) outTxt = outTxt.split(inpEl.dataset.tag).join(inpEl.value.trim());
+            });
+            setInputText(outTxt);
+            closeSheet();
+          };
+        };
+      });
+
+    } else if (tab === "memory") {
+      v.innerHTML =
+        '<div style="font-size:12.5px;color:#8E8E93;">Saved context and preferences applied silently across conversations.</div>' +
+        '<div style="display:flex;gap:8px;">' +
+        '<input id="jm-in" class="jai-in" placeholder="Add memory (e.g., Call me Reema / Studying Pharmacy)..." style="flex:1;" />' +
+        '<button type="button" id="jm-add" class="jai-btn">Add</button></div>' +
+        (S.mems.length
+          ? '<div class="jai-group">' +
+            S.mems.map(function (m, i) {
+              return '<div class="jai-group-row">' +
+                '<span style="font-size:13.5px;">' + esc(m) + '</span>' +
+                '<button type="button" data-dm="' + i + '" class="jai-btn ghost sm">Remove</button></div>';
+            }).join("") +
+            '</div>'
+          : '<div style="font-size:12.5px;color:#636366;padding:8px 2px;">No saved memories yet.</div>');
+
+      v.querySelector("#jm-add").onclick = function () {
+        var val = v.querySelector("#jm-in").value.trim();
+        if (!val) return;
+        S.mems.push(val);
+        saveS();
+        renderTab("memory");
+      };
+      v.querySelectorAll("[data-dm]").forEach(function (b) {
+        b.onclick = function () { S.mems.splice(Number(b.dataset.dm), 1); saveS(); renderTab("memory"); };
+      });
+
+    } else if (tab === "history") {
+      var ms = getMsgs();
+      var chars = ms.reduce(function (a, b) { return a + b.text.length; }, 0);
+      v.innerHTML =
+        '<div class="jai-group"><div class="jai-group-row">' +
+        '<span style="font-size:12.5px;color:#8E8E93;">Current thread: <strong style="color:#F5F5F7;">' + ms.length + ' msgs</strong> (~' + Math.round(chars / 4) + ' tokens)</span>' +
+        '<div style="display:flex;gap:6px;">' +
+        '<button type="button" id="jb-save" class="jai-btn sm">Bookmark</button>' +
+        '<button type="button" id="je-md" class="jai-btn ghost sm">Export .md</button></div></div></div>' +
+        '<input id="js-q" class="jai-in" placeholder="Search current conversation..." />' +
+        '<div id="js-hits" style="display:flex;flex-direction:column;gap:6px;"></div>' +
+        (S.bookmarks.length
+          ? '<div class="jai-dock-label" style="margin-top:4px;">Bookmarked Threads</div><div class="jai-group">' +
+            S.bookmarks.map(function (bm, i) {
+              return '<details class="jai-group-row" style="display:block;">' +
+                '<summary style="cursor:pointer;font-size:13.5px;font-weight:500;">' + esc(bm.title) + ' <span style="color:#8E8E93;font-weight:400;">(' + esc(bm.date) + ')</span></summary>' +
+                '<div style="margin-top:8px;font-size:12px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">' +
+                bm.msgs.map(function (m) {
+                  return '<div><strong style="color:#ffffff;">' + esc(m.role.toUpperCase()) + ':</strong> <span style="color:#d1d1d6;white-space:pre-wrap;">' + esc(m.text) + '</span></div>';
+                }).join("") +
+                '</div><button type="button" data-rbm="' + i + '" class="jai-btn ghost sm" style="margin-top:8px;">Delete</button></details>';
+            }).join("") +
+            '</div>'
+          : '');
+
+      v.querySelector("#jb-save").onclick = function () {
+        if (!ms.length) return;
+        S.bookmarks.unshift({
+          title: ms[0].text.slice(0, 52),
+          date: new Date().toLocaleString(),
+          msgs: ms.map(function (m) { return { role: m.role, text: m.text }; })
+        });
+        saveS();
+        renderTab("history");
+      };
+      v.querySelectorAll("[data-rbm]").forEach(function (b) {
+        b.onclick = function () { S.bookmarks.splice(Number(b.dataset.rbm), 1); saveS(); renderTab("history"); };
+      });
+      v.querySelector("#je-md").onclick = function () {
+        if (!ms.length) return;
+        var md = ms.map(function (m) { return "### " + m.role.toUpperCase() + "\n" + m.text; }).join("\n\n---\n\n");
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+        a.download = "conversation-" + Date.now() + ".md";
+        a.click();
+      };
+      var sq = v.querySelector("#js-q");
+      var sh = v.querySelector("#js-hits");
+      sq.oninput = function () {
+        var q = sq.value.trim().toLowerCase();
+        if (!q) { sh.innerHTML = ""; return; }
+        var hits = ms.filter(function (m) { return m.text.toLowerCase().indexOf(q) !== -1; });
+        sh.innerHTML = hits.length
+          ? '<div class="jai-group">' + hits.map(function (h, idx) {
+              return '<div data-hit="' + idx + '" class="jai-group-row" style="display:block;cursor:pointer;">' +
+                '<strong style="color:#ffffff;font-size:11.5px;">' + esc(h.role.toUpperCase()) + '</strong>' +
+                '<div style="color:#8E8E93;font-size:12.5px;margin-top:2px;">' + esc(h.text.slice(0, 140)) + '...</div></div>';
+            }).join("") + '</div>'
+          : '<div style="font-size:12.5px;color:#636366;">No matching messages.</div>';
+        sh.querySelectorAll("[data-hit]").forEach(function (el) {
+          el.onclick = function () {
+            var target = hits[Number(el.dataset.hit)].el;
+            closeSheet();
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            target.classList.add("jai-hl");
+            setTimeout(function () { target.classList.remove("jai-hl"); }, 2200);
+          };
+        });
+      };
+    }
+  }
+
+  var SLASH_CMDS = [
+    { cmd: "/protocol", desc: "Switch intelligence protocol", fn: function () { openSheet("modes"); } },
+    { cmd: "/persona", desc: "Roleplay depth, Auto-Speak & directives", fn: function () { openSheet("persona"); } },
+    { cmd: "/canvas", desc: "Code & Live HTML Preview workspace", fn: function () { openSheet("canvas"); } },
+    { cmd: "/prompts", desc: "Insert prompt template", fn: function () { openSheet("prompts"); } },
+    { cmd: "/memory", desc: "Manage persistent memory", fn: function () { openSheet("memory"); } },
+    { cmd: "/threads", desc: "Search, bookmark, or export chat", fn: function () { openSheet("history"); } },
+    { cmd: "/voice", desc: "Toggle Auto-Speak character voice", fn: function () { S.autoSpeak = !S.autoSpeak; saveS(); openSheet("persona"); } }
+  ];
+
+  // Restyle all existing menus, dropdowns, sidebars, and settings panels in Apple Liquid Glass style (skipping Google Sign-In)
+  function polishMenusAndSettings() {
+    document.querySelectorAll("div, section, aside, ul").forEach(function (el) {
+      if (el.id === "jai-sheet-backdrop" || el.id === "jai-slash-menu" || el.closest("#jai-sheet-backdrop,#jai-slash-menu") || isAuthUi(el)) return;
+      var txt = (el.innerText || "").toLowerCase();
+      var st = window.getComputedStyle(el);
+
+      if ((txt.indexOf("voice provider") !== -1 || txt.indexOf("api key") !== -1 || txt.indexOf("custom system") !== -1 || txt.indexOf("settings") !== -1) &&
+          el.querySelector("input, select, textarea") && el.offsetHeight > 120) {
+        el.classList.add("jai-apple-settings-panel");
+        return;
+      }
+
+      if (st.position === "fixed" && el.offsetWidth > 180 && el.offsetWidth < window.innerWidth * 0.92 && el.offsetHeight > window.innerHeight * 0.5) {
+        el.classList.add("jai-apple-sidebar");
+        return;
+      }
+
+      if ((st.position === "fixed" || st.position === "absolute" || el.getAttribute("role") === "menu" || el.getAttribute("role") === "listbox") &&
+          el.offsetParent !== null && el.offsetHeight > 45 && el.offsetHeight < window.innerHeight * 0.85 && el.offsetWidth > 100) {
+        el.classList.add("jai-apple-popover");
+      }
+    });
+  }
+
+  function findActiveGemAvatar() {
+    var inp = getComposer();
+    if (inp) {
+      var shell = inp.closest("form") || (inp.parentElement && inp.parentElement.parentElement) || inp.parentElement;
+      if (shell) {
+        var img = shell.querySelector("button img");
+        if (img && img.src) return img.src;
+      }
+    }
+    var anyImg = Array.from(document.querySelectorAll("button img")).find(function (i) {
+      return i.src && i.width >= 16 && i.width <= 64;
+    });
+    return anyImg ? anyImg.src : "";
+  }
+
+  function polishComposer() {
+    var inp = getComposer();
+    if (!inp) return;
+    var shell = inp.closest("form");
+    if (!shell) {
+      var cur = inp.parentElement;
+      while (cur && cur.parentElement && cur.offsetHeight < 170) {
+        if (cur.querySelector("button")) shell = cur;
+        cur = cur.parentElement;
+      }
+    }
+    if (shell && !shell.classList.contains("jai-composer-shell")) {
+      shell.classList.add("jai-composer-shell");
+    }
+    Array.from(document.querySelectorAll("div, p, span")).forEach(function (el) {
+      if (el.children.length === 0 && (el.textContent || "").indexOf("Jarvis AI can make mistakes") !== -1) {
+        el.classList.add("jai-disclaimer-clean");
+        if (el.parentElement && el.parentElement !== document.body && el.parentElement.offsetHeight < 48) {
+          el.parentElement.classList.add("jai-disclaimer-clean");
+        }
+      }
+    });
+  }
+
+  function upgradeHomeHero() {
+    var subEl = Array.from(document.querySelectorAll("p, div, span")).find(function (el) {
+      var t = (el.textContent || "").trim();
+      return (t.indexOf("Tap + below to attach photos") === 0 || t.indexOf("Ask anything, switch protocols") === 0) && el.children.length === 0;
+    });
+    if (!subEl || !subEl.parentElement) return;
+
+    subEl.parentElement.classList.add("jai-hero-wrap");
+
+    if (!subEl.dataset.jaiAppleSub) {
+      subEl.dataset.jaiAppleSub = "1";
+      subEl.textContent = "Ask anything, switch protocols above, or start with a quick action below.";
+      subEl.style.color = "#8E8E93";
+      subEl.style.fontSize = "14.5px";
+      subEl.style.lineHeight = "1.45";
+      subEl.style.maxWidth = "340px";
+      subEl.style.margin = "0 auto";
+    }
+
+    var hEl = subEl.previousElementSibling;
+    if (hEl) {
+      hEl.style.letterSpacing = "-0.025em";
+      hEl.style.fontWeight = "700";
+      hEl.style.textAlign = "center";
+      var cubeBox = hEl.previousElementSibling;
+      if (cubeBox && !document.getElementById("jai-glass-orb")) {
+        var avatarUrl = findActiveGemAvatar();
+        var orb = document.createElement("div");
+        orb.id = "jai-glass-orb";
+        if (avatarUrl) {
+          orb.innerHTML = '<img src="' + esc(avatarUrl) + '" alt="Character" />';
+        } else {
+          orb.innerHTML = '<div id="jai-glass-orb-fallback"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg></div>';
+        }
+        cubeBox.style.display = "none";
+        cubeBox.parentElement.insertBefore(orb, cubeBox);
+      }
+    }
+
+    var orbEl = document.getElementById("jai-glass-orb");
+    var latestUrl = findActiveGemAvatar();
+    if (orbEl && latestUrl) {
+      var existingImg = orbEl.querySelector("img");
+      if (!existingImg) {
+        orbEl.innerHTML = '<img src="' + esc(latestUrl) + '" alt="Character" />';
+      } else if (existingImg.src !== latestUrl) {
+        existingImg.src = latestUrl;
+      }
+    }
+
+    if (!document.getElementById("jai-hero-cards")) {
+      var grid = document.createElement("div");
+      grid.id = "jai-hero-cards";
+      var cards = [
+        { title: "Roleplay Scene", sub: "In-character canon dialogue", prompt: "Set a quiet atmospheric scene in character and ask what brings me here tonight." },
+        { title: "Jarvis Briefing", sub: "Concise tactical analysis", prompt: "Give me a concise, high-signal Jarvis briefing on: " },
+        { title: "Code Architect", sub: "Clean, production-ready code", prompt: "Write clean, bug-free production code for: " },
+        { title: "Study Breakdown", sub: "First-principles & recall", prompt: "Break down this topic clearly with key mechanisms and 3 active-recall questions: " }
+      ];
+      grid.innerHTML = cards.map(function (c, idx) {
+        return '<button type="button" class="jai-hero-card" data-card="' + idx + '">' +
+          '<span class="jai-hero-title">' + esc(c.title) + '</span>' +
+          '<span class="jai-hero-sub">' + esc(c.sub) + '</span></button>';
+      }).join("");
+      subEl.parentElement.insertBefore(grid, subEl.nextSibling);
+      grid.querySelectorAll("[data-card]").forEach(function (btn) {
+        btn.onclick = function () {
+          setInputText(cards[Number(btn.dataset.card)].prompt);
+        };
+      });
+    }
+  }
+
+  function wire() {
+    var sb = document.getElementById("jai-sheet-backdrop");
+    var sc = document.getElementById("jai-sheet-close");
+    if (sc) sc.onclick = closeSheet;
+    if (sb) sb.onclick = function (e) { if (e.target === sb) closeSheet(); };
+
+    document.querySelectorAll("#jai-tabs .jai-tab").forEach(function (t) {
+      t.onclick = function () { renderTab(t.dataset.tab); };
+    });
+
+    var vcBtn = null;
+    document.querySelectorAll('button, a, [role="button"]').forEach(function (el) {
+      if (el.id === "jai-mode-pill" || el.closest("#jai-sheet-backdrop,#jai-slash-menu,#jai-hero-cards") || isAuthUi(el)) return;
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (t.indexOf("video call") !== -1 || t.indexOf("3d call") !== -1 || t.indexOf("3d model") !== -1) {
+        el.style.setProperty("display", "none", "important");
+        if (!vcBtn) vcBtn = el;
+      }
+    });
+
+    if (!document.getElementById("jai-mode-pill")) {
+      var pill = document.createElement("button");
+      pill.type = "button";
+      pill.id = "jai-mode-pill";
+      pill.title = "Open Intelligence & Persona Settings";
+      pill.innerHTML = '<span id="jai-mode-dot"></span><span id="jai-mode-label">' + esc(S.mode) + '</span><span style="color:#8E8E93;font-size:11px;">⌄</span>';
+      pill.onclick = function () { openSheet(curTab); };
+      if (vcBtn && vcBtn.parentElement) {
+        vcBtn.parentElement.insertBefore(pill, vcBtn);
+      }
+    }
+
+    polishMenusAndSettings();
+    polishComposer();
+    upgradeHomeHero();
+
+    var inp = getComposer();
+    if (inp && !inp.dataset.jaiSlashBound) {
+      inp.dataset.jaiSlashBound = "1";
+      var sm = document.getElementById("jai-slash-menu");
+      function hideSlash() { if (sm) sm.style.display = "none"; }
+
+      inp.addEventListener("input", function () {
+        var v = inp.isContentEditable ? (inp.textContent || "") : (inp.value || "");
+        if (!v.startsWith("/") || v.indexOf(" ") !== -1) { hideSlash(); return; }
+        var q = v.toLowerCase();
+        var hits = SLASH_CMDS.filter(function (c) { return c.cmd.indexOf(q) === 0; });
+        if (!hits.length) { hideSlash(); return; }
+        var r = inp.getBoundingClientRect();
+        sm.style.left = Math.max(10, r.left) + "px";
+        sm.style.width = Math.min(350, window.innerWidth - 20) + "px";
+        sm.style.bottom = (window.innerHeight - r.top + 8) + "px";
+        sm.style.top = "auto";
+        sm.innerHTML = hits.map(function (h, i) {
+          return '<button type="button" class="jai-slash-item" data-idx="' + i + '">' +
+            '<span class="jai-slash-cmd">' + esc(h.cmd) + '</span>' +
+            '<span class="jai-slash-desc">' + esc(h.desc) + '</span></button>';
+        }).join("");
+        sm.style.display = "block";
+        sm.querySelectorAll(".jai-slash-item").forEach(function (btn) {
+          btn.onclick = function () {
+            var item = hits[Number(btn.dataset.idx)];
+            setInputText("");
+            hideSlash();
+            item.fn();
+          };
+        });
+      });
+
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { hideSlash(); return; }
+        if (e.key === "Enter") {
+          var rawTxt = (inp.isContentEditable ? (inp.textContent || "") : (inp.value || "")).trim();
+          if (rawTxt.toLowerCase().startsWith("/remember ")) {
+            e.preventDefault();
+            e.stopPropagation();
+            var fact = rawTxt.slice(10).trim();
+            if (fact) { S.mems.push(fact); saveS(); }
+            setInputText("");
+            hideSlash();
+            openSheet("memory");
+            return;
+          }
+          var hit = SLASH_CMDS.find(function (c) { return c.cmd === rawTxt.toLowerCase(); });
+          if (hit) {
+            e.preventDefault();
+            e.stopPropagation();
+            setInputText("");
+            hideSlash();
+            hit.fn();
+          }
+        }
+      }, true);
+    }
+  }
+
+  var tmr = null;
+  function runWire() { tmr = null; try { wire(); } catch (e) {} }
+  function sched() { if (!tmr) tmr = setTimeout(runWire, 180); }
+
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", runWire);
+  else runWire();
+  new MutationObserver(sched).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+</script>
+<!-- /JARVIS_APPLE_MENUS_SETTINGS_V12 -->
 </body>
 </html>
