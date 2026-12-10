@@ -125,7 +125,6 @@
               <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             </button>
             <button type="button" class="assistant-launch" id="assistantOpen" aria-haspopup="dialog">Actions</button>
-            <button type="button" class="agent-toggle" id="agentModeBtn" aria-pressed="true" title="Let Jarvis automatically run tools"><span class="agent-toggle-dot"></span><span>Agent</span></button>
           </div>
           <div class="composer-actions-right">
             <button id="micBtn" class="mic-btn" aria-label="Voice input">
@@ -287,7 +286,7 @@
 <script src="/assets/enhancements.js"></script>
 <dialog id="assistantPanel" class="assistant-panel" aria-labelledby="assistantTitle">
   <header class="assistant-header">
-    <h2 id="assistantTitle">Actions</h2>
+    <div style="display:flex;align-items:center;gap:10px;"><h2 id="assistantTitle">Actions</h2><button type="button" class="agent-toggle" id="agentModeBtn" aria-pressed="true"><span class="agent-toggle-dot"></span><span>Agent</span></button></div>
     <form method="dialog"><button class="assistant-button" aria-label="Close actions">Done</button></form>
   </header>
   <div class="assistant-tabs" aria-label="Action views">
