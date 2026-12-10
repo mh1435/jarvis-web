@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#16112e" />
+  <link rel="manifest" href="/assets/jarvis.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/jarvis-192.png">
   <title>Jarvis AI</title>
   <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <link rel="stylesheet" href="/assets/refinement.css">
+  <link rel="stylesheet" href="/assets/assistant.css">
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script type="importmap">
@@ -36,7 +41,7 @@
     <div style="width:48px;height:48px;margin:0 auto 14px;border-radius:14px;background:#131314;border:1px solid #3c4043;display:flex;align-items:center;justify-content:center;color:#8ab4f8;font-size:20px;font-weight:700;">&#9670;</div>
     <h2 style="margin:0 0 6px;font-size:19px;font-weight:600;color:#f1f3f4;">Sign in to continue</h2>
     <p style="margin:0 0 22px;font-size:13px;line-height:1.45;color:#9aa0a6;">Sign in with your Google account to sync your chats, memories, and API settings privately to your email.</p>
-    <div id="googleBtnContainer" style="display:flex;justify-content:center;min-height:44px;"></div>
+    <div id="googleBtnContainer" data-client-id="1080844709782-2g7d5js8tn0bofmirt4jvudibet4hb9c.apps.googleusercontent.com" style="display:flex;justify-content:center;min-height:44px;"></div>
     <div id="googleAuthError" style="margin-top:12px;font-size:12px;color:#f28b82;display:none;"></div>
   </div>
 </div>
@@ -97,7 +102,8 @@
         <div class="starter-prompts" aria-label="Suggested prompts">
           <button type="button" data-starter-prompt="Help me plan my next project.">Plan a project</button>
           <button type="button" data-starter-prompt="Explain this concept simply: ">Learn something</button>
-          <button type="button" data-starter-prompt="Review this code for bugs and improvements: ">Review code</button>
+          <button type="button" data-starter-prompt="Remind me tomorrow at 7 AM to ">Set a reminder</button>
+          <button type="button" data-starter-prompt="Build a web app that ">Build a web app</button>
         </div>
       </div>
       <div id="messagesList" class="messages"></div>
@@ -112,6 +118,7 @@
             <button id="plusBtn" class="plus-btn" aria-label="Open attachments and tools">
               <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             </button>
+            <button type="button" class="assistant-launch" id="assistantOpen" aria-haspopup="dialog">Actions</button>
           </div>
           <div class="composer-actions-right">
             <button id="micBtn" class="mic-btn" aria-label="Voice input">
@@ -164,22 +171,22 @@
         </div>
         <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
       </button>
-      <button class="sheet-row" data-mode="Create images">
+      <button class="sheet-row" data-mode="Image prompt">
         <div class="sheet-row-left">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>
-          <div><div class="sheet-row-title">Create images</div><div class="sheet-row-sub">Visualize and edit</div></div>
+          <div><div class="sheet-row-title">Image prompt</div><div class="sheet-row-sub">Write a prompt for an image generator</div></div>
         </div>
       </button>
-      <button class="sheet-row" data-mode="Create videos">
+      <button class="sheet-row" data-mode="Video storyboard">
         <div class="sheet-row-left">
           <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3V9z"/></svg>
-          <div><div class="sheet-row-title">Create videos</div><div class="sheet-row-sub">Generate motion clips</div></div>
+          <div><div class="sheet-row-title">Video storyboard</div><div class="sheet-row-sub">Plan scenes and shots</div></div>
         </div>
       </button>
-      <button class="sheet-row" data-mode="Create music">
+      <button class="sheet-row" data-mode="Songwriting">
         <div class="sheet-row-left">
           <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          <div><div class="sheet-row-title">Create music</div><div class="sheet-row-sub">Make audio tracks</div></div>
+          <div><div class="sheet-row-title">Songwriting</div><div class="sheet-row-sub">Draft lyrics and composition ideas</div></div>
         </div>
       </button>
       <button class="sheet-row" id="actCanvas">
@@ -188,10 +195,10 @@
           <div><div class="sheet-row-title">Canvas</div><div class="sheet-row-sub">Code, write, or preview live HTML</div></div>
         </div>
       </button>
-      <button class="sheet-row" data-mode="Deep research">
+      <button class="sheet-row" data-mode="Research outline">
         <div class="sheet-row-left">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <div><div class="sheet-row-title">Deep research</div><div class="sheet-row-sub">Get detailed reports</div></div>
+          <div><div class="sheet-row-title">Research outline</div><div class="sheet-row-sub">Plan what to investigate</div></div>
         </div>
       </button>
       <button class="sheet-row" data-mode="Guided learning">
@@ -248,7 +255,6 @@
   <script src="/assets/app.js"></script>
 
 <!-- JARVIS_IOS26_NATIVE -->
-<link rel="stylesheet" href="/assets/theme.css">
 <div id="jai-slash-menu"></div>
 <div id="jai-sheet-backdrop">
   <div class="jai-sheet" id="jai-sheet-card">
@@ -272,8 +278,42 @@
   </div>
 </div>
 <script src="/assets/enhancements.js"></script>
+<dialog id="assistantPanel" class="assistant-panel" aria-labelledby="assistantTitle">
+  <header class="assistant-header">
+    <h2 id="assistantTitle">Actions</h2>
+    <form method="dialog"><button class="assistant-button" aria-label="Close actions">Done</button></form>
+  </header>
+  <div class="assistant-tabs" aria-label="Action views">
+    <button class="assistant-button" type="button" data-assistant-view="reminders" aria-pressed="true">Reminders</button>
+    <button class="assistant-button" type="button" data-assistant-view="drafts" aria-pressed="false">Drafts</button>
+  </div>
+  <div id="assistantStatus" role="status" aria-live="polite"></div>
+  <section id="assistantReminders" class="assistant-view" aria-label="Reminders">
+    <div class="assistant-toolbar">
+      <button class="assistant-button" id="assistantNotifications" type="button">Enable notifications</button>
+      <button class="assistant-button" id="assistantRefresh" type="button">Refresh</button>
+    </div>
+    <p class="assistant-note">Browser notifications deliver reminders. Open a reminder to play its voice.</p>
+    <form id="assistantReminderForm" class="assistant-form">
+      <label>What to remember<input name="title" maxlength="140" required></label>
+      <label>When<input name="at" type="datetime-local" required></label>
+      <label>What to say <span>(optional)</span><textarea name="say" rows="2" maxlength="800"></textarea></label>
+      <p class="assistant-note" id="assistantPersona"></p>
+      <div class="assistant-toolbar">
+        <button class="assistant-button assistant-primary" id="assistantSave" type="submit">Set reminder</button>
+        <button class="assistant-button" id="assistantStopEdit" type="button" hidden>Discard edit</button>
+      </div>
+    </form>
+    <ul class="assistant-list" id="assistantReminderList"></ul>
+  </section>
+  <section id="assistantDrafts" class="assistant-view" aria-label="Drafts" hidden>
+    <p class="assistant-note">Ask a persona to build a web app, draft an email, or prepare a calendar event.</p>
+    <button class="assistant-button" id="assistantSearch" type="button">Search the web</button>
+    <div id="assistantDraft"></div>
+  </section>
+</dialog>
+<script src="/assets/assistant.js"></script>
 <!-- /JARVIS_IOS26_NATIVE -->
 
-<link rel="stylesheet" href="/assets/refinement.css">
 </body>
 </html>

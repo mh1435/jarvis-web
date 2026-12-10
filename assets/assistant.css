@@ -1,0 +1,119 @@
+:root {
+  --assistant-glass: rgba(25, 22, 52, .94);
+  --assistant-rim: rgba(228, 209, 255, .27);
+  --assistant-accent: #d7beff;
+  --assistant-ink: #271348;
+}
+html.light {
+  --assistant-glass: rgba(249, 242, 255, .96);
+  --assistant-rim: rgba(89, 46, 147, .27);
+  --assistant-accent: #5b2a9e;
+  --assistant-ink: #fff;
+}
+html, body {
+  background:
+    radial-gradient(ellipse at 86% 4%, rgba(201, 88, 184, .32), transparent 49%),
+    radial-gradient(ellipse at 12% 66%, rgba(50, 151, 185, .3), transparent 56%),
+    radial-gradient(ellipse at 72% 95%, rgba(112, 64, 226, .35), transparent 48%),
+    var(--bg-app) !important;
+}
+html.light, html.light body {
+  background:
+    radial-gradient(ellipse at 86% 4%, #f8c7e9, transparent 53%),
+    radial-gradient(ellipse at 12% 66%, #a9e6ed, transparent 59%),
+    radial-gradient(ellipse at 72% 95%, #d2c0fa, transparent 52%),
+    var(--bg-app) !important;
+}
+.hero-badge {
+  background: linear-gradient(145deg, #eaafe6aa, #7457dc99 62%, #5abdd1aa);
+  box-shadow: var(--glass-line), 0 16px 46px #8f67ff4f;
+}
+.assistant-launch, .assistant-button {
+  padding: 8px 14px;
+  min-height: 40px;
+  border-radius: 999px;
+  color: var(--text-primary);
+  border: 1px solid var(--assistant-rim);
+  background: var(--bg-card);
+  box-shadow: var(--glass-line);
+  font-weight: 600;
+}
+.assistant-launch {
+  background: linear-gradient(115deg, #b27aff52, #e073bc3d);
+}
+.assistant-launch:hover, .assistant-button:hover { background-color: var(--bg-card-hover); }
+.assistant-panel {
+  position: fixed;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+  margin: auto;
+  width: min(94vw, 600px);
+  max-height: min(88dvh, 780px);
+  border: 1px solid var(--assistant-rim);
+  border-radius: 28px;
+  background: var(--assistant-glass);
+  color: var(--text-primary);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: var(--glass-line), 0 24px 80px #15093470;
+  padding: 0 0 20px;
+}
+.assistant-panel[open] { animation: assistant-in .25s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes assistant-in {
+  from { opacity: 0; transform: translateY(14px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+.assistant-panel::backdrop { background: #100a2559; }
+.assistant-panel [hidden] { display: none; }
+.assistant-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px 12px;
+}
+.assistant-header h2 { font-size: 24px; letter-spacing: -.04em; }
+.assistant-tabs, .assistant-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.assistant-tabs, .assistant-view, #assistantStatus { padding-inline: 20px; }
+.assistant-tabs { margin-block: 12px; }
+.assistant-tabs [aria-pressed="true"], .assistant-primary { background: var(--assistant-accent); color: var(--assistant-ink); }
+.assistant-tabs [aria-pressed="true"]:hover, .assistant-primary:hover { background: var(--assistant-accent); filter: brightness(1.08); }
+.assistant-note, #assistantStatus { font-size: 13px; color: var(--text-secondary); }
+#assistantStatus:not(:empty) { padding-block: 8px; }
+.assistant-view > .assistant-note { margin-block: 8px 12px; }
+.assistant-form, .assistant-list { display: grid; gap: 12px; }
+.assistant-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.assistant-form label span { font-weight: 400; color: var(--text-secondary); }
+.assistant-form :is(input, textarea) {
+  min-height: 42px;
+  width: 100%;
+  border: 1px solid var(--assistant-rim);
+  border-radius: 12px;
+  background: var(--bg-card);
+  padding: 8px 12px;
+  resize: vertical;
+}
+.assistant-list { margin-top: 16px; list-style: none; }
+.assistant-list li, .assistant-receipt {
+  padding: 12px;
+  border: 1px solid var(--assistant-rim);
+  border-radius: 16px;
+  background: var(--bg-card);
+  overflow-wrap: anywhere;
+}
+.assistant-list li .assistant-toolbar { margin-top: 8px; }
+.assistant-list .assistant-highlight { outline: 2px solid var(--assistant-accent); }
+.assistant-receipt { margin-top: 6px; align-self: flex-start; }
+.assistant-draft-text { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 8px; }
+@media (min-width: 640px) {
+  .assistant-panel { inset: 0; }
+}
+@media (max-width: 639px) {
+  .assistant-panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .assistant-launch, .assistant-button { min-height: 44px; }
+  .topbar-left { gap: 6px; }
+  #menuBtn { flex: 0 0 40px; min-height: 40px; }
+  #modelBtn { min-width: 0; }
+  .sync-status:disabled { display: none; }
+}

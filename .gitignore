@@ -1,0 +1,4 @@
+node_modules/
+.jarvis-data/
+users_db.json
+users_db.json.*.tmp

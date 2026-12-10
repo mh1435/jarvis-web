@@ -25,7 +25,6 @@
       maxTokens: parseInt(accountRead('jarvis_max_tokens') || '2048', 10),
       enterToSend: accountRead('jarvis_enter') !== 'false',
       personalIntel: accountRead('jarvis_pi') !== 'false',
-      notifications: accountRead('jarvis_notif') !== 'false',
       autoSpeak: accountRead('jarvis_autospeak') === 'true',
       theme: accountRead('jarvis_theme') || 'dark',
       chats: JSON.parse(accountRead('jarvis_chats') || '[]'),
@@ -66,7 +65,6 @@
       localStorage.setItem('jarvis_max_tokens', String(state.maxTokens));
       localStorage.setItem('jarvis_enter', String(state.enterToSend));
       localStorage.setItem('jarvis_pi', String(state.personalIntel));
-      localStorage.setItem('jarvis_notif', String(state.notifications));
       localStorage.setItem('jarvis_autospeak', String(state.autoSpeak));
       localStorage.setItem('jarvis_theme', state.theme);
       localStorage.setItem('jarvis_chats', JSON.stringify(state.chats));
@@ -196,11 +194,13 @@
       const msgs = chat ? chat.messages : [];
       $('emptyState').style.display = msgs.length ? 'none' : 'block';
       $('messagesList').innerHTML = msgs.map((m, i) => `
-        <div class="msg ${m.role}">
+        <div class="msg ${m.role === 'user' ? 'user' : 'assistant'}">
           <div class="msg-bubble">${m.role === 'assistant' ? formatMessage(m.content) : escapeHtml(m.content)}</div>
+          ${m.role === 'assistant' && m.draft ?
+            `<button type="button" class="assistant-button assistant-receipt" data-assistant-draft="${i}">Review action</button>` : ''}
           ${m.role === 'assistant' && m.content !== '...' ? `
             <div class="msg-actions">
-              <button class="msg-chip-btn" data-tts="${i}">Speak (${escapeHtml(getActiveGem().name)})</button>
+              <button class="msg-chip-btn" data-tts="${i}">Speak (${escapeHtml(m.persona?.name || getActiveGem().name)})</button>
               <button class="msg-chip-btn" data-copy="${i}">Copy</button>
               ${extractHtmlBlock(m.content) ? `<button class="msg-chip-btn" data-open-canvas="${i}">Open in Canvas</button>` : ''}
             </div>
@@ -325,11 +325,10 @@
       recognizer.start();
     };
 
-    async function speakText(text) {
+    async function speakText(text, persona = getActiveGem(), verbatim = false) {
       const key = (state.fishKey || '').trim();
       if (!key) throw new Error('Add Fish Audio API key in Settings first');
-      const gem = getActiveGem();
-      const cleanText = text.replace(/```[\s\S]*?```/g, '').replace(/[*_#`]/g, '').trim().slice(0, 800);
+      const cleanText = (verbatim ? text : text.replace(/```[\s\S]*?```/g, '').replace(/[*_#`]/g, '')).trim().slice(0, 800);
       if (!cleanText) throw new Error('Nothing to speak');
 
       const player = new Audio();
@@ -343,7 +342,7 @@
         body: JSON.stringify({
           text: cleanText,
           format: 'mp3',
-          reference_id: gem.fishId,
+          reference_id: persona.voiceId || persona.fishId,
           model: state.fishModel || 's1'
         })
       });
@@ -364,6 +363,13 @@
     async function sendMessage(overrideText) {
       const raw = (overrideText !== undefined ? overrideText : $('promptInput').value).trim();
       if (!raw || $('sendBtn').disabled) return;
+      const explicitAction = jarvisAssistant.intent(raw);
+      if (['manage', 'search'].includes(explicitAction)) {
+        if (explicitAction === 'search') jarvisAssistant.search(raw);
+        else document.getElementById('assistantOpen').click();
+        $('promptInput').value = '';
+        return;
+      }
       $('sendBtn').disabled = true;
       $('promptInput').value = '';
       $('promptInput').style.height = 'auto';
@@ -374,6 +380,7 @@
         state.activeChatId = id;
       }
       const chat = state.chats.find(c => c.id === state.activeChatId);
+      const action = explicitAction || chat.messages.at(-1)?.actionQuestion;
       const prefix = [
         state.activeModes.length ? `[Active Modes: ${state.activeModes.join(', ')}]` : '',
         ...state.attachments.map(a => a.content)
@@ -385,23 +392,26 @@
 
       const modelMeta = MODELS.find(m => m.id === state.model) || MODELS[0];
       const apiKey = modelMeta.provider === 'groq' ? state.groqKey : state.hfKey;
-      const gem = getActiveGem();
+      const gem = jarvisAssistant.addressedPersona(raw, state.gems) || getActiveGem();
 
       const roleplayRule = 'Stay strictly in character in your word choice, rhythm, and attitude so the reply sounds natural when read aloud by your voice model, while still answering the user accurately.';
       const sysParts = [gem.prompt, roleplayRule];
       if (state.personalIntel && state.customInstructions) sysParts.push(state.customInstructions);
+      if (action) sysParts.push(jarvisAssistant.instructions(action));
 
       const payload = {
         model: state.model,
         temperature: state.temperature,
-        max_tokens: state.maxTokens,
+        max_tokens: action === 'app' ? Math.max(8192, state.maxTokens) : state.maxTokens,
         messages: [
           { role: 'system', content: sysParts.join('\n\n') },
           ...chat.messages.map(m => ({ role: m.role, content: m.content }))
         ]
       };
 
-      const pendingMessage = { role: 'assistant', content: '...' };
+      const pendingMessage = {
+        role: 'assistant', content: '...', persona: { name: gem.name, voiceId: gem.fishId }
+      };
       chat.messages.push(pendingMessage);
       saveState();
       renderMessages();
@@ -433,8 +443,11 @@
         } else {
           const data = await res.json();
           const reply = data?.choices?.[0]?.message?.content || data?.reply || data?.error?.message || 'No response returned.';
-          pendingMessage.content = reply;
-          if ((state.autoSpeak || window.jarvisDockAutoSpeak?.()) && state.fishKey) speakText(reply).catch(() => {});
+          if (action && res.ok) Object.assign(pendingMessage, jarvisAssistant.parseDraft(action, reply, gem, raw));
+          else pendingMessage.content = reply;
+          if ((state.autoSpeak || window.jarvisDockAutoSpeak?.()) && state.fishKey) {
+            speakText(pendingMessage.content, gem).catch(() => {});
+          }
         }
       } catch (err) {
         pendingMessage.content = apiKey
@@ -465,6 +478,13 @@
     });
 
     $('messagesList').onclick = async e => {
+      const draftButton = e.target.closest('[data-assistant-draft]');
+      if (draftButton) {
+        const chat = state.chats.find(item => item.id === state.activeChatId);
+        const message = chat?.messages[Number(draftButton.dataset.assistantDraft)];
+        if (message?.draft) jarvisAssistant.showDraft(message.draft, message);
+        return;
+      }
       const chat = state.chats.find(c => c.id === state.activeChatId);
       if (!chat) return;
 
@@ -488,13 +508,13 @@
 
       const ttsBtn = e.target.closest('[data-tts]');
       if (!ttsBtn) return;
-      const text = chat.messages[Number(ttsBtn.dataset.tts)]?.content;
-      if (!text) return;
+      const message = chat.messages[Number(ttsBtn.dataset.tts)];
+      if (!message?.content) return;
 
       const origLabel = ttsBtn.textContent;
       ttsBtn.textContent = 'Synthesizing...';
       try {
-        await speakText(text);
+        await speakText(message.content, message.persona);
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -535,7 +555,7 @@
           <div class="settings-group">
             <button class="settings-row" id="toggleNotifRow">
               <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notifications</span></div>
-              <div class="settings-row-right"><span>${state.notifications ? 'On' : 'Off'}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+              <div class="settings-row-right"><span>Manage</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
             </button>
             <button class="settings-row" data-sub="pi">
               <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>Personal Intelligence</span></div>
@@ -590,7 +610,10 @@
         `;
 
         body.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { state.settingsSubpage = b.dataset.sub; renderSettings(); });
-        $('toggleNotifRow').onclick = () => { state.notifications = !state.notifications; saveState(); renderSettings(); };
+        $('toggleNotifRow').onclick = () => {
+          $('settingsScreen').classList.remove('open');
+          $('assistantOpen').click();
+        };
         $('toggleAutoSpeakRow').onclick = () => { state.autoSpeak = !state.autoSpeak; saveState(); renderSettings(); };
         $('cycleThemeRow').onclick = () => {
           const order = ['dark', 'light', 'system'];
@@ -811,7 +834,7 @@
 
 
     (function setupCleanLayout() {
-      const CLIENT_ID = '1080844709782-2g7d5js8tn0bofmirt4jvudibet4hb9c.apps.googleusercontent.com';
+      const CLIENT_ID = $('googleBtnContainer').dataset.clientId;
       const SESSION_KEY = 'jarvis_google_session_v1';
 
       // --- A. PER-EMAIL STORAGE ISOLATION & CLOUD SYNC ---
@@ -842,10 +865,12 @@
           try {
             const prefix = `${currentSession.email.toLowerCase()}::`;
             const dump = {};
+            const privateKeys = ['jarvis_groq_key', 'jarvis_hf_key', 'jarvis_fish_key'];
             for (let i = 0; i < localStorage.length; i++) {
               const fullK = localStorage.key(i);
               if (fullK && fullK.startsWith(prefix)) {
-                dump[fullK.slice(prefix.length)] = rawGetItem(fullK);
+                const key = fullK.slice(prefix.length);
+                if (!privateKeys.includes(key)) dump[key] = rawGetItem(fullK);
               }
             }
             const syncResponse = await nativeFetch('/api/sync', {
@@ -2468,7 +2493,7 @@
           if (!force && key === lastRenderedKey) return;
           lastRenderedKey = key;
           const name = active ? active.name : 'Character';
-          pill.innerHTML = `${avatarHtml(active, 22)}<span style="overflow:hidden;text-overflow:ellipsis;">${esc(name)}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>`;
+          pill.innerHTML = `${avatarHtml(active, 22)}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(name)}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>`;
         }
 
         function renderBottomMenu() {
@@ -2480,7 +2505,7 @@
               return `<button type="button" data-gid="${g.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:none;border-radius:10px;background:${isSel ? '#2b2d30' : 'transparent'};color:#e3e3e3;font-size:13px;text-align:left;cursor:pointer;">
                 <span style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
                   ${avatarHtml(g, 28)}
-                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(g.name)}</span>
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.name)}</span>
                 </span>
                 <span style="font-size:11px;color:${isSel ? '#8ab4f8' : '#8e918f'};flex-shrink:0;">${isSel ? '✓' : 'Fish ID'}</span>
               </button>`;

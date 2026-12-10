@@ -2,12 +2,6 @@
   if (window.__jaiIos26Bound) return;
   window.__jaiIos26Bound = true;
 
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.getRegistrations().then(function (r) {
-      r.forEach(function (x) { x.unregister(); });
-    }).catch(function () {});
-  }
-
   var DEFAULT_PROMPTS = [
     { t: "In-Character Scene", b: "Respond strictly in character as my active Gem. Set the scene briefly, keep your signature cadence, and react to: [situation]" },
     { t: "Jarvis Briefing", b: "Give an executive Jarvis briefing on [topic]: key facts, critical trade-offs, and 3 concrete next actions." },
@@ -197,9 +191,9 @@
         '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">Keep recent turns crisp for lower latency</div></div>' +
         '<button type="button" id="jai-cmp-tog" class="jai-switch' + (S.compactCtx ? " on" : "") + '" aria-label="Fast Context"></button></div>' +
         '<div class="jai-group-row">' +
-        '<div><div style="font-size:15px;font-weight:500;">Web-Grounded Precision</div>' +
-        '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">Prioritize current specifications and verification</div></div>' +
-        '<button type="button" id="jai-web-tog" class="jai-switch' + (S.web ? " on" : "") + '" aria-label="Web Grounding"></button></div></div>';
+        '<div><div style="font-size:15px;font-weight:500;">Fact checking guidance</div>' +
+        '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">Ask the model to flag claims that need verification</div></div>' +
+        '<button type="button" id="jai-web-tog" class="jai-switch' + (S.web ? " on" : "") + '" aria-label="Fact checking guidance"></button></div></div>';
 
       v.querySelectorAll("[data-mode]").forEach(function (b) {
         b.onclick = function () { S.mode = b.dataset.mode; saveS(); renderTab("modes"); };

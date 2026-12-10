@@ -1,11 +1,21 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { createReminderService } = require('./reminders');
 
 const PORT = process.env.PORT || 3000;
 const DB_FILE = path.join(__dirname, 'users_db.json');
 const GOOGLE_CLIENT_ID = '1080844709782-2g7d5js8tn0bofmirt4jvudibet4hb9c.apps.googleusercontent.com';
 const MAX_BODY_BYTES = 1024 * 1024;
+const PRIVATE_SYNC_KEYS = new Set(['jarvis_groq_key', 'jarvis_hf_key', 'jarvis_fish_key']);
+const reminderService = createReminderService({
+  directory: process.env.JARVIS_DATA_DIR || path.join(__dirname, '.jarvis-data'),
+  contact: process.env.JARVIS_PUSH_CONTACT || 'https://github.com/mh1435/jarvis-web'
+});
+
+function withoutProviderKeys(payload) {
+  return Object.fromEntries(Object.entries(payload).filter(([key]) => !PRIVATE_SYNC_KEYS.has(key)));
+}
 
 async function readJsonBody(req) {
   const chunks = [];
@@ -19,7 +29,13 @@ async function readJsonBody(req) {
     }
     chunks.push(chunk);
   }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+  try {
+    const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error();
+    return body;
+  } catch {
+    throw Object.assign(new Error('Expected a JSON object.'), { status: 400 });
+  }
 }
 
 
@@ -40,7 +56,10 @@ function writeDB(db) {
 
 async function verifyGoogleToken(idToken) {
   if (!idToken) return null;
-  const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+  const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(8000)
+  });
   if (!res.ok) return null;
   const info = await res.json();
   if (!info.email || info.email_verified !== 'true' || info.aud !== GOOGLE_CLIENT_ID || !['accounts.google.com', 'https://accounts.google.com'].includes(info.iss)) return null;
@@ -156,7 +175,72 @@ async function fetchExactCharacterImage(id, fallbackName) {
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  const assetTypes = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+  if (req.method === 'GET' && req.url === '/jarvis-worker.js') {
+    res.writeHead(200, {
+      'Content-Type': 'text/javascript; charset=utf-8',
+      'Cache-Control': 'no-cache',
+      'Service-Worker-Allowed': '/'
+    });
+    return fs.createReadStream(path.join(__dirname, 'assets', 'jarvis-worker.js')).pipe(res);
+  }
+  if (req.method === 'POST' && req.url === '/api/web-search') {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    if (!process.env.BRAVE_SEARCH_API_KEY) {
+      res.statusCode = 503;
+      return res.end(JSON.stringify({ error: 'Search is unavailable here. You can open the query in Google.' }));
+    }
+    try {
+      const body = await readJsonBody(req);
+      const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+      if (!await verifyGoogleToken(token)) {
+        res.statusCode = 401;
+        return res.end(JSON.stringify({ error: 'Sign in again to use search.' }));
+      }
+      const query = typeof body.query === 'string' ? body.query.trim() : '';
+      if (!query || query.length > 200) {
+        res.statusCode = 400;
+        return res.end(JSON.stringify({ error: 'Enter a search query of 1–200 characters.' }));
+      }
+      const url = new URL('https://api.search.brave.com/res/v1/web/search');
+      url.searchParams.set('q', query);
+      url.searchParams.set('count', '6');
+      const upstream = await fetch(url, {
+        headers: { Accept: 'application/json', 'X-Subscription-Token': process.env.BRAVE_SEARCH_API_KEY },
+        signal: AbortSignal.timeout(10000), redirect: 'error'
+      });
+      if (!upstream.ok) throw new Error('Search provider unavailable');
+      const data = await upstream.json();
+      const results = (data.web?.results || []).slice(0, 6).map(item => ({
+        title: item.title, url: item.url, description: item.description
+      }));
+      return res.end(JSON.stringify({ results }));
+    } catch (error) {
+      res.statusCode = error.status || 502;
+      return res.end(JSON.stringify({ error: error.status ? error.message : 'Search failed. Try again or open Google.' }));
+    }
+  }
+  if (req.method === 'POST' && req.url === '/api/reminders') {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const input = await readJsonBody(req);
+      const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+      const user = await verifyGoogleToken(token);
+      if (!user) {
+        res.statusCode = 401;
+        return res.end(JSON.stringify({ error: 'Sign in again to manage reminders.' }));
+      }
+      return res.end(JSON.stringify(reminderService.dispatch(user.email, input)));
+    } catch (error) {
+      res.statusCode = error.status || 500;
+      return res.end(JSON.stringify({ error: error.status ? error.message : 'Reminder service unavailable.' }));
+    }
+  }
+  const assetTypes = {
+    '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+    '.webmanifest': 'application/manifest+json', '.png': 'image/png'
+  };
   if (req.method === 'GET' && req.url.startsWith('/assets/')) {
     const assetName = req.url.slice('/assets/'.length);
     const type = assetTypes[path.extname(assetName)];
@@ -315,13 +399,15 @@ const server = http.createServer(async (req, res) => {
       const db = readDB();
       if (parsed.action === 'load') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ user, payload: db[user.email] || null }));
+        const saved = db[user.email];
+        const payload = saved ? { ...saved, payload: withoutProviderKeys(saved.payload || {}) } : null;
+        return res.end(JSON.stringify({ user, payload }));
       }
 
-      if (parsed.action === 'save' && parsed.payload) {
+      if (parsed.action === 'save' && parsed.payload && typeof parsed.payload === 'object' && !Array.isArray(parsed.payload)) {
         db[user.email] = {
           updatedAt: Date.now(),
-          payload: parsed.payload
+          payload: withoutProviderKeys(parsed.payload)
         };
         writeDB(db);
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -431,4 +517,6 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
+const stopReminders = reminderService.start();
+server.on('close', stopReminders);
 server.listen(PORT, () => console.log(`Listening on ${PORT}`));

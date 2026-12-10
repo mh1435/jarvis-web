@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "Jarvis AI",
+  "short_name": "Jarvis",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#16112e",
+  "theme_color": "#16112e",
+  "icons": [
+    { "src": "/assets/jarvis-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/jarvis-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

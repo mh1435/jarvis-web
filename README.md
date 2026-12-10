@@ -1,0 +1,23 @@
+# Jarvis Web
+
+Jarvis offers chat personas and can prepare reminders, small web apps, email drafts, and calendar events. Sign in with Google. Add a Groq or Hugging Face key for chat and a Fish Audio key for persona voice playback.
+
+## Run locally
+
+```sh
+npm ci
+npm start
+```
+
+Open the app and use **Actions** to manage reminders and browser notifications. To prepare an action through chat, try “Gojo, remind me tomorrow at 7 AM and say ‘Training time.’” Review the time and words before saving. For app drafts, use Canvas to inspect and run the generated HTML, or download the file.
+
+## Hosting
+
+- Use `npm ci` as the build command and `npm start` as the start command.
+- Set `JARVIS_DATA_DIR` to a private, persistent, writable directory for reminders, browser subscriptions, and Web Push signing keys. The local default is `.jarvis-data`. Run one continuously available server instance for this file-backed scheduler. A sleeping host delays delivery, and replacing its local disk discards that local state.
+- Set `JARVIS_PUSH_CONTACT` to your operator's HTTPS URL or `mailto:` contact for Web Push. The default is the repository URL.
+- Set `BRAVE_SEARCH_API_KEY` server-side to enable in-app search. The Google search link works independently of this setting.
+- Configure the site's authorized JavaScript origin in Google Cloud. Enable the Google Calendar API and configure the OAuth consent screen to allow the calendar events scope if you want to add events directly. Calendar file export works without Calendar permission.
+- Serve the site over HTTPS for push notifications. On iPhone and iPad, add Jarvis to the Home Screen, then enable notifications from the installed web app. The browser and operating system decide when notifications appear. This web app plays persona audio after you open a reminder. A native Android alarm is a separate capability.
+
+Drafting mail does not send it. Open the draft in your mail app to choose the recipient and send it.
