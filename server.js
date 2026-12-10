@@ -343,7 +343,7 @@ const server = http.createServer(async (req, res) => {
     '.webmanifest': 'application/manifest+json', '.png': 'image/png'
   };
   if (req.method === 'GET' && req.url.startsWith('/assets/')) {
-    const assetName = req.url.slice('/assets/'.length);
+    const assetName = req.url.split('?')[0].slice('/assets/'.length);
     const type = assetTypes[path.extname(assetName)];
     if (!type || path.basename(assetName) !== assetName) {
       res.writeHead(404);
@@ -354,7 +354,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(404);
         return res.end('Not found');
       }
-      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=3600' });
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': (type.includes('css') || type.includes('javascript')) ? 'no-cache, must-revalidate' : 'public, max-age=3600' });
       res.end(contents);
     });
     return;
