@@ -26,7 +26,7 @@
       enterToSend: accountRead('jarvis_enter') !== 'false',
       personalIntel: accountRead('jarvis_pi') !== 'false',
       autoSpeak: accountRead('jarvis_autospeak') === 'true',
-      theme: accountRead('jarvis_theme') || 'dark',
+      theme: accountRead('jarvis_theme') || 'system',
       chats: JSON.parse(accountRead('jarvis_chats') || '[]'),
       activeChatId: null,
       activeModes: [],
@@ -46,11 +46,14 @@
       t._timer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
+    const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
     function applyTheme() {
-      const isLight = state.theme === 'light' || (state.theme === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
+      const isLight = state.theme === 'light' || (state.theme === 'system' && systemTheme.matches);
       document.documentElement.classList.toggle('light', isLight);
+      document.querySelector('meta[name="theme-color"]').content = isLight ? '#f6f6f8' : '#18181a';
     }
     applyTheme();
+    systemTheme.addEventListener('change', applyTheme);
 
     function saveState() {
       localStorage.setItem('jarvis_model', state.model);
@@ -141,9 +144,20 @@
     function toggleSidebar(open) {
       $('sidebar').classList.toggle('open', open);
       $('sidebarBackdrop').classList.toggle('open', open);
+      $('menuBtn').setAttribute('aria-expanded', String(open));
     }
-    $('menuBtn').onclick = () => toggleSidebar(true);
-    $('sidebarBackdrop').onclick = () => toggleSidebar(false);
+    $('menuBtn').onclick = () => {
+      toggleSidebar(true);
+      $('closeSidebarBtn').focus();
+    };
+    $('closeSidebarBtn').onclick = () => {
+      toggleSidebar(false);
+      $('menuBtn').focus();
+    };
+    $('sidebarBackdrop').onclick = () => $('closeSidebarBtn').click();
+    $('sidebar').addEventListener('keydown', event => {
+      if (event.key === 'Escape' && $('sidebar').classList.contains('open')) $('closeSidebarBtn').click();
+    });
 
     function renderChatList() {
       $('chatHistoryList').innerHTML = state.chats.length
@@ -2654,7 +2668,7 @@
           });
           google.accounts.id.renderButton(
             document.getElementById('googleBtnContainer'),
-            { theme: 'filled_black', size: 'large', shape: 'pill', width: 280 }
+            { theme: document.documentElement.classList.contains('light') ? 'outline' : 'filled_black', size: 'large', shape: 'pill', width: 260 }
           );
         };
         tryRenderBtn();

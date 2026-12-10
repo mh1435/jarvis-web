@@ -5,8 +5,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#16112e",
-  "theme_color": "#16112e",
+  "background_color": "#18181a",
+  "theme_color": "#18181a",
   "icons": [
     { "src": "/assets/jarvis-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/assets/jarvis-512.png", "sizes": "512x512", "type": "image/png" }

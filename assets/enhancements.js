@@ -454,19 +454,12 @@
       if (e.changedTouches && e.changedTouches[0]) {
         var dx = e.changedTouches[0].clientX - startX;
         if (dx < -55) {
-          var menuBtn = document.querySelector("header button, nav button");
-          if (menuBtn) menuBtn.click();
+          if (drawer.classList.contains("open")) document.getElementById("closeSidebarBtn").click();
         }
       }
     }, { passive: true });
 
-    document.addEventListener("click", function (e) {
-      var rect = drawer.getBoundingClientRect();
-      if (rect.width > 120 && rect.left >= -5 && e.clientX > rect.right + 8) {
-        var menuBtn = document.querySelector("header button, nav button");
-        if (menuBtn) menuBtn.click();
-      }
-    }, true);
+
   }
 
   function polishMenusAndSettings() {
