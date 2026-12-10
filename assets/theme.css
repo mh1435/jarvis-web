@@ -1,0 +1,393 @@
+:root {
+  --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --ios-bg: #000000;
+  --ios-card: rgba(28, 28, 30, 0.82);
+  --ios-card-solid: #1C1C1E;
+  --ios-elevated: rgba(44, 44, 46, 0.78);
+  --ios-sep: rgba(84, 84, 88, 0.42);
+  --ios-border: rgba(255, 255, 255, 0.13);
+  --ios-spec: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+  --ios-blue: #0A84FF;
+  --ios-green: #30D158;
+  --ios-indigo: #5E5CE6;
+  --ios-orange: #FF9F0A;
+  --ios-pink: #FF375F;
+  --ios-label: #FFFFFF;
+  --ios-secondary: rgba(235, 235, 245, 0.6);
+  --ios-tertiary: rgba(235, 235, 245, 0.3);
+  --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html, body {
+  background: var(--ios-bg) !important;
+  color: var(--ios-label) !important;
+  font-family: var(--ios-font) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.015em;
+  text-rendering: optimizeLegibility;
+}
+
+/* iOS Translucent Navigation Bar */
+header, nav {
+  background: rgba(10, 10, 12, 0.72) !important;
+  backdrop-filter: saturate(180%) blur(28px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(28px) !important;
+  border-bottom: 0.5px solid var(--ios-sep) !important;
+}
+
+/* Top Bar Buttons -> Apple Circular & Capsule Glass */
+header button, nav button {
+  font-family: var(--ios-font) !important;
+  border-radius: 999px !important;
+  transition: transform 0.18s var(--ios-spring), background-color 0.15s ease !important;
+}
+header button:active, nav button:active {
+  transform: scale(0.93) !important;
+}
+
+/* Top-Right iOS Mode Capsule */
+#jai-mode-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 0.5px solid var(--ios-border);
+  background: rgba(36, 36, 40, 0.78);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--ios-spec), 0 4px 16px rgba(0, 0, 0, 0.45);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font-family: var(--ios-font);
+  transition: transform 0.18s var(--ios-spring), background-color 0.15s ease !important;
+}
+#jai-mode-pill:active {
+  transform: scale(0.93) !important;
+  background: rgba(58, 58, 62, 0.9);
+}
+#jai-mode-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ios-green);
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.85);
+}
+
+/* IMPORTANT: Never override transform on native sliding sidebar so it never gets stuck */
+.jai-apple-sidebar {
+  background: rgba(20, 20, 23, 0.88) !important;
+  backdrop-filter: saturate(190%) blur(36px) !important;
+  -webkit-backdrop-filter: saturate(190%) blur(36px) !important;
+  border-right: 0.5px solid var(--ios-sep) !important;
+  box-shadow: 24px 0 64px rgba(0, 0, 0, 0.85) !important;
+  color: #FFFFFF !important;
+  transition: transform 0.34s var(--ios-spring) !important;
+}
+.jai-apple-sidebar button,
+.jai-apple-sidebar a {
+  border-radius: 12px !important;
+  font-family: var(--ios-font) !important;
+}
+
+/* iOS Context Menus & Popovers */
+.jai-apple-popover {
+  background: rgba(30, 30, 34, 0.84) !important;
+  backdrop-filter: saturate(200%) blur(36px) !important;
+  -webkit-backdrop-filter: saturate(200%) blur(36px) !important;
+  border: 0.5px solid var(--ios-border) !important;
+  box-shadow: var(--ios-spec), 0 24px 60px rgba(0, 0, 0, 0.85) !important;
+  border-radius: 20px !important;
+  color: #FFFFFF !important;
+}
+.jai-apple-popover button,
+.jai-apple-popover [role="menuitem"],
+.jai-apple-popover [role="option"] {
+  border-radius: 12px !important;
+  font-family: var(--ios-font) !important;
+  transition: transform 0.14s var(--ios-spring), background-color 0.12s ease !important;
+}
+.jai-apple-popover button:active,
+.jai-apple-popover [role="menuitem"]:active,
+.jai-apple-popover [role="option"]:active {
+  transform: scale(0.97) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* iOS Grouped Settings Screen */
+.jai-apple-settings-panel {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  font-family: var(--ios-font) !important;
+}
+.jai-apple-settings-panel input,
+.jai-apple-settings-panel select,
+.jai-apple-settings-panel textarea {
+  background: rgba(44, 44, 46, 0.8) !important;
+  border: 0.5px solid var(--ios-border) !important;
+  border-radius: 12px !important;
+  color: #FFFFFF !important;
+  font-family: var(--ios-font) !important;
+}
+
+.jai-composer-shell {
+  border-radius: 28px !important;
+  background: rgba(28, 28, 30, 0.82) !important;
+  backdrop-filter: saturate(190%) blur(32px) !important;
+  -webkit-backdrop-filter: saturate(190%) blur(32px) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: var(--ios-spec), 0 12px 36px rgba(0, 0, 0, 0.7) !important;
+  padding: 9px 11px !important;
+}
+.jai-composer-shell * {
+  box-shadow: none !important;
+}
+.jai-composer-shell textarea,
+.jai-composer-shell input[type="text"],
+.jai-composer-shell [contenteditable="true"] {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  font-size: 16px !important;
+  letter-spacing: -0.015em !important;
+  color: #FFFFFF !important;
+}
+.jai-composer-shell > div {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+.jai-disclaimer-clean {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--ios-tertiary) !important;
+  font-size: 11px !important;
+}
+
+/* iMessage Bubbles */
+[data-role="user"], [class*="user-msg"], [class*="userMessage"], .message.user {
+  background: linear-gradient(180deg, #1E90FF 0%, #0A84FF 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 20px 20px 5px 20px !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 6px 20px rgba(10, 132, 255, 0.25) !important;
+  font-size: 15.5px !important;
+  line-height: 1.44 !important;
+}
+
+/* Slash Command Menu */
+#jai-slash-menu {
+  display: none;
+  position: fixed;
+  z-index: 9995;
+  background: rgba(30, 30, 34, 0.86);
+  backdrop-filter: saturate(200%) blur(36px);
+  -webkit-backdrop-filter: saturate(200%) blur(36px);
+  border: 0.5px solid var(--ios-border);
+  box-shadow: var(--ios-spec), 0 20px 50px rgba(0, 0, 0, 0.85);
+  border-radius: 20px;
+  padding: 6px;
+  font-family: var(--ios-font);
+  max-height: 270px;
+  overflow-y: auto;
+}
+.jai-slash-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 13px;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s var(--ios-spring), background-color 0.12s ease;
+}
+.jai-slash-item:active {
+  transform: scale(0.97);
+  background: rgba(255, 255, 255, 0.12);
+}
+.jai-slash-cmd { font-weight: 600; color: #FFFFFF; }
+.jai-slash-desc { font-size: 12px; color: var(--ios-secondary); }
+
+/* iOS Bottom Sheet */
+#jai-sheet-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 10000;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 8px;
+  font-family: var(--ios-font);
+}
+@media (min-width: 640px) {
+  #jai-sheet-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+}
+.jai-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(24, 24, 27, 0.88);
+  backdrop-filter: saturate(200%) blur(40px);
+  -webkit-backdrop-filter: saturate(200%) blur(40px);
+  border: 0.5px solid var(--ios-border);
+  box-shadow: var(--ios-spec), 0 30px 80px rgba(0, 0, 0, 0.92);
+  border-radius: 32px;
+  padding: 10px 16px 22px 16px;
+  color: #FFFFFF;
+}
+.jai-grabber {
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 0 auto 10px auto;
+  cursor: pointer;
+}
+.jai-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px 12px 4px;
+}
+.jai-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
+  background: rgba(118, 118, 128, 0.24);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 14px;
+}
+.jai-seg::-webkit-scrollbar { display: none; }
+.jai-tab {
+  flex: 1 0 auto;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--ios-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s var(--ios-spring), background-color 0.15s ease, color 0.15s ease;
+}
+.jai-tab:active { transform: scale(0.95); }
+.jai-tab.active {
+  background: rgba(99, 99, 102, 0.54);
+  color: #FFFFFF;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.jai-dock-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ios-secondary);
+  padding: 0 12px;
+}
+.jai-group {
+  background: rgba(44, 44, 46, 0.56);
+  border-radius: 18px;
+  border: 0.5px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+.jai-group-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 0.5px solid var(--ios-sep);
+  transition: background-color 0.12s ease;
+}
+.jai-group-row:last-child { border-bottom: none; }
+.jai-group-row:active { background: rgba(255, 255, 255, 0.06); }
+.jai-in, .jai-ta {
+  width: 100%;
+  background: rgba(44, 44, 46, 0.65);
+  color: #FFFFFF;
+  border: 0.5px solid var(--ios-border);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 15px;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+}
+.jai-in:focus, .jai-ta:focus { border-color: var(--ios-blue); }
+.jai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: none;
+  background: var(--ios-blue);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s var(--ios-spring);
+}
+.jai-btn:active { transform: scale(0.93); }
+.jai-btn.ghost {
+  background: rgba(118, 118, 128, 0.28);
+  color: #FFFFFF;
+}
+.jai-btn.sm { padding: 5px 12px; font-size: 12.5px; }
+.jai-switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(120, 120, 128, 0.36);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 0.22s ease;
+}
+.jai-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.24s var(--ios-spring);
+}
+.jai-switch.on { background: var(--ios-green); }
+.jai-switch.on::after { transform: translate3d(20px, 0, 0); }
+.jai-hl {
+  outline: 2px solid var(--ios-blue) !important;
+  outline-offset: 3px;
+  border-radius: 14px;
+}

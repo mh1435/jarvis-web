@@ -4,17 +4,38 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const DB_FILE = path.join(__dirname, 'users_db.json');
+const GOOGLE_CLIENT_ID = '1080844709782-2g7d5js8tn0bofmirt4jvudibet4hb9c.apps.googleusercontent.com';
+const MAX_BODY_BYTES = 1024 * 1024;
+
+async function readJsonBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) {
+      const error = new Error('Request body too large');
+      error.status = 413;
+      throw error;
+    }
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+}
+
 
 function readDB() {
   try {
     return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-  } catch (_) {
-    return {};
+  } catch (error) {
+    if (error.code === 'ENOENT') return {};
+    throw error;
   }
 }
 
 function writeDB(db) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+  const temporaryFile = `${DB_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(temporaryFile, JSON.stringify(db, null, 2), { encoding: 'utf8', mode: 0o600 });
+  fs.renameSync(temporaryFile, DB_FILE);
 }
 
 async function verifyGoogleToken(idToken) {
@@ -22,7 +43,7 @@ async function verifyGoogleToken(idToken) {
   const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
   if (!res.ok) return null;
   const info = await res.json();
-  if (!info.email || info.email_verified !== 'true') return null;
+  if (!info.email || info.email_verified !== 'true' || info.aud !== GOOGLE_CLIENT_ID || !['accounts.google.com', 'https://accounts.google.com'].includes(info.iss)) return null;
   return {
     email: info.email.toLowerCase(),
     name: info.name || info.email.split('@')[0],
@@ -132,13 +153,27 @@ async function fetchExactCharacterImage(id, fallbackName) {
   return match?.image?.large || match?.image?.medium || '';
 }
 
-// === JARVIS_DEV_SESSION_SYNC ===
-const _jfs=require("fs"),_jpath=require("path"),_JDB=_jpath.join(__dirname,"dev_user_sessions.json");let _jStore={};try{if(_jfs.existsSync(_JDB))_jStore=JSON.parse(_jfs.readFileSync(_JDB,"utf8")||"{}")}catch(e){}
-function _jSave(){try{_jfs.writeFileSync(_JDB,JSON.stringify(_jStore,null,2))}catch(e){}}
-function _jDev(req,res){const u=req.url||"/",p=u.split("?")[0];if(p==="/"||p.endsWith(".html")){res.setHeader("Cache-Control","no-store, no-cache, must-revalidate");res.setHeader("Pragma","no-cache");res.setHeader("Expires","0")}if(req.method==="POST"&&p==="/api/sync-session"){let b="";req.on("data",c=>{b+=c;if(b.length>1e6)req.destroy()});req.on("end",()=>{try{const d=JSON.parse(b||"{}");if(!d.userId||!d.sessionId||!Array.isArray(d.entries)){res.writeHead(400,{"Content-Type":"application/json"});return res.end(JSON.stringify({ok:false}))}if(!_jStore[d.userId])_jStore[d.userId]={userId:d.userId,userLabel:d.userLabel||d.userId,lastSeen:d.updatedAt,sessions:{}};if(d.userLabel)_jStore[d.userId].userLabel=d.userLabel;_jStore[d.userId].lastSeen=d.updatedAt||new Date().toISOString();_jStore[d.userId].sessions[String(d.sessionId)]={sessionId:d.sessionId,title:String(d.title||"Untitled").slice(0,80),updatedAt:d.updatedAt||new Date().toISOString(),entries:d.entries.slice(-60)};_jSave();res.writeHead(200,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:true}))}catch(e){res.writeHead(500);res.end(JSON.stringify({ok:false}))}});return true}if(req.method==="GET"&&p==="/api/admin/sessions"){const k=process.env.DEV_KEY||"reema-dev-2026",m=u.match(/[?&]key=([^&]+)/),pk=String(req.headers["x-dev-key"]||(m?decodeURIComponent(m[1]):"")||"");if(pk!==k){res.writeHead(401,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:false}));return true}res.writeHead(200,{"Content-Type":"application/json"});res.end(JSON.stringify({ok:true,users:Object.values(_jStore)}));return true}return false}
-// === /JARVIS_DEV_SESSION_SYNC ===
 const server = http.createServer(async (req, res) => {
-  if(_jDev(req,res))return;
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  const assetTypes = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+  if (req.method === 'GET' && req.url.startsWith('/assets/')) {
+    const assetName = req.url.slice('/assets/'.length);
+    const type = assetTypes[path.extname(assetName)];
+    if (!type || path.basename(assetName) !== assetName) {
+      res.writeHead(404);
+      return res.end('Not found');
+    }
+    fs.readFile(path.join(__dirname, 'assets', assetName), (error, contents) => {
+      if (error) {
+        res.writeHead(404);
+        return res.end('Not found');
+      }
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=3600' });
+      res.end(contents);
+    });
+    return;
+  }
 
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -151,23 +186,49 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && req.url.startsWith('/api/img-proxy')) {
     try {
-      const u = new URL(req.url, 'http://localhost');
-      const target = u.searchParams.get('url') || '';
-      if (!/^https?:\/\//i.test(target)) {
-        res.writeHead(400);
-        return res.end('Bad url');
+      const requestUrl = new URL(req.url, 'http://localhost');
+      let target = new URL(requestUrl.searchParams.get('url') || '');
+      const allowedHosts = new Set(['s4.anilist.co', 'cdn.myanimelist.net', 'static.wikia.nocookie.net', 'public-platform.r2.fish.audio']);
+      let upstream;
+      for (let redirect = 0; redirect < 4; redirect++) {
+        if (target.protocol !== 'https:' || !allowedHosts.has(target.hostname) || target.port || target.username || target.password) {
+          res.writeHead(400);
+          return res.end('Bad image URL');
+        }
+        upstream = await fetch(target, { headers: { 'User-Agent': 'Mozilla/5.0' }, redirect: 'manual' });
+        if (![301, 302, 303, 307, 308].includes(upstream.status)) break;
+        if (!upstream.headers.get('location')) throw new Error('Missing redirect target');
+        target = new URL(upstream.headers.get('location'), target);
+        if (redirect === 3) throw new Error('Too many redirects');
       }
-      const upstream = await fetch(target, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      const buf = Buffer.from(await upstream.arrayBuffer());
-      res.writeHead(upstream.status, {
-        'Content-Type': upstream.headers.get('content-type') || 'image/jpeg',
-        'Cache-Control': 'public, max-age=86400',
-        'Access-Control-Allow-Origin': '*'
+      const imageType = upstream.headers.get('content-type')?.split(';')[0];
+      if (!upstream.ok || !['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(imageType)) {
+        res.writeHead(502);
+        return res.end('Image unavailable');
+      }
+      const declaredLength = Number(upstream.headers.get('content-length') || 0);
+      if (declaredLength > 5 * MAX_BODY_BYTES) {
+        res.writeHead(413);
+        return res.end('Image too large');
+      }
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of upstream.body) {
+        size += chunk.length;
+        if (size > 5 * MAX_BODY_BYTES) {
+          res.writeHead(413);
+          return res.end('Image too large');
+        }
+        chunks.push(chunk);
+      }
+      res.writeHead(200, {
+        'Content-Type': imageType,
+        'Cache-Control': 'public, max-age=86400'
       });
-      return res.end(buf);
+      return res.end(Buffer.concat(chunks));
     } catch (_) {
-      res.writeHead(502);
-      return res.end('');
+      res.writeHead(400);
+      return res.end('Bad image URL');
     }
   }
 
@@ -242,9 +303,7 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && req.url === '/api/sync') {
     try {
-      const chunks = [];
-      for await (const chunk of req) chunks.push(chunk);
-      const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const parsed = await readJsonBody(req);
       const auth = (req.headers['authorization'] || '').replace(/^Bearer\s+/i, '').trim();
       const user = await verifyGoogleToken(auth);
 
@@ -272,19 +331,20 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(400, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ error: 'Bad sync request' }));
     } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ error: err.message }));
+      res.writeHead(err.status || 500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: err.status ? err.message : 'Request failed' }));
     }
   }
 
   if (req.method === 'POST' && req.url === '/api/tts') {
     try {
-      const chunks = [];
-      for await (const chunk of req) chunks.push(chunk);
-      const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const parsed = await readJsonBody(req);
 
-      const FALLBACK_KEY = 'sk-fish-6B_pn5DocN0_rzTFNGkyyitfF0dCjtZkRjJtDk-_5vA';
-      const auth = `Bearer ${FALLBACK_KEY}`;
+      const auth = req.headers.authorization || '';
+      if (!/^Bearer [^\s]+$/.test(auth)) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Fish Audio API key required' }));
+      }
 
       const payload = {
         text: parsed.text,
@@ -295,11 +355,12 @@ const server = http.createServer(async (req, res) => {
       }
 
       const upstream = await fetch('https://api.fish.audio/v1/tts', {
+        redirect: 'error',
         method: 'POST',
         headers: {
           'Authorization': auth,
           'Content-Type': 'application/json',
-          'model': 's2.1-pro-free'
+          'model': ['s2.1-pro-free', 's2.1-pro', 'drama-3', 's2-pro', 's1'].includes(parsed.model) ? parsed.model : 's2.1-pro-free'
         },
         body: JSON.stringify(payload)
       });
@@ -311,21 +372,31 @@ const server = http.createServer(async (req, res) => {
       });
       return res.end(buf);
     } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ error: err.message }));
+      res.writeHead(err.status || 500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: err.status ? err.message : 'Request failed' }));
     }
   }
 
   if (req.method === 'POST' && req.url === '/api/chat') {
     try {
-      const chunks = [];
-      for await (const chunk of req) chunks.push(chunk);
-      const rawBody = Buffer.concat(chunks).toString('utf8') || '{}';
-      const parsed = JSON.parse(rawBody);
-      const targetUrl = req.headers['x-target-url'] || 'https://api.groq.com/openai/v1/chat/completions';
+      const parsed = await readJsonBody(req);
+      const allowedTargets = new Set([
+        'https://api.groq.com/openai/v1/chat/completions',
+        'https://router.huggingface.co/v1/chat/completions'
+      ]);
+      const targetUrl = req.headers['x-target-url'] || (parsed.provider === 'hf' ? 'https://router.huggingface.co/v1/chat/completions' : 'https://api.groq.com/openai/v1/chat/completions');
+      if (!allowedTargets.has(targetUrl)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: { message: 'Unsupported chat provider' } }));
+      }
       const auth = req.headers['authorization'] || '';
+      if (!/^Bearer [^\s]+$/.test(auth)) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: { message: 'Provider API key required' } }));
+      }
 
       const upstream = await fetch(targetUrl, {
+        redirect: 'error',
         method: 'POST',
         headers: {
           'Authorization': auth,
@@ -340,8 +411,8 @@ const server = http.createServer(async (req, res) => {
       });
       return res.end(text);
     } catch (err) {
-      res.writeHead(502, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ error: { message: err.message } }));
+      res.writeHead(err.status || 502, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: { message: err.status ? err.message : 'Chat provider unavailable' } }));
     }
   }
 
