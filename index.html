@@ -3389,96 +3389,114 @@
   
   </script>
 
-<!-- JARVIS_APPLE_MENUS_SETTINGS_V12 -->
-<style>
+
+<!-- JARVIS_APPLE_PRO_120FPS -->
+<style id="jai-apple-pro-css">
 :root {
-  --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-  --apple-blue: #0A84FF;
-  --apple-green: #30D158;
+  --af: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --ab: #0A84FF;
+  --ag: #30D158;
+  --ao: #FF9F0A;
+  --glass-bg: rgba(24, 24, 27, 0.76);
+  --glass-elev: rgba(34, 34, 38, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-spec: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), inset 0 -0.5px 0 rgba(0, 0, 0, 0.45);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --tap: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html, body {
   background: #000000 !important;
-  font-family: var(--apple-font) !important;
+  color: #F5F5F7;
+  font-family: var(--af) !important;
   -webkit-font-smoothing: antialiased;
-  letter-spacing: -0.012em;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.014em;
+  text-rendering: optimizeLegibility;
 }
 
-/* Clean Translucent Apple Navigation Bar */
+/* Compositor-locked smooth scrolling & GPU promotion */
+main, [role="main"], #jai-tab-view, .jai-sheet, #jai-slash-menu, .jai-apple-sidebar {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Top bar liquid glass */
 header, nav {
-  background: rgba(0, 0, 0, 0.78) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.1) !important;
-}
-
-/* Apple Liquid Glass Styling for Native Menus, Popovers, Sidebars & Settings */
-.jai-apple-popover {
-  background: rgba(28, 28, 30, 0.88) !important;
+  background: rgba(8, 8, 10, 0.72) !important;
   backdrop-filter: blur(28px) saturate(190%) !important;
   -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  border: 0.5px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 20px 54px rgba(0, 0, 0, 0.85) !important;
-  border-radius: 20px !important;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.04) !important;
+  transform: translateZ(0);
+}
+
+/* Floating popovers & dropdowns (model menu, + menu, etc.) */
+.jai-apple-popover {
+  background: var(--glass-elev) !important;
+  backdrop-filter: blur(34px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(200%) !important;
+  border: 0.5px solid var(--glass-border) !important;
+  box-shadow: var(--glass-spec), 0 24px 64px rgba(0, 0, 0, 0.88) !important;
+  border-radius: 22px !important;
   color: #F5F5F7 !important;
+  transform: translateZ(0);
+  will-change: transform, opacity;
 }
 .jai-apple-popover button,
 .jai-apple-popover [role="menuitem"],
 .jai-apple-popover [role="option"] {
-  border-radius: 12px !important;
-  font-family: var(--apple-font) !important;
-  transition: background 0.14s ease !important;
+  border-radius: 14px !important;
+  font-family: var(--af) !important;
+  transition: transform 0.14s var(--tap), background-color 0.14s ease !important;
+  will-change: transform;
 }
-.jai-apple-popover button:hover,
-.jai-apple-popover [role="menuitem"]:hover,
-.jai-apple-popover [role="option"]:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
+.jai-apple-popover button:active,
+.jai-apple-popover [role="menuitem"]:active,
+.jai-apple-popover [role="option"]:active {
+  transform: scale(0.975) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
 }
 
+/* Sidebar glass */
 .jai-apple-sidebar {
-  background: rgba(18, 18, 20, 0.9) !important;
-  backdrop-filter: blur(30px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(185%) !important;
-  border-right: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(16, 16, 19, 0.88) !important;
+  backdrop-filter: blur(36px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(195%) !important;
+  border-right: 0.5px solid var(--glass-border) !important;
+  box-shadow: inset -0.5px 0 0 rgba(255, 255, 255, 0.06), 20px 0 60px rgba(0, 0, 0, 0.85) !important;
   color: #F5F5F7 !important;
+  transform: translateZ(0);
 }
 .jai-apple-sidebar button,
 .jai-apple-sidebar a {
-  border-radius: 12px !important;
-  font-family: var(--apple-font) !important;
+  border-radius: 14px !important;
+  font-family: var(--af) !important;
+  transition: transform 0.14s var(--tap), background-color 0.14s ease !important;
+}
+.jai-apple-sidebar button:active,
+.jai-apple-sidebar a:active {
+  transform: scale(0.98) !important;
 }
 
+/* Grouped iOS Settings surface polish */
 .jai-apple-settings-panel {
-  background: rgba(24, 24, 26, 0.94) !important;
-  backdrop-filter: blur(32px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
-  border: 0.5px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 28px 70px rgba(0, 0, 0, 0.9) !important;
-  border-radius: 24px !important;
+  background: rgba(14, 14, 17, 0.92) !important;
+  backdrop-filter: blur(36px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(195%) !important;
   color: #F5F5F7 !important;
 }
 .jai-apple-settings-panel input,
 .jai-apple-settings-panel select,
 .jai-apple-settings-panel textarea {
-  background: rgba(44, 44, 46, 0.65) !important;
+  background: rgba(44, 44, 48, 0.68) !important;
   border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 12px !important;
+  border-radius: 13px !important;
   color: #FFFFFF !important;
-  font-family: var(--apple-font) !important;
-}
-.jai-apple-settings-panel input:focus,
-.jai-apple-settings-panel select:focus,
-.jai-apple-settings-panel textarea:focus {
-  border-color: var(--apple-blue) !important;
-  outline: none !important;
-}
-.jai-apple-settings-panel input[type="checkbox"] {
-  accent-color: var(--apple-green) !important;
-  width: 18px !important;
-  height: 18px !important;
+  font-family: var(--af) !important;
 }
 
-/* Top-Right Apple Mode Capsule */
+/* Top Mode Pill */
 #jai-mode-pill {
   display: inline-flex !important;
   align-items: center;
@@ -3486,38 +3504,43 @@ header, nav {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  background: rgba(28, 28, 30, 0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  border: 0.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  box-shadow: var(--glass-spec), 0 8px 24px rgba(0, 0, 0, 0.55);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   flex: 0 0 auto;
-  font-family: var(--apple-font);
-  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s;
+  font-family: var(--af);
+  transform: translateZ(0);
+  transition: transform 0.16s var(--tap), background-color 0.16s ease !important;
+  will-change: transform;
 }
 #jai-mode-pill:active {
-  transform: scale(0.95);
-  background: rgba(44, 44, 46, 0.9);
+  transform: scale(0.94) !important;
+  background: rgba(48, 48, 54, 0.92);
 }
 #jai-mode-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--apple-green);
-  box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
+  background: var(--ag);
+  box-shadow: 0 0 10px rgba(48, 209, 88, 0.8);
 }
 
-/* Single-Layer Apple Composer */
+/* Composer shell */
 .jai-composer-shell {
-  border-radius: 26px !important;
-  background: #1C1C1E !important;
-  border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+  border-radius: 28px !important;
+  background: rgba(26, 26, 30, 0.84) !important;
+  backdrop-filter: blur(30px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+  border: 0.5px solid var(--glass-border) !important;
+  box-shadow: var(--glass-spec), 0 16px 40px rgba(0, 0, 0, 0.75) !important;
   padding: 10px 12px !important;
+  transform: translateZ(0);
 }
 .jai-composer-shell * {
   box-shadow: none !important;
@@ -3545,18 +3568,19 @@ header, nav {
   font-size: 11px !important;
 }
 
-/* Apple Messages Blue User Bubbles */
+/* User chat bubble */
 [data-role="user"], [class*="user-msg"], [class*="userMessage"], .message.user {
-  background: linear-gradient(180deg, #1A8CFF 0%, #007AFF 100%) !important;
+  background: linear-gradient(180deg, #1E90FF 0%, #007AFF 100%) !important;
   color: #FFFFFF !important;
   border-radius: 22px 22px 6px 22px !important;
-  border: none !important;
-  box-shadow: 0 4px 16px rgba(10, 132, 255, 0.25) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(10, 132, 255, 0.28) !important;
   font-size: 15.5px !important;
   line-height: 1.45 !important;
+  transform: translateZ(0);
 }
 
-/* Centered Apple Intelligence Hero Section */
+/* Hero & Orb */
 .jai-hero-wrap {
   display: flex !important;
   flex-direction: column !important;
@@ -3567,66 +3591,62 @@ header, nav {
   margin: 0 auto !important;
 }
 #jai-glass-orb {
-  width: 76px;
-  height: 76px;
-  border-radius: 24px;
+  width: 80px;
+  height: 80px;
+  border-radius: 26px;
   padding: 3px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.05));
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.06));
   box-shadow:
-    0 0 36px rgba(10, 132, 255, 0.22),
-    0 14px 32px rgba(0, 0, 0, 0.75),
-    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    0 0 42px rgba(10, 132, 255, 0.24),
+    0 16px 36px rgba(0, 0, 0, 0.8),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
   margin: 0 auto 18px auto;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  transform: translateZ(0);
+  transition: transform 0.25s var(--spring);
 }
 #jai-glass-orb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 21px;
+  border-radius: 23px;
   display: block;
 }
-#jai-glass-orb-fallback {
-  width: 100%;
-  height: 100%;
-  border-radius: 21px;
-  background: radial-gradient(circle at 30% 30%, #2C2C2E, #141416);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #FFFFFF;
-}
 
-/* Concentric 2x2 Apple Action Cards */
+/* 2x2 Quick Action Cards */
 #jai-hero-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
-  margin-top: 24px;
-  font-family: var(--apple-font);
+  margin-top: 22px;
+  font-family: var(--af);
 }
 .jai-hero-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  padding: 13px 14px;
-  border-radius: 18px;
-  border: 0.5px solid rgba(255, 255, 255, 0.11);
-  background: rgba(28, 28, 30, 0.78);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+  padding: 14px 15px;
+  border-radius: 20px;
+  border: 0.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  box-shadow: var(--glass-spec), 0 10px 24px rgba(0, 0, 0, 0.45);
   color: #F5F5F7;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s;
+  transform: translateZ(0);
+  transition: transform 0.16s var(--tap), background-color 0.16s ease !important;
+  will-change: transform;
 }
 .jai-hero-card:active {
-  transform: scale(0.96);
-  background: rgba(44, 44, 46, 0.92);
+  transform: scale(0.955) !important;
+  background: rgba(44, 44, 50, 0.92);
 }
 .jai-hero-title {
   font-size: 13.5px;
@@ -3639,21 +3659,22 @@ header, nav {
   line-height: 1.32;
 }
 
-/* Frosted Liquid Glass Slash Command Popover */
+/* Slash Command Popover */
 #jai-slash-menu {
   display: none;
   position: fixed;
   z-index: 9995;
-  background: rgba(28, 28, 30, 0.88);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 20px 50px rgba(0, 0, 0, 0.85);
-  border-radius: 18px;
+  background: var(--glass-elev);
+  backdrop-filter: blur(34px) saturate(200%);
+  -webkit-backdrop-filter: blur(34px) saturate(200%);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--glass-spec), 0 22px 56px rgba(0, 0, 0, 0.88);
+  border-radius: 20px;
   padding: 6px;
-  font-family: var(--apple-font);
+  font-family: var(--af);
   max-height: 270px;
   overflow-y: auto;
+  transform: translateZ(0);
 }
 .jai-slash-item {
   display: flex;
@@ -3663,38 +3684,35 @@ header, nav {
   width: 100%;
   padding: 9px 12px;
   border: none;
-  border-radius: 12px;
+  border-radius: 13px;
   background: transparent;
   color: #F5F5F7;
   font-size: 13px;
   text-align: left;
   cursor: pointer;
+  transition: transform 0.12s var(--tap), background-color 0.12s ease;
 }
-.jai-slash-item:hover, .jai-slash-item:active {
-  background: rgba(255, 255, 255, 0.1);
+.jai-slash-item:active {
+  transform: scale(0.98);
+  background: rgba(255, 255, 255, 0.12);
 }
-.jai-slash-cmd {
-  font-weight: 600;
-  color: #FFFFFF;
-}
-.jai-slash-desc {
-  font-size: 11.5px;
-  color: #98989D;
-}
+.jai-slash-cmd { font-weight: 600; color: #FFFFFF; }
+.jai-slash-desc { font-size: 11.5px; color: #98989D; }
 
-/* iOS Sheet */
+/* Sheet Backdrop & Liquid Glass Sheet */
 #jai-sheet-backdrop {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   z-index: 10000;
   align-items: flex-end;
   justify-content: center;
   padding: 10px;
-  font-family: var(--apple-font);
+  font-family: var(--af);
+  transform: translateZ(0);
 }
 @media (min-width: 640px) {
   #jai-sheet-backdrop {
@@ -3708,20 +3726,21 @@ header, nav {
   max-height: 88vh;
   display: flex;
   flex-direction: column;
-  background: rgba(24, 24, 26, 0.92);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 30px 80px rgba(0, 0, 0, 0.9);
-  border-radius: 28px;
+  background: rgba(22, 22, 26, 0.88);
+  backdrop-filter: blur(38px) saturate(200%);
+  -webkit-backdrop-filter: blur(38px) saturate(200%);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--glass-spec), 0 32px 84px rgba(0, 0, 0, 0.92);
+  border-radius: 30px;
   padding: 12px 18px 22px 18px;
   color: #F5F5F7;
+  transform: translateZ(0);
 }
 .jai-grabber {
   width: 36px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.26);
   margin: 0 auto 12px auto;
 }
 .jai-sheet-head {
@@ -3735,31 +3754,30 @@ header, nav {
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 13px;
+  border-radius: 14px;
   background: rgba(118, 118, 128, 0.24);
   overflow-x: auto;
   scrollbar-width: none;
   margin-bottom: 14px;
 }
-.jai-seg::-webkit-scrollbar {
-  display: none;
-}
+.jai-seg::-webkit-scrollbar { display: none; }
 .jai-tab {
   flex: 1 0 auto;
   padding: 6px 12px;
-  border-radius: 10px;
+  border-radius: 11px;
   border: none;
   background: transparent;
   color: #98989D;
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.16s, color 0.16s;
+  transition: transform 0.14s var(--tap), background-color 0.16s ease, color 0.16s ease;
 }
+.jai-tab:active { transform: scale(0.95); }
 .jai-tab.active {
-  background: rgba(99, 99, 102, 0.5);
+  background: rgba(110, 110, 118, 0.52);
   color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .jai-dock-label {
   font-size: 11.5px;
@@ -3770,9 +3788,10 @@ header, nav {
   padding: 0 6px;
 }
 .jai-group {
-  background: rgba(44, 44, 46, 0.55);
-  border-radius: 18px;
+  background: rgba(44, 44, 48, 0.52);
+  border-radius: 20px;
   border: 0.5px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
   overflow: hidden;
 }
 .jai-group-row {
@@ -3782,25 +3801,23 @@ header, nav {
   gap: 12px;
   padding: 13px 15px;
   border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.14s ease;
 }
-.jai-group-row:last-child {
-  border-bottom: none;
-}
+.jai-group-row:last-child { border-bottom: none; }
 .jai-in, .jai-ta {
   width: 100%;
-  background: rgba(44, 44, 46, 0.62);
+  background: rgba(44, 44, 48, 0.62);
   color: #F5F5F7;
-  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border: 0.5px solid rgba(255, 255, 255, 0.13);
   border-radius: 14px;
   padding: 11px 14px;
   font-size: 14px;
   box-sizing: border-box;
   outline: none;
   font-family: inherit;
+  transition: border-color 0.15s ease;
 }
-.jai-in:focus, .jai-ta:focus {
-  border-color: var(--apple-blue);
-}
+.jai-in:focus, .jai-ta:focus { border-color: var(--ab); }
 .jai-btn {
   display: inline-flex;
   align-items: center;
@@ -3808,25 +3825,22 @@ header, nav {
   gap: 6px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: none;
-  background: var(--apple-blue);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  background: var(--ab);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.12s;
+  transform: translateZ(0);
+  transition: transform 0.14s var(--tap), opacity 0.14s ease;
 }
-.jai-btn:active {
-  transform: scale(0.95);
-}
+.jai-btn:active { transform: scale(0.94); }
 .jai-btn.ghost {
   background: rgba(118, 118, 128, 0.28);
   color: #F5F5F7;
+  border-color: rgba(255, 255, 255, 0.08);
 }
-.jai-btn.sm {
-  padding: 5px 12px;
-  font-size: 12px;
-}
+.jai-btn.sm { padding: 5px 12px; font-size: 12px; }
 .jai-switch {
   position: relative;
   width: 46px;
@@ -3836,7 +3850,7 @@ header, nav {
   background: rgba(120, 120, 128, 0.36);
   cursor: pointer;
   flex: 0 0 auto;
-  transition: background 0.22s;
+  transition: background-color 0.2s ease;
 }
 .jai-switch::after {
   content: "";
@@ -3847,17 +3861,15 @@ header, nav {
   height: 23px;
   border-radius: 50%;
   background: #FFFFFF;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
-  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.22s var(--spring);
+  will-change: transform;
 }
-.jai-switch.on {
-  background: var(--apple-green);
-}
-.jai-switch.on::after {
-  transform: translateX(19px);
-}
+.jai-switch.on { background: var(--ag); }
+.jai-switch.on::after { transform: translate3d(19px, 0, 0); }
 .jai-hl {
-  outline: 2px solid var(--apple-blue) !important;
+  outline: 2px solid var(--ab) !important;
   outline-offset: 3px;
   border-radius: 14px;
 }
@@ -3867,7 +3879,10 @@ header, nav {
   <div class="jai-sheet">
     <div class="jai-grabber"></div>
     <div class="jai-sheet-head">
-      <strong style="font-size:17px;font-weight:600;letter-spacing:-0.015em;">Intelligence &amp; Persona</strong>
+      <div>
+        <strong style="font-size:17px;font-weight:600;letter-spacing:-0.015em;">Intelligence &amp; Persona</strong>
+        <div id="jai-sheet-sub" style="font-size:11.5px;color:#8E8E93;margin-top:1px;">Balanced · Natural</div>
+      </div>
       <button type="button" id="jai-sheet-close" class="jai-btn ghost sm">Done</button>
     </div>
     <div class="jai-seg" id="jai-tabs">
@@ -3883,6 +3898,9 @@ header, nav {
 </div>
 <script>
 (function () {
+  if (window.__jaiPro120Bound) return;
+  window.__jaiPro120Bound = true;
+
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.getRegistrations().then(function (r) {
       r.forEach(function (x) { x.unregister(); });
@@ -3901,6 +3919,7 @@ header, nav {
     lore: localStorage.getItem("jai_s_lore") || "Natural",
     autoSpeak: localStorage.getItem("jai_s_autospeak") === "1",
     web: localStorage.getItem("jai_s_web") === "1",
+    compactCtx: localStorage.getItem("jai_s_compact") === "1",
     customSys: localStorage.getItem("jai_s_customsys") || "",
     mems: JSON.parse(localStorage.getItem("jai_s_mems") || "[]"),
     prompts: JSON.parse(localStorage.getItem("jai_s_prompts") || JSON.stringify(DEFAULT_PROMPTS)),
@@ -3918,6 +3937,8 @@ header, nav {
   function updatePill() {
     var lbl = document.getElementById("jai-mode-label");
     if (lbl) lbl.textContent = S.mode;
+    var sub = document.getElementById("jai-sheet-sub");
+    if (sub) sub.textContent = S.mode + " · " + S.lore + (S.autoSpeak ? " · Voice Auto" : "");
   }
 
   function saveS() {
@@ -3925,6 +3946,7 @@ header, nav {
     localStorage.setItem("jai_s_lore", S.lore);
     localStorage.setItem("jai_s_autospeak", S.autoSpeak ? "1" : "0");
     localStorage.setItem("jai_s_web", S.web ? "1" : "0");
+    localStorage.setItem("jai_s_compact", S.compactCtx ? "1" : "0");
     localStorage.setItem("jai_s_customsys", S.customSys);
     localStorage.setItem("jai_s_mems", JSON.stringify(S.mems));
     localStorage.setItem("jai_s_prompts", JSON.stringify(S.prompts));
@@ -3954,6 +3976,7 @@ header, nav {
     var lObj = LORE_LEVELS.find(function (x) { return x.id === S.lore; });
     if (pObj && pObj.sys) parts.push(pObj.sys);
     if (lObj && lObj.sys) parts.push(lObj.sys);
+    if (S.compactCtx) parts.push("Keep responses tight, structured, and token-efficient.");
     if (S.web) parts.push("Prioritize current specifications, up-to-date facts, and careful verification.");
     if (S.customSys.trim()) parts.push("User Directive: " + S.customSys.trim());
     if (S.mems.length) parts.push("Persistent Memory: " + S.mems.join(" | "));
@@ -3975,6 +3998,10 @@ header, nav {
             p.systemPrompt = p.systemPrompt ? p.systemPrompt + "\n\n" + dir : dir;
             injected = true;
           } else if (Array.isArray(p.messages)) {
+            if (S.compactCtx && p.messages.length > 14) {
+              var sys0 = p.messages[0] && p.messages[0].role === "system" ? [p.messages[0]] : [];
+              p.messages = sys0.concat(p.messages.slice(-12));
+            }
             var sysMsg = p.messages.find(function (m) { return m && m.role === "system"; });
             if (sysMsg && typeof sysMsg.content === "string") {
               sysMsg.content = sysMsg.content + "\n\n" + dir;
@@ -4047,6 +4074,7 @@ header, nav {
   var curTab = "modes";
   function openSheet(tab) {
     curTab = tab || curTab;
+    updatePill();
     document.getElementById("jai-sheet-backdrop").style.display = "flex";
     renderTab(curTab);
   }
@@ -4075,6 +4103,10 @@ header, nav {
         '</div>' +
         '<div class="jai-group">' +
         '<div class="jai-group-row">' +
+        '<div><div style="font-size:14px;font-weight:500;">Low-Latency Context Window</div>' +
+        '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">Trim older turns automatically for faster &amp; tighter replies</div></div>' +
+        '<button type="button" id="jai-cmp-tog" class="jai-switch' + (S.compactCtx ? " on" : "") + '" aria-label="Compact Context"></button></div>' +
+        '<div class="jai-group-row">' +
         '<div><div style="font-size:14px;font-weight:500;">Web-Grounded Precision</div>' +
         '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">Prioritize current specifications and factual verification</div></div>' +
         '<button type="button" id="jai-web-tog" class="jai-switch' + (S.web ? " on" : "") + '" aria-label="Web Grounding"></button></div></div>';
@@ -4082,6 +4114,7 @@ header, nav {
       v.querySelectorAll("[data-mode]").forEach(function (b) {
         b.onclick = function () { S.mode = b.dataset.mode; saveS(); renderTab("modes"); };
       });
+      v.querySelector("#jai-cmp-tog").onclick = function () { S.compactCtx = !S.compactCtx; saveS(); renderTab("modes"); };
       v.querySelector("#jai-web-tog").onclick = function () { S.web = !S.web; saveS(); renderTab("modes"); };
 
     } else if (tab === "persona") {
@@ -4102,7 +4135,7 @@ header, nav {
         '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">Automatically play character voice on new responses</div></div>' +
         '<button type="button" id="jai-as-tog" class="jai-switch' + (S.autoSpeak ? " on" : "") + '" aria-label="Auto-Speak"></button></div></div>' +
         '<div><div class="jai-dock-label" style="margin-bottom:6px;">Custom Character &amp; System Directive</div>' +
-        '<textarea id="jai-csys" class="jai-ta" rows="3" placeholder="e.g., Address me as Commander, keep answers concise, or set custom lore...">' + esc(S.customSys) + '</textarea></div>';
+        '<textarea id="jai-csys" class="jai-ta" rows="3" placeholder="e.g., Address me concisely, keep answers crisp, or set custom lore...">' + esc(S.customSys) + '</textarea></div>';
 
       v.querySelectorAll("[data-lore]").forEach(function (b) {
         b.onclick = function () { S.lore = b.dataset.lore; saveS(); renderTab("persona"); };
@@ -4116,7 +4149,7 @@ header, nav {
         '<span class="jai-dock-label">Code &amp; Markdown Workspace</span>' +
         '<span id="jcv-stat" style="font-size:11.5px;color:#8E8E93;">0 chars</span></div>' +
         '<textarea id="jcv-ta" class="jai-ta" rows="10" placeholder="Draft code, HTML/JS, or structured prompts here..."></textarea>' +
-        '<iframe id="jcv-prev" style="display:none;width:100%;height:220px;border-radius:14px;border:0.5px solid rgba(255,255,255,0.14);background:#ffffff;"></iframe>' +
+        '<iframe id="jcv-prev" style="display:none;width:100%;height:220px;border-radius:16px;border:0.5px solid rgba(255,255,255,0.14);background:#ffffff;"></iframe>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
         '<button type="button" id="jcv-send" class="jai-btn">Insert into Chat</button>' +
         '<button type="button" id="jcv-run" class="jai-btn ghost">Live Preview</button>' +
@@ -4156,7 +4189,7 @@ header, nav {
 
     } else if (tab === "prompts") {
       v.innerHTML =
-        '<div id="jp-fill-box" style="display:none;background:rgba(44,44,46,0.72);padding:13px;border-radius:16px;border:0.5px solid rgba(255,255,255,0.14);"></div>' +
+        '<div id="jp-fill-box" style="display:none;background:rgba(44,44,48,0.72);padding:13px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.14);"></div>' +
         '<div class="jai-group">' +
         S.prompts.map(function (p, i) {
           return '<div class="jai-group-row" style="align-items:flex-start;">' +
@@ -4167,7 +4200,7 @@ header, nav {
             '<button type="button" data-del="' + i + '" class="jai-btn ghost sm">Delete</button></div></div>';
         }).join("") +
         '</div>' +
-        '<details style="background:rgba(44,44,46,0.55);padding:12px 14px;border-radius:16px;border:0.5px solid rgba(255,255,255,0.09);">' +
+        '<details style="background:rgba(44,44,48,0.55);padding:12px 14px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.09);">' +
         '<summary style="cursor:pointer;font-size:13.5px;font-weight:500;">+ New Prompt Template</summary>' +
         '<input id="jp-nt" class="jai-in" placeholder="Template name" style="margin-top:10px;" />' +
         '<textarea id="jp-nb" class="jai-ta" rows="3" placeholder="Prompt body (use [topic] or [code] for variables)" style="margin-top:8px;"></textarea>' +
@@ -4213,9 +4246,12 @@ header, nav {
 
     } else if (tab === "memory") {
       v.innerHTML =
-        '<div style="font-size:12.5px;color:#8E8E93;">Saved context and preferences applied silently across conversations.</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">' +
+        '<span class="jai-dock-label">Persistent Memory Vault</span>' +
+        (S.mems.length ? '<button type="button" id="jm-clear" class="jai-btn ghost sm">Clear All</button>' : '') +
+        '</div>' +
         '<div style="display:flex;gap:8px;">' +
-        '<input id="jm-in" class="jai-in" placeholder="Add memory (e.g., Call me Reema / Studying Pharmacy)..." style="flex:1;" />' +
+        '<input id="jm-in" class="jai-in" placeholder="Save preference or fact..." style="flex:1;" />' +
         '<button type="button" id="jm-add" class="jai-btn">Add</button></div>' +
         (S.mems.length
           ? '<div class="jai-group">' +
@@ -4225,7 +4261,7 @@ header, nav {
                 '<button type="button" data-dm="' + i + '" class="jai-btn ghost sm">Remove</button></div>';
             }).join("") +
             '</div>'
-          : '<div style="font-size:12.5px;color:#636366;padding:8px 2px;">No saved memories yet.</div>');
+          : '<div style="font-size:12.5px;color:#636366;padding:8px 2px;">No saved memories yet. Type /remember fact in chat or add above.</div>');
 
       v.querySelector("#jm-add").onclick = function () {
         var val = v.querySelector("#jm-in").value.trim();
@@ -4234,6 +4270,8 @@ header, nav {
         saveS();
         renderTab("memory");
       };
+      var clrBtn = v.querySelector("#jm-clear");
+      if (clrBtn) clrBtn.onclick = function () { S.mems = []; saveS(); renderTab("memory"); };
       v.querySelectorAll("[data-dm]").forEach(function (b) {
         b.onclick = function () { S.mems.splice(Number(b.dataset.dm), 1); saveS(); renderTab("memory"); };
       });
@@ -4320,7 +4358,6 @@ header, nav {
     { cmd: "/voice", desc: "Toggle Auto-Speak character voice", fn: function () { S.autoSpeak = !S.autoSpeak; saveS(); openSheet("persona"); } }
   ];
 
-  // Restyle all existing menus, dropdowns, sidebars, and settings panels in Apple Liquid Glass style (skipping Google Sign-In)
   function polishMenusAndSettings() {
     document.querySelectorAll("div, section, aside, ul").forEach(function (el) {
       if (el.id === "jai-sheet-backdrop" || el.id === "jai-slash-menu" || el.closest("#jai-sheet-backdrop,#jai-slash-menu") || isAuthUi(el)) return;
@@ -4489,6 +4526,7 @@ header, nav {
       }
     }
 
+    updatePill();
     polishMenusAndSettings();
     polishComposer();
     upgradeHomeHero();
@@ -4553,16 +4591,21 @@ header, nav {
     }
   }
 
-  var tmr = null;
-  function runWire() { tmr = null; try { wire(); } catch (e) {} }
-  function sched() { if (!tmr) tmr = setTimeout(runWire, 180); }
+  var rafId = null;
+  function sched() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(function () {
+      rafId = null;
+      try { wire(); } catch (e) {}
+    });
+  }
 
-  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", runWire);
-  else runWire();
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", sched);
+  else sched();
   new MutationObserver(sched).observe(document.documentElement, { childList: true, subtree: true });
 })();
 
 </script>
-<!-- /JARVIS_APPLE_MENUS_SETTINGS_V12 -->
+<!-- /JARVIS_APPLE_PRO_120FPS -->
 </body>
 </html>
