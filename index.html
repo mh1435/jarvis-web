@@ -3389,158 +3389,280 @@
   
   </script>
 
-
-<!-- JARVIS_APPLE_PRO_120FPS -->
-<style id="jai-apple-pro-css">
+<!-- JARVIS_IOS26_NATIVE -->
+<style id="jai-ios26-css">
 :root {
-  --af: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-  --ab: #0A84FF;
-  --ag: #30D158;
-  --ao: #FF9F0A;
-  --glass-bg: rgba(24, 24, 27, 0.76);
-  --glass-elev: rgba(34, 34, 38, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-spec: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), inset 0 -0.5px 0 rgba(0, 0, 0, 0.45);
-  --spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --tap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --ios-bg: #000000;
+  --ios-card: rgba(28, 28, 30, 0.82);
+  --ios-card-solid: #1C1C1E;
+  --ios-elevated: rgba(44, 44, 46, 0.78);
+  --ios-sep: rgba(84, 84, 88, 0.42);
+  --ios-border: rgba(255, 255, 255, 0.13);
+  --ios-spec: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+  --ios-blue: #0A84FF;
+  --ios-green: #30D158;
+  --ios-indigo: #5E5CE6;
+  --ios-orange: #FF9F0A;
+  --ios-pink: #FF375F;
+  --ios-label: #FFFFFF;
+  --ios-secondary: rgba(235, 235, 245, 0.6);
+  --ios-tertiary: rgba(235, 235, 245, 0.3);
+  --ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html, body {
-  background: #000000 !important;
-  color: #F5F5F7;
-  font-family: var(--af) !important;
+  background: var(--ios-bg) !important;
+  color: var(--ios-label) !important;
+  font-family: var(--ios-font) !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  letter-spacing: -0.014em;
+  letter-spacing: -0.015em;
   text-rendering: optimizeLegibility;
 }
 
-/* Compositor-locked smooth scrolling & GPU promotion */
-main, [role="main"], #jai-tab-view, .jai-sheet, #jai-slash-menu, .jai-apple-sidebar {
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
-
-/* Top bar liquid glass */
+/* iOS Translucent Navigation Bar */
 header, nav {
-  background: rgba(8, 8, 10, 0.72) !important;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.04) !important;
-  transform: translateZ(0);
+  background: rgba(10, 10, 12, 0.72) !important;
+  backdrop-filter: saturate(180%) blur(28px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(28px) !important;
+  border-bottom: 0.5px solid var(--ios-sep) !important;
 }
 
-/* Floating popovers & dropdowns (model menu, + menu, etc.) */
-.jai-apple-popover {
-  background: var(--glass-elev) !important;
-  backdrop-filter: blur(34px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(34px) saturate(200%) !important;
-  border: 0.5px solid var(--glass-border) !important;
-  box-shadow: var(--glass-spec), 0 24px 64px rgba(0, 0, 0, 0.88) !important;
-  border-radius: 22px !important;
-  color: #F5F5F7 !important;
-  transform: translateZ(0);
-  will-change: transform, opacity;
+/* Top Bar Buttons -> Apple Circular & Capsule Glass */
+header button, nav button {
+  font-family: var(--ios-font) !important;
+  border-radius: 999px !important;
+  transition: transform 0.18s var(--ios-spring), background-color 0.15s ease !important;
 }
-.jai-apple-popover button,
-.jai-apple-popover [role="menuitem"],
-.jai-apple-popover [role="option"] {
-  border-radius: 14px !important;
-  font-family: var(--af) !important;
-  transition: transform 0.14s var(--tap), background-color 0.14s ease !important;
-  will-change: transform;
-}
-.jai-apple-popover button:active,
-.jai-apple-popover [role="menuitem"]:active,
-.jai-apple-popover [role="option"]:active {
-  transform: scale(0.975) !important;
-  background: rgba(255, 255, 255, 0.12) !important;
+header button:active, nav button:active {
+  transform: scale(0.93) !important;
 }
 
-/* Sidebar glass */
-.jai-apple-sidebar {
-  background: rgba(16, 16, 19, 0.88) !important;
-  backdrop-filter: blur(36px) saturate(195%) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(195%) !important;
-  border-right: 0.5px solid var(--glass-border) !important;
-  box-shadow: inset -0.5px 0 0 rgba(255, 255, 255, 0.06), 20px 0 60px rgba(0, 0, 0, 0.85) !important;
-  color: #F5F5F7 !important;
-  transform: translateZ(0);
-}
-.jai-apple-sidebar button,
-.jai-apple-sidebar a {
-  border-radius: 14px !important;
-  font-family: var(--af) !important;
-  transition: transform 0.14s var(--tap), background-color 0.14s ease !important;
-}
-.jai-apple-sidebar button:active,
-.jai-apple-sidebar a:active {
-  transform: scale(0.98) !important;
-}
-
-/* Grouped iOS Settings surface polish */
-.jai-apple-settings-panel {
-  background: rgba(14, 14, 17, 0.92) !important;
-  backdrop-filter: blur(36px) saturate(195%) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(195%) !important;
-  color: #F5F5F7 !important;
-}
-.jai-apple-settings-panel input,
-.jai-apple-settings-panel select,
-.jai-apple-settings-panel textarea {
-  background: rgba(44, 44, 48, 0.68) !important;
-  border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 13px !important;
-  color: #FFFFFF !important;
-  font-family: var(--af) !important;
-}
-
-/* Top Mode Pill */
+/* Top-Right iOS Mode Capsule */
 #jai-mode-pill {
   display: inline-flex !important;
   align-items: center;
   gap: 7px;
-  height: 36px;
-  padding: 0 14px;
+  height: 34px;
+  padding: 0 13px;
   border-radius: 999px;
-  border: 0.5px solid var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  box-shadow: var(--glass-spec), 0 8px 24px rgba(0, 0, 0, 0.55);
+  border: 0.5px solid var(--ios-border);
+  background: rgba(36, 36, 40, 0.78);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--ios-spec), 0 4px 16px rgba(0, 0, 0, 0.45);
   color: #FFFFFF;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   cursor: pointer;
   flex: 0 0 auto;
-  font-family: var(--af);
-  transform: translateZ(0);
-  transition: transform 0.16s var(--tap), background-color 0.16s ease !important;
-  will-change: transform;
+  font-family: var(--ios-font);
+  transition: transform 0.18s var(--ios-spring), background-color 0.15s ease !important;
 }
 #jai-mode-pill:active {
-  transform: scale(0.94) !important;
-  background: rgba(48, 48, 54, 0.92);
+  transform: scale(0.93) !important;
+  background: rgba(58, 58, 62, 0.9);
 }
 #jai-mode-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--ag);
-  box-shadow: 0 0 10px rgba(48, 209, 88, 0.8);
+  background: var(--ios-green);
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.85);
 }
 
-/* Composer shell */
+/* IMPORTANT: Never override transform on native sliding sidebar so it never gets stuck */
+.jai-apple-sidebar {
+  background: rgba(20, 20, 23, 0.88) !important;
+  backdrop-filter: saturate(190%) blur(36px) !important;
+  -webkit-backdrop-filter: saturate(190%) blur(36px) !important;
+  border-right: 0.5px solid var(--ios-sep) !important;
+  box-shadow: 24px 0 64px rgba(0, 0, 0, 0.85) !important;
+  color: #FFFFFF !important;
+  transition: transform 0.34s var(--ios-spring) !important;
+}
+.jai-apple-sidebar button,
+.jai-apple-sidebar a {
+  border-radius: 12px !important;
+  font-family: var(--ios-font) !important;
+}
+
+/* iOS Context Menus & Popovers */
+.jai-apple-popover {
+  background: rgba(30, 30, 34, 0.84) !important;
+  backdrop-filter: saturate(200%) blur(36px) !important;
+  -webkit-backdrop-filter: saturate(200%) blur(36px) !important;
+  border: 0.5px solid var(--ios-border) !important;
+  box-shadow: var(--ios-spec), 0 24px 60px rgba(0, 0, 0, 0.85) !important;
+  border-radius: 20px !important;
+  color: #FFFFFF !important;
+}
+.jai-apple-popover button,
+.jai-apple-popover [role="menuitem"],
+.jai-apple-popover [role="option"] {
+  border-radius: 12px !important;
+  font-family: var(--ios-font) !important;
+  transition: transform 0.14s var(--ios-spring), background-color 0.12s ease !important;
+}
+.jai-apple-popover button:active,
+.jai-apple-popover [role="menuitem"]:active,
+.jai-apple-popover [role="option"]:active {
+  transform: scale(0.97) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* iOS Grouped Settings Screen */
+.jai-apple-settings-panel {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  font-family: var(--ios-font) !important;
+}
+.jai-apple-settings-panel input,
+.jai-apple-settings-panel select,
+.jai-apple-settings-panel textarea {
+  background: rgba(44, 44, 46, 0.8) !important;
+  border: 0.5px solid var(--ios-border) !important;
+  border-radius: 12px !important;
+  color: #FFFFFF !important;
+  font-family: var(--ios-font) !important;
+}
+
+/* iOS Hero Experience */
+.jai-hero-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 0 auto !important;
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+}
+#jai-glass-orb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 26px;
+  padding: 2.5px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.45), rgba(10, 132, 255, 0.35) 50%, rgba(255, 255, 255, 0.08));
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.75),
+    0 0 40px rgba(10, 132, 255, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  margin: 0 auto 16px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.28s var(--ios-spring);
+}
+#jai-glass-orb:active {
+  transform: scale(0.94);
+}
+#jai-glass-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 23.5px;
+  display: block;
+}
+#jai-glass-orb-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 23.5px;
+  background: radial-gradient(circle at 30% 25%, #2C2C2E, #121214);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+/* iOS Status Pill below Subtitle */
+#jai-ios-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(28, 28, 30, 0.75);
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+  color: var(--ios-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.16s var(--ios-spring);
+}
+#jai-ios-status-pill:active {
+  transform: scale(0.95);
+}
+
+/* iOS 2x2 Action Widgets */
+#jai-hero-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 20px;
+  font-family: var(--ios-font);
+}
+.jai-hero-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 13px 14px;
+  border-radius: 20px;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  background: rgba(28, 28, 30, 0.72);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--ios-spec), 0 8px 20px rgba(0, 0, 0, 0.4);
+  color: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s var(--ios-spring), background-color 0.15s ease !important;
+}
+.jai-hero-card:active {
+  transform: scale(0.95) !important;
+  background: rgba(44, 44, 48, 0.92);
+}
+.jai-card-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 2px;
+}
+.jai-hero-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
+}
+.jai-hero-sub {
+  font-size: 11.5px;
+  color: var(--ios-secondary);
+  line-height: 1.3;
+}
+
+/* iOS Floating Glass Input Bar */
 .jai-composer-shell {
   border-radius: 28px !important;
-  background: rgba(26, 26, 30, 0.84) !important;
-  backdrop-filter: blur(30px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
-  border: 0.5px solid var(--glass-border) !important;
-  box-shadow: var(--glass-spec), 0 16px 40px rgba(0, 0, 0, 0.75) !important;
-  padding: 10px 12px !important;
-  transform: translateZ(0);
+  background: rgba(28, 28, 30, 0.82) !important;
+  backdrop-filter: saturate(190%) blur(32px) !important;
+  -webkit-backdrop-filter: saturate(190%) blur(32px) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: var(--ios-spec), 0 12px 36px rgba(0, 0, 0, 0.7) !important;
+  padding: 9px 11px !important;
 }
 .jai-composer-shell * {
   box-shadow: none !important;
@@ -3553,6 +3675,7 @@ header, nav {
   outline: none !important;
   border-radius: 0 !important;
   font-size: 16px !important;
+  letter-spacing: -0.015em !important;
   color: #FFFFFF !important;
 }
 .jai-composer-shell > div {
@@ -3564,117 +3687,36 @@ header, nav {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  color: #636366 !important;
+  color: var(--ios-tertiary) !important;
   font-size: 11px !important;
 }
 
-/* User chat bubble */
+/* iMessage Bubbles */
 [data-role="user"], [class*="user-msg"], [class*="userMessage"], .message.user {
-  background: linear-gradient(180deg, #1E90FF 0%, #007AFF 100%) !important;
+  background: linear-gradient(180deg, #1E90FF 0%, #0A84FF 100%) !important;
   color: #FFFFFF !important;
-  border-radius: 22px 22px 6px 22px !important;
+  border-radius: 20px 20px 5px 20px !important;
   border: 0.5px solid rgba(255, 255, 255, 0.22) !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(10, 132, 255, 0.28) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 6px 20px rgba(10, 132, 255, 0.25) !important;
   font-size: 15.5px !important;
-  line-height: 1.45 !important;
-  transform: translateZ(0);
+  line-height: 1.44 !important;
 }
 
-/* Hero & Orb */
-.jai-hero-wrap {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  text-align: center !important;
-  width: 100% !important;
-  max-width: 440px !important;
-  margin: 0 auto !important;
-}
-#jai-glass-orb {
-  width: 80px;
-  height: 80px;
-  border-radius: 26px;
-  padding: 3px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.06));
-  box-shadow:
-    0 0 42px rgba(10, 132, 255, 0.24),
-    0 16px 36px rgba(0, 0, 0, 0.8),
-    inset 0 1px 1px rgba(255, 255, 255, 0.45);
-  margin: 0 auto 18px auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  transform: translateZ(0);
-  transition: transform 0.25s var(--spring);
-}
-#jai-glass-orb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 23px;
-  display: block;
-}
-
-/* 2x2 Quick Action Cards */
-#jai-hero-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
-  margin-top: 22px;
-  font-family: var(--af);
-}
-.jai-hero-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 14px 15px;
-  border-radius: 20px;
-  border: 0.5px solid var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  box-shadow: var(--glass-spec), 0 10px 24px rgba(0, 0, 0, 0.45);
-  color: #F5F5F7;
-  text-align: left;
-  cursor: pointer;
-  transform: translateZ(0);
-  transition: transform 0.16s var(--tap), background-color 0.16s ease !important;
-  will-change: transform;
-}
-.jai-hero-card:active {
-  transform: scale(0.955) !important;
-  background: rgba(44, 44, 50, 0.92);
-}
-.jai-hero-title {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #FFFFFF;
-}
-.jai-hero-sub {
-  font-size: 11.5px;
-  color: #8E8E93;
-  line-height: 1.32;
-}
-
-/* Slash Command Popover */
+/* Slash Command Menu */
 #jai-slash-menu {
   display: none;
   position: fixed;
   z-index: 9995;
-  background: var(--glass-elev);
-  backdrop-filter: blur(34px) saturate(200%);
-  -webkit-backdrop-filter: blur(34px) saturate(200%);
-  border: 0.5px solid var(--glass-border);
-  box-shadow: var(--glass-spec), 0 22px 56px rgba(0, 0, 0, 0.88);
+  background: rgba(30, 30, 34, 0.86);
+  backdrop-filter: saturate(200%) blur(36px);
+  -webkit-backdrop-filter: saturate(200%) blur(36px);
+  border: 0.5px solid var(--ios-border);
+  box-shadow: var(--ios-spec), 0 20px 50px rgba(0, 0, 0, 0.85);
   border-radius: 20px;
   padding: 6px;
-  font-family: var(--af);
+  font-family: var(--ios-font);
   max-height: 270px;
   overflow-y: auto;
-  transform: translateZ(0);
 }
 .jai-slash-item {
   display: flex;
@@ -3682,37 +3724,36 @@ header, nav {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border: none;
   border-radius: 13px;
   background: transparent;
-  color: #F5F5F7;
-  font-size: 13px;
+  color: #FFFFFF;
+  font-size: 13.5px;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.12s var(--tap), background-color 0.12s ease;
+  transition: transform 0.14s var(--ios-spring), background-color 0.12s ease;
 }
 .jai-slash-item:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
   background: rgba(255, 255, 255, 0.12);
 }
 .jai-slash-cmd { font-weight: 600; color: #FFFFFF; }
-.jai-slash-desc { font-size: 11.5px; color: #98989D; }
+.jai-slash-desc { font-size: 12px; color: var(--ios-secondary); }
 
-/* Sheet Backdrop & Liquid Glass Sheet */
+/* iOS Bottom Sheet */
 #jai-sheet-backdrop {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.68);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   z-index: 10000;
   align-items: flex-end;
   justify-content: center;
-  padding: 10px;
-  font-family: var(--af);
-  transform: translateZ(0);
+  padding: 8px;
+  font-family: var(--ios-font);
 }
 @media (min-width: 640px) {
   #jai-sheet-backdrop {
@@ -3722,39 +3763,39 @@ header, nav {
 }
 .jai-sheet {
   width: 100%;
-  max-width: 600px;
-  max-height: 88vh;
+  max-width: 560px;
+  max-height: 86vh;
   display: flex;
   flex-direction: column;
-  background: rgba(22, 22, 26, 0.88);
-  backdrop-filter: blur(38px) saturate(200%);
-  -webkit-backdrop-filter: blur(38px) saturate(200%);
-  border: 0.5px solid var(--glass-border);
-  box-shadow: var(--glass-spec), 0 32px 84px rgba(0, 0, 0, 0.92);
-  border-radius: 30px;
-  padding: 12px 18px 22px 18px;
-  color: #F5F5F7;
-  transform: translateZ(0);
+  background: rgba(24, 24, 27, 0.88);
+  backdrop-filter: saturate(200%) blur(40px);
+  -webkit-backdrop-filter: saturate(200%) blur(40px);
+  border: 0.5px solid var(--ios-border);
+  box-shadow: var(--ios-spec), 0 30px 80px rgba(0, 0, 0, 0.92);
+  border-radius: 32px;
+  padding: 10px 16px 22px 16px;
+  color: #FFFFFF;
 }
 .jai-grabber {
   width: 36px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.26);
-  margin: 0 auto 12px auto;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 0 auto 10px auto;
+  cursor: pointer;
 }
 .jai-sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 12px;
+  padding: 2px 4px 12px 4px;
 }
 .jai-seg {
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 14px;
+  border-radius: 13px;
   background: rgba(118, 118, 128, 0.24);
   overflow-x: auto;
   scrollbar-width: none;
@@ -3764,34 +3805,33 @@ header, nav {
 .jai-tab {
   flex: 1 0 auto;
   padding: 6px 12px;
-  border-radius: 11px;
+  border-radius: 10px;
   border: none;
   background: transparent;
-  color: #98989D;
+  color: var(--ios-secondary);
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition: transform 0.14s var(--tap), background-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.14s var(--ios-spring), background-color 0.15s ease, color 0.15s ease;
 }
 .jai-tab:active { transform: scale(0.95); }
 .jai-tab.active {
-  background: rgba(110, 110, 118, 0.52);
+  background: rgba(99, 99, 102, 0.54);
   color: #FFFFFF;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 .jai-dock-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #8E8E93;
-  padding: 0 6px;
+  color: var(--ios-secondary);
+  padding: 0 12px;
 }
 .jai-group {
-  background: rgba(44, 44, 48, 0.52);
-  border-radius: 20px;
+  background: rgba(44, 44, 46, 0.56);
+  border-radius: 18px;
   border: 0.5px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
   overflow: hidden;
 }
 .jai-group-row {
@@ -3799,89 +3839,86 @@ header, nav {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 13px 15px;
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
-  transition: background-color 0.14s ease;
+  padding: 13px 16px;
+  border-bottom: 0.5px solid var(--ios-sep);
+  transition: background-color 0.12s ease;
 }
 .jai-group-row:last-child { border-bottom: none; }
+.jai-group-row:active { background: rgba(255, 255, 255, 0.06); }
 .jai-in, .jai-ta {
   width: 100%;
-  background: rgba(44, 44, 48, 0.62);
-  color: #F5F5F7;
-  border: 0.5px solid rgba(255, 255, 255, 0.13);
+  background: rgba(44, 44, 46, 0.65);
+  color: #FFFFFF;
+  border: 0.5px solid var(--ios-border);
   border-radius: 14px;
   padding: 11px 14px;
-  font-size: 14px;
+  font-size: 15px;
   box-sizing: border-box;
   outline: none;
   font-family: inherit;
-  transition: border-color 0.15s ease;
 }
-.jai-in:focus, .jai-ta:focus { border-color: var(--ab); }
+.jai-in:focus, .jai-ta:focus { border-color: var(--ios-blue); }
 .jai-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
+  padding: 7px 15px;
   border-radius: 999px;
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  background: var(--ab);
+  border: none;
+  background: var(--ios-blue);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transform: translateZ(0);
-  transition: transform 0.14s var(--tap), opacity 0.14s ease;
+  transition: transform 0.15s var(--ios-spring);
 }
-.jai-btn:active { transform: scale(0.94); }
+.jai-btn:active { transform: scale(0.93); }
 .jai-btn.ghost {
   background: rgba(118, 118, 128, 0.28);
-  color: #F5F5F7;
-  border-color: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
 }
-.jai-btn.sm { padding: 5px 12px; font-size: 12px; }
+.jai-btn.sm { padding: 5px 12px; font-size: 12.5px; }
 .jai-switch {
   position: relative;
-  width: 46px;
-  height: 27px;
+  width: 51px;
+  height: 31px;
   border-radius: 999px;
   border: none;
   background: rgba(120, 120, 128, 0.36);
   cursor: pointer;
   flex: 0 0 auto;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.22s ease;
 }
 .jai-switch::after {
   content: "";
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 23px;
-  height: 23px;
+  width: 27px;
+  height: 27px;
   border-radius: 50%;
   background: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   transform: translate3d(0, 0, 0);
-  transition: transform 0.22s var(--spring);
-  will-change: transform;
+  transition: transform 0.24s var(--ios-spring);
 }
-.jai-switch.on { background: var(--ag); }
-.jai-switch.on::after { transform: translate3d(19px, 0, 0); }
+.jai-switch.on { background: var(--ios-green); }
+.jai-switch.on::after { transform: translate3d(20px, 0, 0); }
 .jai-hl {
-  outline: 2px solid var(--ab) !important;
+  outline: 2px solid var(--ios-blue) !important;
   outline-offset: 3px;
   border-radius: 14px;
 }
 </style>
 <div id="jai-slash-menu"></div>
 <div id="jai-sheet-backdrop">
-  <div class="jai-sheet">
-    <div class="jai-grabber"></div>
+  <div class="jai-sheet" id="jai-sheet-card">
+    <div class="jai-grabber" id="jai-sheet-grabber" title="Close"></div>
     <div class="jai-sheet-head">
       <div>
-        <strong style="font-size:17px;font-weight:600;letter-spacing:-0.015em;">Intelligence &amp; Persona</strong>
-        <div id="jai-sheet-sub" style="font-size:11.5px;color:#8E8E93;margin-top:1px;">Balanced · Natural</div>
+        <strong style="font-size:18px;font-weight:700;letter-spacing:-0.02em;">Intelligence &amp; Persona</strong>
+        <div id="jai-sheet-sub" style="font-size:12px;color:rgba(235,235,245,0.6);margin-top:1px;">Balanced · Natural</div>
       </div>
       <button type="button" id="jai-sheet-close" class="jai-btn ghost sm">Done</button>
     </div>
@@ -3898,8 +3935,8 @@ header, nav {
 </div>
 <script>
 (function () {
-  if (window.__jaiPro120Bound) return;
-  window.__jaiPro120Bound = true;
+  if (window.__jaiIos26Bound) return;
+  window.__jaiIos26Bound = true;
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.getRegistrations().then(function (r) {
@@ -3939,6 +3976,8 @@ header, nav {
     if (lbl) lbl.textContent = S.mode;
     var sub = document.getElementById("jai-sheet-sub");
     if (sub) sub.textContent = S.mode + " · " + S.lore + (S.autoSpeak ? " · Voice Auto" : "");
+    var st = document.getElementById("jai-ios-status-text");
+    if (st) st.textContent = S.mode + " · " + S.lore + (S.mems.length ? " · " + S.mems.length + " memories" : "");
   }
 
   function saveS() {
@@ -4095,20 +4134,20 @@ header, nav {
         '<div class="jai-group">' +
         PROTOCOLS.map(function (m) {
           var on = S.mode === m.id;
-          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(255,255,255,0.08);color:inherit;text-align:left;cursor:pointer;">' +
-            '<div><div style="font-size:14px;font-weight:500;">' + esc(m.id) + '</div>' +
-            '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">' + esc(m.sub) + '</div></div>' +
-            '<span style="color:#0A84FF;font-size:16px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
+          return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(84,84,88,0.42);color:inherit;text-align:left;cursor:pointer;">' +
+            '<div><div style="font-size:15px;font-weight:500;">' + esc(m.id) + '</div>' +
+            '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">' + esc(m.sub) + '</div></div>' +
+            '<span style="color:#0A84FF;font-size:17px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
         }).join("") +
         '</div>' +
         '<div class="jai-group">' +
         '<div class="jai-group-row">' +
-        '<div><div style="font-size:14px;font-weight:500;">Low-Latency Context Window</div>' +
-        '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">Trim older turns automatically for faster &amp; tighter replies</div></div>' +
-        '<button type="button" id="jai-cmp-tog" class="jai-switch' + (S.compactCtx ? " on" : "") + '" aria-label="Compact Context"></button></div>' +
+        '<div><div style="font-size:15px;font-weight:500;">Fast Context Window</div>' +
+        '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">Keep recent turns crisp for lower latency</div></div>' +
+        '<button type="button" id="jai-cmp-tog" class="jai-switch' + (S.compactCtx ? " on" : "") + '" aria-label="Fast Context"></button></div>' +
         '<div class="jai-group-row">' +
-        '<div><div style="font-size:14px;font-weight:500;">Web-Grounded Precision</div>' +
-        '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">Prioritize current specifications and factual verification</div></div>' +
+        '<div><div style="font-size:15px;font-weight:500;">Web-Grounded Precision</div>' +
+        '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">Prioritize current specifications and verification</div></div>' +
         '<button type="button" id="jai-web-tog" class="jai-switch' + (S.web ? " on" : "") + '" aria-label="Web Grounding"></button></div></div>';
 
       v.querySelectorAll("[data-mode]").forEach(function (b) {
@@ -4123,16 +4162,16 @@ header, nav {
         '<div class="jai-group">' +
         LORE_LEVELS.map(function (l) {
           var on = S.lore === l.id;
-          return '<button type="button" data-lore="' + esc(l.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(255,255,255,0.08);color:inherit;text-align:left;cursor:pointer;">' +
-            '<div><div style="font-size:14px;font-weight:500;">' + esc(l.id) + '</div>' +
-            '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">' + esc(l.sub) + '</div></div>' +
-            '<span style="color:#0A84FF;font-size:16px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
+          return '<button type="button" data-lore="' + esc(l.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(84,84,88,0.42);color:inherit;text-align:left;cursor:pointer;">' +
+            '<div><div style="font-size:15px;font-weight:500;">' + esc(l.id) + '</div>' +
+            '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">' + esc(l.sub) + '</div></div>' +
+            '<span style="color:#0A84FF;font-size:17px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
         }).join("") +
         '</div>' +
         '<div class="jai-group">' +
         '<div class="jai-group-row">' +
-        '<div><div style="font-size:14px;font-weight:500;">Auto-Speak Replies</div>' +
-        '<div style="font-size:12px;color:#8E8E93;margin-top:2px;">Automatically play character voice on new responses</div></div>' +
+        '<div><div style="font-size:15px;font-weight:500;">Auto-Speak Replies</div>' +
+        '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">Play character voice automatically on new replies</div></div>' +
         '<button type="button" id="jai-as-tog" class="jai-switch' + (S.autoSpeak ? " on" : "") + '" aria-label="Auto-Speak"></button></div></div>' +
         '<div><div class="jai-dock-label" style="margin-bottom:6px;">Custom Character &amp; System Directive</div>' +
         '<textarea id="jai-csys" class="jai-ta" rows="3" placeholder="e.g., Address me concisely, keep answers crisp, or set custom lore...">' + esc(S.customSys) + '</textarea></div>';
@@ -4145,9 +4184,9 @@ header, nav {
 
     } else if (tab === "canvas") {
       v.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px;">' +
         '<span class="jai-dock-label">Code &amp; Markdown Workspace</span>' +
-        '<span id="jcv-stat" style="font-size:11.5px;color:#8E8E93;">0 chars</span></div>' +
+        '<span id="jcv-stat" style="font-size:12px;color:rgba(235,235,245,0.6);">0 chars</span></div>' +
         '<textarea id="jcv-ta" class="jai-ta" rows="10" placeholder="Draft code, HTML/JS, or structured prompts here..."></textarea>' +
         '<iframe id="jcv-prev" style="display:none;width:100%;height:220px;border-radius:16px;border:0.5px solid rgba(255,255,255,0.14);background:#ffffff;"></iframe>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
@@ -4189,19 +4228,19 @@ header, nav {
 
     } else if (tab === "prompts") {
       v.innerHTML =
-        '<div id="jp-fill-box" style="display:none;background:rgba(44,44,48,0.72);padding:13px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.14);"></div>' +
+        '<div id="jp-fill-box" style="display:none;background:rgba(44,44,46,0.75);padding:13px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.14);"></div>' +
         '<div class="jai-group">' +
         S.prompts.map(function (p, i) {
           return '<div class="jai-group-row" style="align-items:flex-start;">' +
-            '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;">' + esc(p.t) + '</div>' +
-            '<div style="font-size:12px;color:#8E8E93;margin-top:3px;white-space:pre-wrap;">' + esc(p.b) + '</div></div>' +
+            '<div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;">' + esc(p.t) + '</div>' +
+            '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:3px;white-space:pre-wrap;">' + esc(p.b) + '</div></div>' +
             '<div style="display:flex;gap:6px;flex:0 0 auto;">' +
             '<button type="button" data-use="' + i + '" class="jai-btn sm">Use</button>' +
             '<button type="button" data-del="' + i + '" class="jai-btn ghost sm">Delete</button></div></div>';
         }).join("") +
         '</div>' +
-        '<details style="background:rgba(44,44,48,0.55);padding:12px 14px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.09);">' +
-        '<summary style="cursor:pointer;font-size:13.5px;font-weight:500;">+ New Prompt Template</summary>' +
+        '<details style="background:rgba(44,44,46,0.56);padding:12px 15px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.09);">' +
+        '<summary style="cursor:pointer;font-size:14px;font-weight:500;">+ New Prompt Template</summary>' +
         '<input id="jp-nt" class="jai-in" placeholder="Template name" style="margin-top:10px;" />' +
         '<textarea id="jp-nb" class="jai-ta" rows="3" placeholder="Prompt body (use [topic] or [code] for variables)" style="margin-top:8px;"></textarea>' +
         '<button type="button" id="jp-save" class="jai-btn sm" style="margin-top:8px;">Save Template</button></details>';
@@ -4225,7 +4264,7 @@ header, nav {
           var fb = v.querySelector("#jp-fill-box");
           fb.style.display = "block";
           fb.innerHTML =
-            '<div style="font-size:13.5px;font-weight:600;margin-bottom:6px;">' + esc(p.t) + '</div>' +
+            '<div style="font-size:14px;font-weight:600;margin-bottom:6px;">' + esc(p.t) + '</div>' +
             tags.map(function (tg) {
               return '<input class="jai-in" data-tag="' + esc(tg) + '" placeholder="' + esc(tg.slice(1, -1)) + '" style="margin-top:6px;" />';
             }).join("") +
@@ -4246,7 +4285,7 @@ header, nav {
 
     } else if (tab === "memory") {
       v.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px;">' +
         '<span class="jai-dock-label">Persistent Memory Vault</span>' +
         (S.mems.length ? '<button type="button" id="jm-clear" class="jai-btn ghost sm">Clear All</button>' : '') +
         '</div>' +
@@ -4257,11 +4296,11 @@ header, nav {
           ? '<div class="jai-group">' +
             S.mems.map(function (m, i) {
               return '<div class="jai-group-row">' +
-                '<span style="font-size:13.5px;">' + esc(m) + '</span>' +
+                '<span style="font-size:14.5px;">' + esc(m) + '</span>' +
                 '<button type="button" data-dm="' + i + '" class="jai-btn ghost sm">Remove</button></div>';
             }).join("") +
             '</div>'
-          : '<div style="font-size:12.5px;color:#636366;padding:8px 2px;">No saved memories yet. Type /remember fact in chat or add above.</div>');
+          : '<div style="font-size:13px;color:rgba(235,235,245,0.45);padding:8px 4px;">No saved memories yet. Type /remember fact in chat or add above.</div>');
 
       v.querySelector("#jm-add").onclick = function () {
         var val = v.querySelector("#jm-in").value.trim();
@@ -4281,7 +4320,7 @@ header, nav {
       var chars = ms.reduce(function (a, b) { return a + b.text.length; }, 0);
       v.innerHTML =
         '<div class="jai-group"><div class="jai-group-row">' +
-        '<span style="font-size:12.5px;color:#8E8E93;">Current thread: <strong style="color:#F5F5F7;">' + ms.length + ' msgs</strong> (~' + Math.round(chars / 4) + ' tokens)</span>' +
+        '<span style="font-size:13px;color:rgba(235,235,245,0.6);">Current thread: <strong style="color:#FFFFFF;">' + ms.length + ' msgs</strong> (~' + Math.round(chars / 4) + ' tokens)</span>' +
         '<div style="display:flex;gap:6px;">' +
         '<button type="button" id="jb-save" class="jai-btn sm">Bookmark</button>' +
         '<button type="button" id="je-md" class="jai-btn ghost sm">Export .md</button></div></div></div>' +
@@ -4291,8 +4330,8 @@ header, nav {
           ? '<div class="jai-dock-label" style="margin-top:4px;">Bookmarked Threads</div><div class="jai-group">' +
             S.bookmarks.map(function (bm, i) {
               return '<details class="jai-group-row" style="display:block;">' +
-                '<summary style="cursor:pointer;font-size:13.5px;font-weight:500;">' + esc(bm.title) + ' <span style="color:#8E8E93;font-weight:400;">(' + esc(bm.date) + ')</span></summary>' +
-                '<div style="margin-top:8px;font-size:12px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">' +
+                '<summary style="cursor:pointer;font-size:14px;font-weight:500;">' + esc(bm.title) + ' <span style="color:rgba(235,235,245,0.5);font-weight:400;">(' + esc(bm.date) + ')</span></summary>' +
+                '<div style="margin-top:8px;font-size:12.5px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">' +
                 bm.msgs.map(function (m) {
                   return '<div><strong style="color:#ffffff;">' + esc(m.role.toUpperCase()) + ':</strong> <span style="color:#d1d1d6;white-space:pre-wrap;">' + esc(m.text) + '</span></div>';
                 }).join("") +
@@ -4332,9 +4371,9 @@ header, nav {
           ? '<div class="jai-group">' + hits.map(function (h, idx) {
               return '<div data-hit="' + idx + '" class="jai-group-row" style="display:block;cursor:pointer;">' +
                 '<strong style="color:#ffffff;font-size:11.5px;">' + esc(h.role.toUpperCase()) + '</strong>' +
-                '<div style="color:#8E8E93;font-size:12.5px;margin-top:2px;">' + esc(h.text.slice(0, 140)) + '...</div></div>';
+                '<div style="color:rgba(235,235,245,0.6);font-size:13px;margin-top:2px;">' + esc(h.text.slice(0, 140)) + '...</div></div>';
             }).join("") + '</div>'
-          : '<div style="font-size:12.5px;color:#636366;">No matching messages.</div>';
+          : '<div style="font-size:13px;color:rgba(235,235,245,0.45);">No matching messages.</div>';
         sh.querySelectorAll("[data-hit]").forEach(function (el) {
           el.onclick = function () {
             var target = hits[Number(el.dataset.hit)].el;
@@ -4358,20 +4397,48 @@ header, nav {
     { cmd: "/voice", desc: "Toggle Auto-Speak character voice", fn: function () { S.autoSpeak = !S.autoSpeak; saveS(); openSheet("persona"); } }
   ];
 
+  // Unstick & enhance sidebar drawer with tap-outside + swipe-left close
+  function bindSidebarClose(drawer) {
+    if (drawer.dataset.jaiDrawerBound) return;
+    drawer.dataset.jaiDrawerBound = "1";
+    var startX = 0;
+    drawer.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches[0]) startX = e.touches[0].clientX;
+    }, { passive: true });
+    drawer.addEventListener("touchend", function (e) {
+      if (e.changedTouches && e.changedTouches[0]) {
+        var dx = e.changedTouches[0].clientX - startX;
+        if (dx < -55) {
+          var menuBtn = document.querySelector("header button, nav button");
+          if (menuBtn) menuBtn.click();
+        }
+      }
+    }, { passive: true });
+
+    document.addEventListener("click", function (e) {
+      var rect = drawer.getBoundingClientRect();
+      if (rect.width > 120 && rect.left >= -5 && e.clientX > rect.right + 8) {
+        var menuBtn = document.querySelector("header button, nav button");
+        if (menuBtn) menuBtn.click();
+      }
+    }, true);
+  }
+
   function polishMenusAndSettings() {
     document.querySelectorAll("div, section, aside, ul").forEach(function (el) {
       if (el.id === "jai-sheet-backdrop" || el.id === "jai-slash-menu" || el.closest("#jai-sheet-backdrop,#jai-slash-menu") || isAuthUi(el)) return;
       var txt = (el.innerText || "").toLowerCase();
       var st = window.getComputedStyle(el);
 
-      if ((txt.indexOf("voice provider") !== -1 || txt.indexOf("api key") !== -1 || txt.indexOf("custom system") !== -1 || txt.indexOf("settings") !== -1) &&
-          el.querySelector("input, select, textarea") && el.offsetHeight > 120) {
+      if ((txt.indexOf("voice provider") !== -1 || txt.indexOf("api key") !== -1 || txt.indexOf("custom system") !== -1 || txt.indexOf("gem manager") !== -1) &&
+          el.offsetHeight > 140) {
         el.classList.add("jai-apple-settings-panel");
         return;
       }
 
       if (st.position === "fixed" && el.offsetWidth > 180 && el.offsetWidth < window.innerWidth * 0.92 && el.offsetHeight > window.innerHeight * 0.5) {
         el.classList.add("jai-apple-sidebar");
+        bindSidebarClose(el);
         return;
       }
 
@@ -4433,16 +4500,16 @@ header, nav {
     if (!subEl.dataset.jaiAppleSub) {
       subEl.dataset.jaiAppleSub = "1";
       subEl.textContent = "Ask anything, switch protocols above, or start with a quick action below.";
-      subEl.style.color = "#8E8E93";
+      subEl.style.color = "rgba(235, 235, 245, 0.6)";
       subEl.style.fontSize = "14.5px";
-      subEl.style.lineHeight = "1.45";
-      subEl.style.maxWidth = "340px";
+      subEl.style.lineHeight = "1.4";
+      subEl.style.maxWidth = "330px";
       subEl.style.margin = "0 auto";
     }
 
     var hEl = subEl.previousElementSibling;
     if (hEl) {
-      hEl.style.letterSpacing = "-0.025em";
+      hEl.style.letterSpacing = "-0.028em";
       hEl.style.fontWeight = "700";
       hEl.style.textAlign = "center";
       var cubeBox = hEl.previousElementSibling;
@@ -4471,21 +4538,32 @@ header, nav {
       }
     }
 
+    if (!document.getElementById("jai-ios-status-pill")) {
+      var sp = document.createElement("button");
+      sp.type = "button";
+      sp.id = "jai-ios-status-pill";
+      sp.innerHTML = '<span style="width:6px;height:6px;border-radius:50%;background:#0A84FF;"></span><span id="jai-ios-status-text">' + esc(S.mode + " · " + S.lore) + '</span><span style="opacity:0.5;">›</span>';
+      sp.onclick = function () { openSheet("modes"); };
+      subEl.parentElement.insertBefore(sp, subEl.nextSibling);
+    }
+
     if (!document.getElementById("jai-hero-cards")) {
       var grid = document.createElement("div");
       grid.id = "jai-hero-cards";
       var cards = [
-        { title: "Roleplay Scene", sub: "In-character canon dialogue", prompt: "Set a quiet atmospheric scene in character and ask what brings me here tonight." },
-        { title: "Jarvis Briefing", sub: "Concise tactical analysis", prompt: "Give me a concise, high-signal Jarvis briefing on: " },
-        { title: "Code Architect", sub: "Clean, production-ready code", prompt: "Write clean, bug-free production code for: " },
-        { title: "Study Breakdown", sub: "First-principles & recall", prompt: "Break down this topic clearly with key mechanisms and 3 active-recall questions: " }
+        { badge: "✦", bg: "#FF375F", title: "Roleplay Scene", sub: "In-character canon dialogue", prompt: "Set a quiet atmospheric scene in character and ask what brings me here tonight." },
+        { badge: "⚡", bg: "#0A84FF", title: "Jarvis Briefing", sub: "Concise tactical analysis", prompt: "Give me a concise, high-signal Jarvis briefing on: " },
+        { badge: "⌘", bg: "#5E5CE6", title: "Code Architect", sub: "Clean, production-ready code", prompt: "Write clean, bug-free production code for: " },
+        { badge: "◈", bg: "#30D158", title: "Study Breakdown", sub: "First-principles & recall", prompt: "Break down this topic clearly with key mechanisms and 3 active-recall questions: " }
       ];
       grid.innerHTML = cards.map(function (c, idx) {
         return '<button type="button" class="jai-hero-card" data-card="' + idx + '">' +
+          '<span class="jai-card-badge" style="background:' + c.bg + ';">' + c.badge + '</span>' +
           '<span class="jai-hero-title">' + esc(c.title) + '</span>' +
           '<span class="jai-hero-sub">' + esc(c.sub) + '</span></button>';
       }).join("");
-      subEl.parentElement.insertBefore(grid, subEl.nextSibling);
+      var anchor = document.getElementById("jai-ios-status-pill") || subEl;
+      subEl.parentElement.insertBefore(grid, anchor.nextSibling);
       grid.querySelectorAll("[data-card]").forEach(function (btn) {
         btn.onclick = function () {
           setInputText(cards[Number(btn.dataset.card)].prompt);
@@ -4497,7 +4575,9 @@ header, nav {
   function wire() {
     var sb = document.getElementById("jai-sheet-backdrop");
     var sc = document.getElementById("jai-sheet-close");
+    var sg = document.getElementById("jai-sheet-grabber");
     if (sc) sc.onclick = closeSheet;
+    if (sg) sg.onclick = closeSheet;
     if (sb) sb.onclick = function (e) { if (e.target === sb) closeSheet(); };
 
     document.querySelectorAll("#jai-tabs .jai-tab").forEach(function (t) {
@@ -4519,7 +4599,7 @@ header, nav {
       pill.type = "button";
       pill.id = "jai-mode-pill";
       pill.title = "Open Intelligence & Persona Settings";
-      pill.innerHTML = '<span id="jai-mode-dot"></span><span id="jai-mode-label">' + esc(S.mode) + '</span><span style="color:#8E8E93;font-size:11px;">⌄</span>';
+      pill.innerHTML = '<span id="jai-mode-dot"></span><span id="jai-mode-label">' + esc(S.mode) + '</span><span style="color:rgba(235,235,245,0.6);font-size:11px;">⌄</span>';
       pill.onclick = function () { openSheet(curTab); };
       if (vcBtn && vcBtn.parentElement) {
         vcBtn.parentElement.insertBefore(pill, vcBtn);
@@ -4606,6 +4686,6 @@ header, nav {
 })();
 
 </script>
-<!-- /JARVIS_APPLE_PRO_120FPS -->
+<!-- /JARVIS_IOS26_NATIVE -->
 </body>
 </html>
