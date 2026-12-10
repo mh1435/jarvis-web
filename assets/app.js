@@ -26,7 +26,7 @@
       enterToSend: accountRead('jarvis_enter') !== 'false',
       personalIntel: accountRead('jarvis_pi') !== 'false',
       autoSpeak: accountRead('jarvis_autospeak') === 'true',
-      theme: accountRead('jarvis_theme') || 'system',
+      theme: accountRead('jarvis_theme') || 'dark',
       chats: JSON.parse(accountRead('jarvis_chats') || '[]'),
       activeChatId: null,
       activeModes: [],
@@ -50,10 +50,29 @@
     function applyTheme() {
       const isLight = state.theme === 'light' || (state.theme === 'system' && systemTheme.matches);
       document.documentElement.classList.toggle('light', isLight);
-      document.querySelector('meta[name="theme-color"]').content = isLight ? '#f6f6f8' : '#18181a';
+      document.querySelector('meta[name="theme-color"]').content = isLight ? '#f6f6f8' : '#080809';
     }
     applyTheme();
     systemTheme.addEventListener('change', applyTheme);
+
+    // The iOS keyboard can shrink the visible viewport without resizing the page.
+    const mobileViewport = window.visualViewport;
+    const compactLayout = window.matchMedia('(max-width: 639px)');
+    function updateMobileViewport() {
+      const rootStyle = document.documentElement.style;
+      if (!compactLayout.matches || !mobileViewport || mobileViewport.scale !== 1) {
+        rootStyle.removeProperty('--mobile-visible-height');
+        rootStyle.removeProperty('--mobile-bottom-inset');
+        return;
+      }
+      rootStyle.setProperty('--mobile-visible-height', Math.round(mobileViewport.height) + 'px');
+      const inset = window.innerHeight - mobileViewport.height - mobileViewport.offsetTop;
+      rootStyle.setProperty('--mobile-bottom-inset', Math.max(0, Math.round(inset)) + 'px');
+    }
+    mobileViewport?.addEventListener('resize', updateMobileViewport);
+    mobileViewport?.addEventListener('scroll', updateMobileViewport);
+    compactLayout.addEventListener('change', updateMobileViewport);
+    updateMobileViewport();
 
     function saveState() {
       localStorage.setItem('jarvis_model', state.model);

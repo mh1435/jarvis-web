@@ -228,13 +228,77 @@ button:not(:disabled):active { transform: scale(.97); }
 #googleAuthError { display: none; margin-top: 12px; font-size: 13px; color: var(--text-secondary); }
 
 @media (max-width: 639px) {
-  .topbar { min-height: 56px; padding-inline: 12px; }
-  .chat-scroll { padding: 18px 16px; }
-  .composer-wrap { padding: 6px 10px max(12px, env(safe-area-inset-bottom)); }
-  .composer-actions-left, .composer-actions-right { gap: 6px; }
+  html:not(.light) {
+    --bg-app: #080809;
+    --workspace-bg: #080809;
+    --bg-surface: #151516;
+    --bg-card: #1d1d1f;
+    --bg-card-hover: #2a2a2d;
+    --bg-elevated: #28282a;
+    --surface-glass: rgba(26, 26, 28, .74);
+    --surface-overlay: rgba(18, 18, 20, .92);
+    --accent-solid: #f0f0f3;
+    --accent-contrast: #111113;
+    --accent-tint: rgba(241, 241, 250, .13);
+    --focus-ring: #dadade;
+  }
+
+  body { height: var(--mobile-visible-height, 100dvh); }
+  .topbar {
+    min-height: 54px;
+    margin: max(8px, env(safe-area-inset-top)) 10px 0;
+    padding: 4px 7px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+  }
+  .model-popover { top: calc(max(8px, env(safe-area-inset-top)) + 62px); }
+  html:not(.light) .topbar, html:not(.light) .composer-box {
+    background: linear-gradient(160deg, rgba(255, 255, 255, .075), transparent 58%),
+      var(--surface-glass) !important;
+  }
+  .menu-square-btn { flex-basis: 44px; min-height: 44px; }
+  #modelBtn, #jai-mode-pill { min-height: 42px; }
+  .topbar-left { gap: 6px; }
+  .chat-scroll {
+    min-height: 0;
+    padding: 18px max(16px, env(safe-area-inset-right)) 22px max(16px, env(safe-area-inset-left));
+    overscroll-behavior-y: contain;
+  }
+  .empty-state { padding: 24px 0; }
+  .hero-badge { width: 58px; height: 58px; border-radius: 19px; margin-bottom: 18px; }
+  .empty-title { font-size: clamp(29px, 8vw, 40px); }
+  .starter-prompts { margin-top: 21px; }
+  .composer-wrap {
+    flex-shrink: 0;
+    padding: 4px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  .composer-box, .jai-composer-shell {
+    padding: 9px 10px !important;
+    border-radius: 24px !important;
+    backdrop-filter: blur(18px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+  }
+  .composer-input { font-size: 16px; }
+  .composer-actions-left, .composer-actions-right { gap: 5px; }
+  .composer-actions-left .plus-btn, .composer-actions-right button { flex: 0 0 44px; }
   .composer-actions-left button, .composer-actions-right button { min-height: 44px; }
   .composer-actions-left .plus-btn, .composer-actions-right button { min-width: 44px; }
-  #bottomGemPill { max-width: 27vw !important; }
+  #bottomGemPill { max-width: 27vw !important; height: 44px !important; }
+  #bottomGemMenu {
+    width: min(270px, calc(100vw - 28px)) !important;
+    bottom: calc(88px + max(env(safe-area-inset-bottom), var(--mobile-bottom-inset, 0px))) !important;
+  }
+  #assistantOpen { padding-inline: 10px; white-space: nowrap; }
+  .bottom-sheet {
+    bottom: var(--mobile-bottom-inset, 0px);
+    max-height: calc(var(--mobile-visible-height, 100dvh) - 48px);
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .settings-screen, .canvas-modal {
+    bottom: var(--mobile-bottom-inset, 0px);
+    padding-top: env(safe-area-inset-top);
+  }
+  #syncStatus:disabled { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
