@@ -89,10 +89,14 @@ const jarvisAssistant = (() => {
 
   function selectView(view) {
     document.getElementById('assistantReminders').hidden = view !== 'reminders';
+    document.getElementById('assistantTasks').hidden = view !== 'tasks';
+    document.getElementById('assistantRoutines').hidden = view !== 'routines';
     document.getElementById('assistantDrafts').hidden = view !== 'drafts';
     document.querySelectorAll('[data-assistant-view]').forEach(control => {
       control.setAttribute('aria-pressed', String(control.dataset.assistantView === view));
     });
+    if (view === 'tasks') renderTasks();
+    if (view === 'routines') renderRoutines();
   }
 
   function open(view) {
@@ -511,8 +515,208 @@ const jarvisAssistant = (() => {
   }
   window.addEventListener('DOMContentLoaded', openFromNotification);
 
+
+  const TASKS_KEY = 'jarvis_tasks_v1';
+  const ROUTINES_KEY = 'jarvis_routines_v1';
+  let agentModeEnabled = localStorage.getItem('jarvis_agent_mode_v1') !== 'false';
+
+  const agentModeBtn = document.getElementById('agentModeBtn');
+  if (agentModeBtn) {
+    agentModeBtn.setAttribute('aria-pressed', String(agentModeEnabled));
+    agentModeBtn.onclick = () => {
+      agentModeEnabled = !agentModeEnabled;
+      localStorage.setItem('jarvis_agent_mode_v1', String(agentModeEnabled));
+      agentModeBtn.setAttribute('aria-pressed', String(agentModeEnabled));
+      if (typeof showToast === 'function') showToast(agentModeEnabled ? 'Agent automation enabled' : 'Agent automation paused');
+    };
+  }
+
+  function loadJson(key, fallback) {
+    try { const p = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(p) ? p : fallback; }
+    catch { return fallback; }
+  }
+  function saveJson(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+  function getTasks() { return loadJson(TASKS_KEY, []); }
+  function addTask(title) {
+    const clean = String(title || '').trim().slice(0, 160);
+    if (!clean) return null;
+    const tasks = getTasks();
+    const task = { id: crypto.randomUUID(), title: clean, done: false, createdAt: Date.now() };
+    tasks.unshift(task);
+    saveJson(TASKS_KEY, tasks.slice(0, 100));
+    renderTasks();
+    return task;
+  }
+  function toggleTask(id) {
+    saveJson(TASKS_KEY, getTasks().map(t => t.id === id ? { ...t, done: !t.done } : t));
+    renderTasks();
+  }
+  function completeTaskByQuery(query) {
+    const q = String(query || '').trim().toLowerCase();
+    const tasks = getTasks();
+    const match = tasks.find(t => !t.done && t.title.toLowerCase().includes(q));
+    if (!match) return null;
+    match.done = true;
+    saveJson(TASKS_KEY, tasks);
+    renderTasks();
+    return match;
+  }
+  function removeTask(id) {
+    saveJson(TASKS_KEY, getTasks().filter(t => t.id !== id));
+    renderTasks();
+  }
+  function renderTasks() {
+    const taskList = document.getElementById('assistantTaskList');
+    if (!taskList) return;
+    const tasks = getTasks();
+    taskList.replaceChildren();
+    if (!tasks.length) { taskList.append(node('li', 'No tasks yet. Add one above or ask Jarvis in chat.')); return; }
+    for (const task of tasks) {
+      const row = node('li', '', 'task-row' + (task.done ? ' done' : ''));
+      const checkBtn = node('button', '', 'task-check');
+      checkBtn.type = 'button';
+      checkBtn.append(node('span', task.done ? '✓' : '', 'task-circle'), node('span', task.title, 'task-title'));
+      checkBtn.onclick = () => toggleTask(task.id);
+      row.append(checkBtn, button('Delete', () => removeTask(task.id)));
+      taskList.append(row);
+    }
+  }
+  const taskForm = document.getElementById('assistantTaskForm');
+  if (taskForm) {
+    taskForm.onsubmit = event => {
+      event.preventDefault();
+      if (addTask(taskForm.elements.title.value)) { taskForm.elements.title.value = ''; status.textContent = 'Task added.'; }
+    };
+  }
+  const clearDoneBtn = document.getElementById('assistantClearDoneTasks');
+  if (clearDoneBtn) {
+    clearDoneBtn.onclick = () => { saveJson(TASKS_KEY, getTasks().filter(t => !t.done)); renderTasks(); status.textContent = 'Completed tasks cleared.'; };
+  }
+
+  let focusInterval = null, focusEndsAt = 0;
+  function stopFocusTimer() {
+    clearInterval(focusInterval); focusInterval = null;
+    const banner = document.getElementById('focusBanner'); if (banner) banner.hidden = true;
+  }
+  function startFocusTimer(minutes = 25) {
+    const mins = Math.max(1, Math.min(120, Number(minutes) || 25));
+    stopFocusTimer();
+    focusEndsAt = Date.now() + mins * 60000;
+    const banner = document.getElementById('focusBanner'), clock = document.getElementById('focusClock');
+    if (banner) banner.hidden = false;
+    const tick = () => {
+      const left = Math.max(0, focusEndsAt - Date.now());
+      if (clock) clock.textContent = String(Math.floor(left / 60000)).padStart(2, '0') + ':' + String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
+      if (left <= 0) {
+        stopFocusTimer();
+        if (typeof showToast === 'function') showToast('Focus sprint complete!');
+        try { speakText('Focus session complete. Great work.', getActiveGem(), true).catch(() => {}); } catch {}
+      }
+    };
+    tick(); focusInterval = setInterval(tick, 1000);
+    return mins;
+  }
+  const focusStopBtn = document.getElementById('focusStopBtn');
+  if (focusStopBtn) focusStopBtn.onclick = stopFocusTimer;
+
+  const DEFAULT_ROUTINES = [
+    { id: 'briefing', name: 'Daily Briefing', prompt: 'Give me a concise daily briefing: check my reminders and open tasks, highlight what matters most today, and keep it in character.' },
+    { id: 'triage', name: 'Action Triage', prompt: 'Review my open tasks and upcoming reminders and suggest the top 3 priorities to tackle right now.' }
+  ];
+  function getRoutines() { const s = loadJson(ROUTINES_KEY, null); return s && s.length ? s : DEFAULT_ROUTINES; }
+  function renderRoutines() {
+    const rList = document.getElementById('assistantRoutineList');
+    if (!rList) return;
+    rList.replaceChildren();
+    for (const routine of getRoutines()) {
+      const card = node('li', '', 'routine-card');
+      const head = node('div', '', 'routine-head');
+      head.append(node('strong', routine.name));
+      const actions = node('div', '', 'assistant-toolbar');
+      actions.append(button('Run', () => { panel.close(); if (typeof sendMessage === 'function') sendMessage(routine.prompt); }, true));
+      if (!DEFAULT_ROUTINES.some(d => d.id === routine.id)) {
+        actions.append(button('Delete', () => { saveJson(ROUTINES_KEY, getRoutines().filter(r => r.id !== routine.id)); renderRoutines(); }));
+      }
+      head.append(actions);
+      card.append(head, node('p', routine.prompt, 'assistant-note'));
+      rList.append(card);
+    }
+  }
+  const routineForm = document.getElementById('assistantRoutineForm');
+  if (routineForm) {
+    routineForm.onsubmit = event => {
+      event.preventDefault();
+      const name = routineForm.elements.name.value.trim(), prompt = routineForm.elements.prompt.value.trim();
+      if (!name || !prompt) return;
+      saveJson(ROUTINES_KEY, getRoutines().concat({ id: crypto.randomUUID(), name, prompt }));
+      routineForm.reset(); renderRoutines(); status.textContent = 'Routine saved.';
+    };
+  }
+  const briefingBtn = document.getElementById('assistantBriefingBtn');
+  if (briefingBtn) briefingBtn.onclick = () => { panel.close(); if (typeof sendMessage === 'function') sendMessage(DEFAULT_ROUTINES[0].prompt); };
+  const focusBtn = document.getElementById('assistantFocusBtn');
+  if (focusBtn) focusBtn.onclick = () => { status.textContent = 'Started ' + startFocusTimer(25) + '-minute focus sprint.'; };
+
+  function shouldUseAgent(prompt, explicitAction) {
+    if (!agentModeEnabled) return false;
+    if (/^\/agent\b/i.test(prompt.trim()) || /https?:\/\/\S+/i.test(prompt)) return true;
+    if (explicitAction) return false;
+    return /\b(task|tasks|to-do|todo|briefing|routine|focus\s*(?:timer|sprint|session)|reminders?|read\s+(?:this|that)\s+(?:page|link|url|site)|research\b|look\s+up\b|automate)\b/i.test(prompt);
+  }
+
+  async function executeAgentTool(tool, args = {}, gem) {
+    if (tool === 'list_tasks') { const tasks = getTasks(); return { label: 'Checked tasks (' + tasks.filter(t => !t.done).length + ' open)', result: { tasks } }; }
+    if (tool === 'add_task') { const task = addTask(args.title || ''); return task ? { label: 'Added task: ' + task.title, result: { added: task } } : { label: 'Skipped empty task', result: { error: 'Missing task title' } }; }
+    if (tool === 'complete_task') { const done = completeTaskByQuery(args.query || args.title || ''); return { label: done ? 'Completed task: ' + done.title : 'Task not found', result: { completed: done } }; }
+    if (tool === 'list_reminders') {
+      try { const data = await api('list'); const upcoming = (data.reminders || []).filter(r => r.status === 'scheduled'); return { label: 'Checked reminders (' + upcoming.length + ' scheduled)', result: { reminders: upcoming.slice(0, 15) } }; }
+      catch (err) { return { label: 'Reminders unavailable', result: { error: err.message } }; }
+    }
+    if (tool === 'create_reminder') {
+      try { const data = await api('create', { requestId: crypto.randomUUID(), title: String(args.title || '').slice(0, 140), at: args.at, say: String(args.say || '').slice(0, 800), persona: personaSnapshot(gem) }); return { label: 'Scheduled reminder: ' + data.reminder.title, result: { reminder: data.reminder } }; }
+      catch (err) { return { label: 'Reminder failed', result: { error: err.message } }; }
+    }
+    if (tool === 'fetch_url') {
+      try { const data = await api('fetch', { url: String(args.url || '') }, '/api/fetch-url'); return { label: 'Read ' + (data.title || 'web page'), result: data }; }
+      catch (err) { return { label: 'Could not read URL', result: { error: err.message } }; }
+    }
+    if (tool === 'web_search') {
+      try { const data = await api('search', { query: String(args.query || '').slice(0, 200) }, '/api/web-search'); return { label: 'Searched web: ' + String(args.query || '').slice(0, 40), result: data }; }
+      catch (err) { return { label: 'Web search unavailable', result: { error: err.message } }; }
+    }
+    if (tool === 'start_focus') { const mins = startFocusTimer(args.minutes || 25); return { label: 'Started ' + mins + 'm focus timer', result: { started: true, minutes: mins } }; }
+    return { label: 'Unknown tool: ' + tool, result: { error: 'Unsupported tool' } };
+  }
+
+  async function runAgentTurn({ chat, gem, sysParts, callLLM }) {
+    const clock = 'Current local time: ' + new Date().toString() + ' (' + Intl.DateTimeFormat().resolvedOptions().timeZone + ').';
+    const agentGuide = [
+      clock,
+      'You are operating as Jarvis Automation Agent while staying strictly in your active character persona for any user-facing reply.',
+      'You can invoke ONE tool at a time by replying ONLY with a raw JSON object: {"tool":"<name>","args":{...}}.',
+      'Tools: list_tasks {}, add_task {"title"}, complete_task {"query"}, list_reminders {}, create_reminder {"title","at":"ISO8601+TZ","say"}, fetch_url {"url"}, web_search {"query"}, start_focus {"minutes":25}.',
+      'Once you have tool results (or if no tool is needed), reply directly in character without JSON.'
+    ].join('\n');
+    const workingMessages = [{ role: 'system', content: sysParts.concat(agentGuide).join('\n\n') }, ...chat.messages.slice(-12).map(m => ({ role: m.role, content: m.content }))];
+    const trace = [];
+    for (let step = 0; step < 3; step++) {
+      const reply = await callLLM(workingMessages);
+      const trimmed = String(reply || '').trim().replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/, '');
+      let call = null;
+      if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+        try { const p = JSON.parse(trimmed); if (p && typeof p.tool === 'string') call = p; } catch {}
+      }
+      if (!call) return { content: reply, trace };
+      const outcome = await executeAgentTool(call.tool, call.args || {}, gem);
+      trace.push(outcome.label);
+      workingMessages.push({ role: 'assistant', content: trimmed });
+      workingMessages.push({ role: 'user', content: '[Tool Result for ' + call.tool + ']: ' + JSON.stringify(outcome.result).slice(0, 8000) + '\nNow continue or give your final in-character answer.' });
+    }
+    return { content: await callLLM(workingMessages), trace };
+  }
+
   return {
-    intent, instructions, parseDraft, showDraft, addressedPersona,
+    intent, shouldUseAgent, runAgentTurn, instructions, parseDraft, showDraft, addressedPersona,
     search: prompt => openSearch(prompt.replace(/^.*?\b(?:search(?: the web)? for|look up|google)\s+/i, '').slice(0, 200))
   };
 })();

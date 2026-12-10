@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/assets/theme.css">
   <link rel="stylesheet" href="/assets/refinement.css">
   <link rel="stylesheet" href="/assets/assistant.css">
+  <link rel="stylesheet" href="/assets/liquid-glass.css">
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script type="importmap">
@@ -92,6 +93,7 @@
           <svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg>
         </button>
       </div>
+      <div id="focusBanner" class="focus-banner" hidden><span id="focusClock">25:00</span><button id="focusStopBtn" type="button" aria-label="Stop focus timer">×</button></div>
       <button id="syncStatus" class="sync-status" type="button" aria-live="polite" hidden></button>
     </header>
 
@@ -104,8 +106,8 @@
         </div>
         <h1 id="heroTitle" class="empty-title">How can Jarvis help you today?</h1>
         <div class="starter-prompts" aria-label="Suggested prompts">
-          <button type="button" data-starter-prompt="Help me plan my next project.">Plan a project</button>
-          <button type="button" data-starter-prompt="Explain this concept simply: ">Learn something</button>
+          <button type="button" data-starter-prompt="Give me a quick daily briefing of my tasks and reminders.">Daily briefing</button>
+          <button type="button" data-starter-prompt="Add these to my tasks: ">Capture tasks</button>
           <button type="button" data-starter-prompt="Remind me tomorrow at 7 AM to ">Set a reminder</button>
           <button type="button" data-starter-prompt="Build a web app that ">Build a web app</button>
         </div>
@@ -123,6 +125,7 @@
               <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             </button>
             <button type="button" class="assistant-launch" id="assistantOpen" aria-haspopup="dialog">Actions</button>
+            <button type="button" class="agent-toggle" id="agentModeBtn" aria-pressed="true" title="Let Jarvis automatically run tools"><span class="agent-toggle-dot"></span><span>Agent</span></button>
           </div>
           <div class="composer-actions-right">
             <button id="micBtn" class="mic-btn" aria-label="Voice input">
@@ -289,6 +292,8 @@
   </header>
   <div class="assistant-tabs" aria-label="Action views">
     <button class="assistant-button" type="button" data-assistant-view="reminders" aria-pressed="true">Reminders</button>
+    <button class="assistant-button" type="button" data-assistant-view="tasks" aria-pressed="false">Tasks</button>
+    <button class="assistant-button" type="button" data-assistant-view="routines" aria-pressed="false">Routines</button>
     <button class="assistant-button" type="button" data-assistant-view="drafts" aria-pressed="false">Drafts</button>
   </div>
   <div id="assistantStatus" role="status" aria-live="polite"></div>
@@ -309,6 +314,31 @@
       </div>
     </form>
     <ul class="assistant-list" id="assistantReminderList"></ul>
+  </section>
+  <section id="assistantTasks" class="assistant-view" aria-label="Tasks" hidden>
+    <form id="assistantTaskForm" class="assistant-form">
+      <label>New task<input name="title" maxlength="160" placeholder="Finish lab report, buy groceries…" required></label>
+      <div class="assistant-toolbar">
+        <button class="assistant-button assistant-primary" type="submit">Add task</button>
+        <button class="assistant-button" id="assistantClearDoneTasks" type="button">Clear completed</button>
+      </div>
+    </form>
+    <ul class="assistant-list" id="assistantTaskList"></ul>
+  </section>
+  <section id="assistantRoutines" class="assistant-view" aria-label="Routines" hidden>
+    <p class="assistant-note">One-tap automations run by your active anime persona.</p>
+    <div class="assistant-toolbar" style="margin-bottom:12px;">
+      <button class="assistant-button assistant-primary" id="assistantBriefingBtn" type="button">Run Daily Briefing</button>
+      <button class="assistant-button" id="assistantFocusBtn" type="button">Start 25m Focus</button>
+    </div>
+    <form id="assistantRoutineForm" class="assistant-form">
+      <label>Routine name<input name="name" maxlength="60" placeholder="Evening Wind-Down" required></label>
+      <label>Automation prompt<textarea name="prompt" rows="2" maxlength="500" placeholder="Check my open tasks, summarize what's left, and set a reminder if needed." required></textarea></label>
+      <div class="assistant-toolbar">
+        <button class="assistant-button" type="submit">Save routine</button>
+      </div>
+    </form>
+    <ul class="assistant-list" id="assistantRoutineList"></ul>
   </section>
   <section id="assistantDrafts" class="assistant-view" aria-label="Drafts" hidden>
     <p class="assistant-note">Ask a persona to build a web app, draft an email, or prepare a calendar event.</p>

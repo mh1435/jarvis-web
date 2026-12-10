@@ -228,6 +228,7 @@
       $('emptyState').style.display = msgs.length ? 'none' : 'block';
       $('messagesList').innerHTML = msgs.map((m, i) => `
         <div class="msg ${m.role === 'user' ? 'user' : 'assistant'}">
+          ${m.role === 'assistant' && Array.isArray(m.trace) && m.trace.length ? `<div class="agent-trace"><span class="agent-trace-dot"></span><span>${m.trace.map(escapeHtml).join(' · ')}</span></div>` : ''}
           <div class="msg-bubble">${m.role === 'assistant' ? formatMessage(m.content) : escapeHtml(m.content)}</div>
           ${m.role === 'assistant' && m.draft ?
             `<button type="button" class="assistant-button assistant-receipt" data-assistant-draft="${i}">Review action</button>` : ''}
@@ -449,43 +450,54 @@
       saveState();
       renderMessages();
 
-      try {
-        let res;
+      const callLLM = async (messagesList) => {
+        const reqPayload = { ...payload, messages: messagesList };
+        let r;
         if (apiKey) {
           const endpoint = modelMeta.provider === 'groq'
             ? 'https://api.groq.com/openai/v1/chat/completions'
             : 'https://router.huggingface.co/v1/chat/completions';
-          res = await fetch(endpoint, {
+          r = await fetch(endpoint, {
             signal: AbortSignal.timeout(45000),
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(reqPayload)
           });
         } else {
-          res = await fetch('/api/chat', {
+          r = await fetch('/api/chat', {
             signal: AbortSignal.timeout(45000),
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...payload, provider: modelMeta.provider })
+            body: JSON.stringify({ ...reqPayload, provider: modelMeta.provider })
           });
         }
+        if (!r.ok && !apiKey) {
+          throw Object.assign(new Error(`Missing ${modelMeta.provider === 'groq' ? 'Groq' : 'Hugging Face'} API key. Open Menu -> Settings -> Manage account & API keys to paste your key.`), { isMissingKey: true });
+        }
+        const d = await r.json();
+        return { ok: r.ok, reply: d?.choices?.[0]?.message?.content || d?.reply || d?.error?.message || 'No response returned.' };
+      };
 
-        if (!res.ok && !apiKey) {
-          pendingMessage.content =
-            `Missing ${modelMeta.provider === 'groq' ? 'Groq' : 'Hugging Face'} API key. Open Menu -> Settings -> Manage account & API keys to paste your key.`;
+      try {
+        if (jarvisAssistant.shouldUseAgent?.(raw, action)) {
+          const agentOut = await jarvisAssistant.runAgentTurn({
+            prompt: raw, chat, gem, sysParts,
+            callLLM: async (msgs) => (await callLLM(msgs)).reply
+          });
+          pendingMessage.content = agentOut.content;
+          if (agentOut.trace?.length) pendingMessage.trace = agentOut.trace;
         } else {
-          const data = await res.json();
-          const reply = data?.choices?.[0]?.message?.content || data?.reply || data?.error?.message || 'No response returned.';
-          if (action && res.ok) Object.assign(pendingMessage, jarvisAssistant.parseDraft(action, reply, gem, raw));
+          const { ok, reply } = await callLLM(payload.messages);
+          if (action && ok) Object.assign(pendingMessage, jarvisAssistant.parseDraft(action, reply, gem, raw));
           else pendingMessage.content = reply;
-          if ((state.autoSpeak || window.jarvisDockAutoSpeak?.()) && state.fishKey) {
-            speakText(pendingMessage.content, gem).catch(() => {});
-          }
+        }
+        if ((state.autoSpeak || window.jarvisDockAutoSpeak?.()) && state.fishKey) {
+          speakText(pendingMessage.content, gem).catch(() => {});
         }
       } catch (err) {
-        pendingMessage.content = apiKey
-          ? `Network error: ${err.message}`
-          : `Missing ${modelMeta.provider === 'groq' ? 'Groq' : 'Hugging Face'} API key. Open Menu -> Settings -> Manage account & API keys to add your key.`;
+        pendingMessage.content = err.isMissingKey
+          ? err.message
+          : (apiKey ? `Network error: ${err.message}` : `Missing ${modelMeta.provider === 'groq' ? 'Groq' : 'Hugging Face'} API key. Open Menu -> Settings -> Manage account & API keys to add your key.`);
       }
 
       saveState();

@@ -1,6 +1,8 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const dns = require('node:dns').promises;
+const net = require('node:net');
 const { createReminderService } = require('./reminders');
 
 const PORT = process.env.PORT || 3000;
@@ -12,6 +14,55 @@ const reminderService = createReminderService({
   directory: process.env.JARVIS_DATA_DIR || path.join(__dirname, '.jarvis-data'),
   contact: process.env.JARVIS_PUSH_CONTACT || 'https://github.com/mh1435/jarvis-web'
 });
+
+
+function isBlockedIp(ip) {
+  if (!ip) return true;
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split('.').map(Number);
+    if (a === 10 || a === 127 || a === 0) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    return false;
+  }
+  const lower = ip.toLowerCase();
+  return lower === '::1' || lower === '::' || lower.startsWith('fe80:') || lower.startsWith('fc') || lower.startsWith('fd') || lower.startsWith('::ffff:127.') || lower.startsWith('::ffff:10.') || lower.startsWith('::ffff:192.168.');
+}
+
+async function assertSafePublicUrl(rawUrl) {
+  let target;
+  try { target = new URL(rawUrl); } catch { throw Object.assign(new Error('Invalid URL.'), { status: 400 }); }
+  if (!['http:', 'https:'].includes(target.protocol) || target.username || target.password || target.port) {
+    throw Object.assign(new Error('Only standard HTTP/HTTPS URLs are supported.'), { status: 400 });
+  }
+  const host = target.hostname.toLowerCase();
+  if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) {
+    throw Object.assign(new Error('Private or local addresses are not allowed.'), { status: 400 });
+  }
+  if (net.isIP(host)) {
+    if (isBlockedIp(host)) throw Object.assign(new Error('Private IP addresses are not allowed.'), { status: 400 });
+  } else {
+    const records = await dns.lookup(host, { all: true }).catch(() => []);
+    if (!records.length || records.some(r => isBlockedIp(r.address))) {
+      throw Object.assign(new Error('Unable to resolve a safe public host.'), { status: 400 });
+    }
+  }
+  return target;
+}
+
+function htmlToReadableText(html) {
+  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const title = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
+  const cleaned = html
+    .replace(/<(script|style|noscript|svg|iframe)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<\/?(p|div|section|article|header|footer|li|tr|h[1-6]|br|blockquote|pre)[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  return { title: title.slice(0, 200), text: cleaned.slice(0, 12000) };
+}
 
 function withoutProviderKeys(payload) {
   return Object.fromEntries(Object.entries(payload).filter(([key]) => !PRIVATE_SYNC_KEYS.has(key)));
@@ -218,6 +269,56 @@ const server = http.createServer(async (req, res) => {
     } catch (error) {
       res.statusCode = error.status || 502;
       return res.end(JSON.stringify({ error: error.status ? error.message : 'Search failed. Try again or open Google.' }));
+    }
+  }
+  if (req.method === 'POST' && req.url === '/api/fetch-url') {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const body = await readJsonBody(req);
+      const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+      if (!await verifyGoogleToken(token)) {
+        res.statusCode = 401;
+        return res.end(JSON.stringify({ error: 'Sign in again to fetch web pages.' }));
+      }
+      let target = await assertSafePublicUrl(typeof body.url === 'string' ? body.url.trim() : '');
+      let upstream;
+      for (let hop = 0; hop < 4; hop++) {
+        upstream = await fetch(target, {
+          headers: { 'User-Agent': 'JarvisWeb/1.0 (+https://github.com/mh1435/jarvis-web)', Accept: 'text/html,application/xhtml+xml,text/plain,application/json' },
+          signal: AbortSignal.timeout(10000),
+          redirect: 'manual'
+        });
+        if (![301, 302, 303, 307, 308].includes(upstream.status)) break;
+        const loc = upstream.headers.get('location');
+        if (!loc) break;
+        target = await assertSafePublicUrl(new URL(loc, target).href);
+      }
+      if (!upstream.ok) {
+        res.statusCode = 502;
+        return res.end(JSON.stringify({ error: `Page returned HTTP ${upstream.status}.` }));
+      }
+      const contentType = (upstream.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('text/') && !contentType.includes('json') && !contentType.includes('xml')) {
+        res.statusCode = 415;
+        return res.end(JSON.stringify({ error: 'Only text, HTML, and JSON pages can be read.' }));
+      }
+      const chunks = [];
+      let total = 0;
+      for await (const chunk of upstream.body) {
+        total += chunk.length;
+        if (total > 512 * 1024) break;
+        chunks.push(chunk);
+      }
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (contentType.includes('html')) {
+        const parsed = htmlToReadableText(raw);
+        return res.end(JSON.stringify({ url: target.href, title: parsed.title || target.hostname, text: parsed.text }));
+      }
+      return res.end(JSON.stringify({ url: target.href, title: target.hostname, text: raw.slice(0, 12000) }));
+    } catch (error) {
+      res.statusCode = error.status || 502;
+      return res.end(JSON.stringify({ error: error.status ? error.message : 'Could not read that web page.' }));
     }
   }
   if (req.method === 'POST' && req.url === '/api/reminders') {
