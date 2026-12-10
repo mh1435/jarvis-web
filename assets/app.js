@@ -448,6 +448,12 @@
     }
 
     $('sendBtn').onclick = () => sendMessage();
+    document.querySelectorAll('[data-starter-prompt]').forEach(button => {
+      button.onclick = () => {
+        $('promptInput').value = button.dataset.starterPrompt;
+        $('promptInput').focus();
+      };
+    });
     $('promptInput').addEventListener('input', function() {
       this.style.height = 'auto';
       this.style.height = Math.min(this.scrollHeight, 150) + 'px';
