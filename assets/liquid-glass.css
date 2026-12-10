@@ -1,25 +1,25 @@
-/* Apple Liquid Glass Design System — Jarvis Web */
+/* Apple iOS 27 Pure Black Liquid Glass — 120fps GPU Composited */
 :root {
-  --lg-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
-  --lg-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --lg-glass: rgba(34, 34, 38, 0.56);
-  --lg-glass-strong: rgba(28, 28, 32, 0.78);
-  --lg-glass-hover: rgba(58, 58, 64, 0.64);
-  --lg-rim: rgba(255, 255, 255, 0.16);
-  --lg-rim-top: inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
-  --lg-shadow: 0 18px 48px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --lg-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --lg-spring: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --lg-glass: linear-gradient(145deg, rgba(255, 255, 255, 0.10) 0%, rgba(28, 28, 30, 0.55) 48%, rgba(255, 255, 255, 0.05) 100%);
+  --lg-glass-strong: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 18, 20, 0.82) 50%, rgba(255, 255, 255, 0.06) 100%);
+  --lg-glass-hover: rgba(255, 255, 255, 0.14);
+  --lg-rim: rgba(255, 255, 255, 0.18);
+  --lg-rim-top: inset 0 0.5px 0 rgba(255, 255, 255, 0.42), inset 0 -0.5px 0 rgba(255, 255, 255, 0.08);
+  --lg-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 2px 10px rgba(0, 0, 0, 0.45);
   --lg-accent: #0A84FF;
-  --lg-accent-soft: rgba(10, 132, 255, 0.18);
+  --lg-accent-soft: rgba(10, 132, 255, 0.22);
   --lg-green: #30D158;
 }
 
 html.light {
-  --lg-glass: rgba(255, 255, 255, 0.66);
-  --lg-glass-strong: rgba(250, 250, 253, 0.86);
-  --lg-glass-hover: rgba(242, 242, 247, 0.85);
-  --lg-rim: rgba(18, 18, 24, 0.1);
-  --lg-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  --lg-shadow: 0 18px 48px rgba(15, 23, 42, 0.1), 0 2px 8px rgba(15, 23, 42, 0.05);
+  --lg-glass: linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(245, 245, 248, 0.68) 100%);
+  --lg-glass-strong: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(246, 246, 250, 0.86) 100%);
+  --lg-glass-hover: rgba(0, 0, 0, 0.06);
+  --lg-rim: rgba(0, 0, 0, 0.1);
+  --lg-rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -0.5px 0 rgba(0, 0, 0, 0.05);
+  --lg-shadow: 0 18px 44px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
   --lg-accent: #007AFF;
   --lg-accent-soft: rgba(0, 122, 255, 0.12);
 }
@@ -28,68 +28,63 @@ html, body {
   font-family: var(--lg-font) !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #070709 !important;
+  background: #000000 !important;
 }
 
-html.light, html.light body { background: #f2f3f7 !important; }
+html.light, html.light body { background: #f2f2f7 !important; }
+body::before { display: none !important; }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: -15%;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(640px circle at 18% 12%, rgba(10, 132, 255, 0.14), transparent 62%),
-    radial-gradient(560px circle at 84% 20%, rgba(94, 92, 230, 0.12), transparent 64%),
-    radial-gradient(520px circle at 52% 92%, rgba(48, 209, 88, 0.07), transparent 65%);
-  filter: blur(24px);
+.main {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  background: #000000 !important;
 }
+html.light .main { background: #f2f2f7 !important; }
 
-html.light body::before {
-  background:
-    radial-gradient(680px circle at 16% 10%, rgba(0, 122, 255, 0.11), transparent 60%),
-    radial-gradient(560px circle at 86% 22%, rgba(88, 86, 214, 0.09), transparent 62%),
-    radial-gradient(520px circle at 50% 95%, rgba(52, 199, 89, 0.07), transparent 65%);
-}
-
-.main, .sidebar { position: relative; z-index: 1; }
-.main { background: transparent !important; }
-
-.topbar {
-  background: var(--lg-glass) !important;
-  backdrop-filter: saturate(200%) blur(32px) !important;
-  -webkit-backdrop-filter: saturate(200%) blur(32px) !important;
-  border-bottom: 0.5px solid var(--lg-rim) !important;
-  box-shadow: var(--lg-rim-top) !important;
-}
-
-.menu-square-btn, .model-btn, #jai-mode-pill, .assistant-launch, #liveCallHeaderBtn {
-  background: var(--lg-glass) !important;
-  backdrop-filter: saturate(190%) blur(24px) !important;
-  -webkit-backdrop-filter: saturate(190%) blur(24px) !important;
-  border: 0.5px solid var(--lg-rim) !important;
-  box-shadow: var(--lg-rim-top), 0 4px 14px rgba(0, 0, 0, 0.14) !important;
-  border-radius: 999px !important;
-  transition: transform 0.22s var(--lg-spring), background-color 0.18s ease, box-shadow 0.2s ease !important;
-}
-
-.menu-square-btn:hover, .model-btn:hover, #jai-mode-pill:hover, .assistant-launch:hover {
-  background: var(--lg-glass-hover) !important;
-}
-
-button:not(:disabled):active { transform: scale(0.95) !important; }
-
+/* Keep sidebar fixed on mobile, docked on desktop */
 .sidebar {
   background: var(--lg-glass-strong) !important;
   backdrop-filter: saturate(210%) blur(40px) !important;
   -webkit-backdrop-filter: saturate(210%) blur(40px) !important;
   border-right: 0.5px solid var(--lg-rim) !important;
   box-shadow: var(--lg-shadow) !important;
-  transition: transform 0.34s var(--lg-spring), visibility 0s 0.34s !important;
+  will-change: transform;
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 0.28s var(--lg-spring), visibility 0s 0.28s !important;
+}
+.sidebar.open {
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.28s var(--lg-spring), visibility 0s !important;
+}
+@media (min-width: 960px) {
+  .sidebar { position: relative; transform: none !important; }
 }
 
-.sidebar.open { transition: transform 0.34s var(--lg-spring), visibility 0s !important; }
+/* Liquid Glass Topbar */
+.topbar {
+  background: rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: saturate(210%) blur(34px) !important;
+  -webkit-backdrop-filter: saturate(210%) blur(34px) !important;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.06) !important;
+}
+html.light .topbar { background: rgba(255, 255, 255, 0.65) !important; }
+
+.menu-square-btn, .model-btn, #jai-mode-pill, .assistant-launch, #liveCallHeaderBtn {
+  background: var(--lg-glass) !important;
+  backdrop-filter: saturate(220%) blur(28px) !important;
+  -webkit-backdrop-filter: saturate(220%) blur(28px) !important;
+  border: 0.5px solid var(--lg-rim) !important;
+  box-shadow: var(--lg-rim-top), 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+  border-radius: 999px !important;
+  will-change: transform;
+  transition: transform 0.18s var(--lg-spring), background-color 0.14s ease !important;
+}
+
+button:not(:disabled):active { transform: scale3d(0.94, 0.94, 1) !important; }
 
 .new-chat-btn {
   background: var(--lg-glass) !important;
@@ -100,21 +95,22 @@ button:not(:disabled):active { transform: scale(0.95) !important; }
 
 .chat-item, .gem-item, .settings-trigger {
   border-radius: 12px !important;
-  transition: background-color 0.16s ease, transform 0.18s var(--lg-spring) !important;
+  transition: background-color 0.14s ease, transform 0.18s var(--lg-spring) !important;
 }
 
 .chat-item.active, .gem-item.active {
   background: var(--lg-accent-soft) !important;
-  box-shadow: inset 0 0 0 0.5px rgba(10, 132, 255, 0.32);
+  box-shadow: inset 0 0 0 0.5px rgba(10, 132, 255, 0.38);
 }
 
+/* Hero & Starter Cards */
 .hero-badge {
   background: var(--lg-glass) !important;
-  backdrop-filter: saturate(200%) blur(28px) !important;
-  -webkit-backdrop-filter: saturate(200%) blur(28px) !important;
+  backdrop-filter: saturate(220%) blur(32px) !important;
+  -webkit-backdrop-filter: saturate(220%) blur(32px) !important;
   border: 0.5px solid var(--lg-rim) !important;
   box-shadow: var(--lg-rim-top), var(--lg-shadow) !important;
-  border-radius: 24px !important;
+  border-radius: 26px !important;
 }
 
 .empty-title { font-weight: 650 !important; letter-spacing: -0.045em !important; }
@@ -122,41 +118,42 @@ button:not(:disabled):active { transform: scale(0.95) !important; }
 
 .starter-prompts button {
   background: var(--lg-glass) !important;
-  backdrop-filter: saturate(190%) blur(24px) !important;
-  -webkit-backdrop-filter: saturate(190%) blur(24px) !important;
+  backdrop-filter: saturate(220%) blur(28px) !important;
+  -webkit-backdrop-filter: saturate(220%) blur(28px) !important;
   border: 0.5px solid var(--lg-rim) !important;
-  box-shadow: var(--lg-rim-top), 0 6px 18px rgba(0, 0, 0, 0.12) !important;
-  border-radius: 16px !important;
-  padding: 11px 14px !important;
+  box-shadow: var(--lg-rim-top), 0 8px 24px rgba(0, 0, 0, 0.32) !important;
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
   text-align: left;
   font-weight: 500;
+  will-change: transform;
+  transition: transform 0.2s var(--lg-spring), background-color 0.14s ease !important;
 }
 
-.starter-prompts button:hover {
-  background: var(--lg-glass-hover) !important;
-  transform: translateY(-1px);
+/* 120fps GPU Message Bubbles */
+.msg {
+  will-change: transform, opacity;
+  animation: lg-msg-in 0.22s var(--lg-spring) both;
 }
-
-.msg { animation: lg-msg-in 0.28s var(--lg-spring) both; }
 @keyframes lg-msg-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale3d(0.98, 0.98, 1); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
 }
 
 .msg.user .msg-bubble {
   background: linear-gradient(180deg, #1E90FF 0%, #0A84FF 100%) !important;
   color: #FFFFFF !important;
-  border: 0.5px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(10, 132, 255, 0.24) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.34) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 8px 26px rgba(10, 132, 255, 0.28) !important;
   border-radius: 22px 22px 6px 22px !important;
 }
 
 .msg.assistant .msg-bubble {
   background: var(--lg-glass) !important;
-  backdrop-filter: saturate(180%) blur(24px) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(24px) !important;
+  backdrop-filter: saturate(210%) blur(28px) !important;
+  -webkit-backdrop-filter: saturate(210%) blur(28px) !important;
   border: 0.5px solid var(--lg-rim) !important;
-  box-shadow: var(--lg-rim-top), 0 6px 20px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: var(--lg-rim-top), 0 8px 26px rgba(0, 0, 0, 0.34) !important;
   border-radius: 22px 22px 22px 6px !important;
   padding: 13px 17px !important;
 }
@@ -165,8 +162,9 @@ button:not(:disabled):active { transform: scale(0.95) !important; }
   background: var(--lg-glass) !important;
   border: 0.5px solid var(--lg-rim) !important;
   border-radius: 999px !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--lg-rim-top) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .agent-trace {
@@ -183,31 +181,28 @@ button:not(:disabled):active { transform: scale(0.95) !important; }
   background: var(--lg-glass);
   border: 0.5px solid var(--lg-rim);
   box-shadow: var(--lg-rim-top);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(200%) blur(24px);
+  -webkit-backdrop-filter: saturate(200%) blur(24px);
 }
-
 .agent-trace-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
   background: var(--lg-green);
-  box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.85);
 }
 
+/* Floating Liquid Glass Composer */
 .composer-box, .jai-composer-shell {
   background: var(--lg-glass-strong) !important;
-  backdrop-filter: saturate(210%) blur(36px) !important;
-  -webkit-backdrop-filter: saturate(210%) blur(36px) !important;
+  backdrop-filter: saturate(220%) blur(38px) !important;
+  -webkit-backdrop-filter: saturate(220%) blur(38px) !important;
   border: 0.5px solid var(--lg-rim) !important;
-  border-radius: 28px !important;
+  border-radius: 30px !important;
   box-shadow: var(--lg-rim-top), var(--lg-shadow) !important;
-  transition: border-color 0.2s ease, box-shadow 0.25s ease !important;
+  transition: border-color 0.18s ease, box-shadow 0.22s ease !important;
 }
 
 .composer-box:focus-within, .jai-composer-shell:focus-within {
-  border-color: rgba(10, 132, 255, 0.55) !important;
-  box-shadow: var(--lg-rim-top), 0 18px 48px rgba(10, 132, 255, 0.14), var(--lg-shadow) !important;
+  border-color: rgba(255, 255, 255, 0.34) !important;
 }
 
 .plus-btn, .mic-btn {
@@ -219,84 +214,68 @@ button:not(:disabled):active { transform: scale(0.95) !important; }
 .send-btn {
   background: var(--lg-accent) !important;
   color: #FFFFFF !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.38), 0 4px 14px rgba(10, 132, 255, 0.35) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 4px 16px rgba(10, 132, 255, 0.4) !important;
 }
 
 .agent-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--lg-glass);
-  border: 0.5px solid var(--lg-rim);
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 0 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+  background: var(--lg-glass); border: 0.5px solid var(--lg-rim);
   box-shadow: var(--lg-rim-top);
-  transition: all 0.2s var(--lg-spring);
+  will-change: transform;
+  transition: transform 0.18s var(--lg-spring), background-color 0.15s ease;
 }
-
 .agent-toggle[aria-pressed="true"] {
   background: var(--lg-accent-soft);
-  color: var(--text-primary);
-  border-color: rgba(10, 132, 255, 0.45);
+  color: #FFFFFF;
+  border-color: rgba(10, 132, 255, 0.5);
 }
-
 .agent-toggle-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.6; }
 .agent-toggle[aria-pressed="true"] .agent-toggle-dot {
-  background: var(--lg-green);
-  opacity: 1;
-  box-shadow: 0 0 8px rgba(48, 209, 88, 0.8);
+  background: var(--lg-green); opacity: 1; box-shadow: 0 0 8px rgba(48, 209, 88, 0.9);
 }
 
+/* Liquid Glass Modals & Sheets */
 .model-popover, #bottomGemMenu, .jai-apple-popover, #jai-slash-menu,
 .bottom-sheet, .jai-sheet, .assistant-panel, .settings-screen, .canvas-modal, .auth-card {
   background: var(--lg-glass-strong) !important;
-  backdrop-filter: saturate(210%) blur(40px) !important;
-  -webkit-backdrop-filter: saturate(210%) blur(40px) !important;
+  backdrop-filter: saturate(220%) blur(42px) !important;
+  -webkit-backdrop-filter: saturate(220%) blur(42px) !important;
   border: 0.5px solid var(--lg-rim) !important;
   box-shadow: var(--lg-rim-top), var(--lg-shadow) !important;
+  will-change: transform, opacity;
 }
 
-.assistant-panel { border-radius: 30px !important; }
+.assistant-panel { border-radius: 32px !important; }
+.assistant-panel[open] { animation: lg-sheet-in 0.24s var(--lg-spring) both !important; }
+@keyframes lg-sheet-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale3d(0.97, 0.97, 1); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
 
 .assistant-tabs {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px !important;
-  padding: 4px !important;
-  margin: 12px 20px !important;
-  border-radius: 999px;
-  background: var(--lg-glass);
-  border: 0.5px solid var(--lg-rim);
-  box-shadow: var(--lg-rim-top);
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px !important; padding: 4px !important; margin: 12px 20px !important;
+  border-radius: 999px; background: var(--lg-glass);
+  border: 0.5px solid var(--lg-rim); box-shadow: var(--lg-rim-top);
 }
-
 .assistant-tabs .assistant-button {
-  min-height: 34px !important;
-  padding: 6px 8px !important;
-  font-size: 13px;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  min-height: 34px !important; padding: 6px 8px !important; font-size: 13px;
+  border: none !important; background: transparent !important; box-shadow: none !important;
   color: var(--text-secondary);
 }
-
 .assistant-tabs .assistant-button[aria-pressed="true"] {
-  background: var(--lg-accent) !important;
-  color: #FFFFFF !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 2px 10px rgba(10, 132, 255, 0.3) !important;
+  background: var(--lg-accent) !important; color: #FFFFFF !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.42), 0 2px 10px rgba(10, 132, 255, 0.35) !important;
 }
 
 .task-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .task-check { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; text-align: left; }
 .task-circle {
-  width: 20px; height: 20px; border-radius: 50%;
-  border: 1.5px solid var(--lg-rim);
+  width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--lg-rim);
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  transition: all 0.18s var(--lg-spring);
+  transition: transform 0.18s var(--lg-spring), background-color 0.15s ease;
 }
 .task-row.done .task-circle { background: var(--lg-green); border-color: var(--lg-green); color: #000; }
 .task-row.done .task-title { text-decoration: line-through; opacity: 0.55; }
@@ -307,9 +286,9 @@ button:not(:disabled):active { transform: scale(0.95) !important; }
   display: inline-flex; align-items: center; gap: 8px;
   padding: 5px 12px; border-radius: 999px;
   font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
-  background: rgba(255, 159, 10, 0.16);
-  border: 0.5px solid rgba(255, 159, 10, 0.4);
-  color: var(--text-primary);
+  background: rgba(255, 159, 10, 0.18);
+  border: 0.5px solid rgba(255, 159, 10, 0.45);
+  color: #FFFFFF;
 }
 
 @media (prefers-reduced-motion: reduce) {
