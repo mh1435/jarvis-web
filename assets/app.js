@@ -101,7 +101,7 @@
 
     function syncGemUI() {
       const gem = getActiveGem();
-      $('heroTitle').textContent = `How can ${gem.name} help you today?`;
+      $('heroTitle').textContent = `Chat with ${gem.name}`;
       $('promptInput').placeholder = `Talk to ${gem.name}...`;
       $('sidebarActiveGemLabel').textContent = gem.name;
       $('sheetGemName').textContent = gem.name;
@@ -114,6 +114,7 @@
           <span class="gem-badge">Fish ID</span>
         </button>
       `).join('');
+      document.dispatchEvent(new Event('jarvis:gem-changed'));
     }
     syncGemUI();
 
@@ -1105,14 +1106,14 @@
           .slice(0, 2)
           .join('')
           .toUpperCase();
-        return `<span style="display:${hidden ? 'none' : 'inline-flex'};width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.max(9, Math.round(sizePx * 0.42))}px;font-weight:700;background:#131314;color:${accentColor || '#e3e3e3'};border:1px solid #3c4043;flex-shrink:0;">${initials}</span>`;
+        return `<span style="display:${hidden ? 'none' : 'inline-flex'};width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.max(9, Math.round(sizePx * 0.42))}px;font-weight:700;background:#131314;color:${accentColor || '#e3e3e3'};border:1px solid #3c4043;flex-shrink:0;">${escapeHtml(initials)}</span>`;
       }
 
       function avatarHtml(gem, sizePx) {
         const gid = gem && gem.id;
-        const pic = gid ? charPics[gid] : '';
+        const pic = gid === 'jarvis' ? '/assets/jarvis-192.png' : gid ? charPics[gid] : '';
         if (pic) {
-          return `<img src="${pic}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;object-position:50% 14%;object-position:top center;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3', true)}`;
+          return `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;object-position:50% 14%;object-position:top center;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3', true)}`;
         }
         return initialsBadge(gem, sizePx, '#8ab4f8', false);
       }
@@ -2534,10 +2535,11 @@
         function syncPillLabel(force) {
           hideSidebarGemsSection();
           const active = typeof getActiveGem === 'function' ? getActiveGem() : getList()[0];
-          const key = active ? `${active.id}:${charPics[active.id] || ''}` : 'none';
+          const key = active ? `${active.id}:${active.name}:${charPics[active.id] || ''}` : 'none';
           if (!force && key === lastRenderedKey) return;
           lastRenderedKey = key;
           const name = active ? active.name : 'Character';
+          $('heroPortrait').innerHTML = avatarHtml(active, 56);
           pill.innerHTML = `${avatarHtml(active, 22)}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(name)}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>`;
         }
 
@@ -2585,6 +2587,7 @@
         });
 
         syncPillLabel(true);
+        document.addEventListener('jarvis:gem-changed', () => syncPillLabel(false));
         document.addEventListener('click', () => requestAnimationFrame(() => syncPillLabel(false)));
         window.addEventListener('storage', () => syncPillLabel(false));
         loadCharacterPics(() => {
