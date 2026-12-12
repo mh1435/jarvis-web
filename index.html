@@ -109,11 +109,27 @@
     <section id="chatScroll" class="chat-scroll" aria-label="Conversation">
       <div id="messagesList" class="messages"></div>
     </section>
-    <div class="compose-area">
+    <div class="welcome-area">
       <div id="emptyState" class="empty-state">
         <div id="heroPortrait" aria-hidden="true"><span class="orb"></span></div>
         <h1 id="heroTitle">How can I help?</h1>
       </div>
+      <div class="starter-prompts" aria-label="Suggested prompts">
+        <button type="button" data-starter-prompt="Give me a quick daily briefing of my tasks and reminders.">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>Daily briefing
+        </button>
+        <button type="button" data-starter-prompt="Add these to my tasks: ">
+          <svg viewBox="0 0 24 24"><path d="m3 6 2 2 4-5m-6 13 2 2 4-5m3-7h9m-9 10h9"/></svg>Capture tasks
+        </button>
+        <button type="button" data-starter-prompt="Remind me tomorrow at 7 AM to ">
+          <svg viewBox="0 0 24 24"><path d="M5 9a7 7 0 1 1 14 0c0 5 2 6 2 8H3c0-2 2-3 2-8m5 11a2 2 0 0 0 4 0"/></svg>Set a reminder
+        </button>
+        <button type="button" data-starter-prompt="Build a web app that ">
+          <svg viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></svg>Build a web app
+        </button>
+      </div>
+    </div>
+    <div class="compose-area">
       <div class="composer-wrap">
         <div class="composer-box">
           <div id="activePills" class="active-pills"></div>
@@ -137,20 +153,6 @@
             </button>
           </div>
         </div>
-      </div>
-      <div class="starter-prompts" aria-label="Suggested prompts">
-        <button type="button" data-starter-prompt="Give me a quick daily briefing of my tasks and reminders.">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>Daily briefing
-        </button>
-        <button type="button" data-starter-prompt="Add these to my tasks: ">
-          <svg viewBox="0 0 24 24"><path d="m3 6 2 2 4-5m-6 13 2 2 4-5m3-7h9m-9 10h9"/></svg>Capture tasks
-        </button>
-        <button type="button" data-starter-prompt="Remind me tomorrow at 7 AM to ">
-          <svg viewBox="0 0 24 24"><path d="M5 9a7 7 0 1 1 14 0c0 5 2 6 2 8H3c0-2 2-3 2-8m5 11a2 2 0 0 0 4 0"/></svg>Set a reminder
-        </button>
-        <button type="button" data-starter-prompt="Build a web app that ">
-          <svg viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></svg>Build a web app
-        </button>
       </div>
     </div>
     <p class="composer-hint">Yume can make mistakes. Check important information.</p>

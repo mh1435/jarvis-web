@@ -244,9 +244,17 @@ button:disabled { opacity: .55; cursor: default; }
   width: min(100% - var(--gutter) * 2, var(--chat-width));
   margin-inline: auto;
 }
-.is-empty .compose-area { margin-block: auto; padding-block: 24px clamp(36px, 9vh, 120px); }
-.is-empty .chat-scroll, .main:not(.is-empty) :is(.empty-state, .starter-prompts) { display: none; }
-.empty-state { text-align: center; margin-bottom: 28px; }
+.welcome-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 24px var(--gutter);
+}
+.welcome-area > * { flex: none; }
+.is-empty .chat-scroll, .main:not(.is-empty) .welcome-area { display: none; }
+.empty-state { text-align: center; margin-top: auto; }
 #heroPortrait { display: flex; justify-content: center; margin: 0 auto 18px; }
 #heroPortrait .orb, .auth-card .orb { width: 68px; box-shadow: 0 6px 40px #677fff33; }
 #heroTitle {
@@ -294,7 +302,7 @@ button:disabled { opacity: .55; cursor: default; }
 .active-pills:empty { display: none; }
 .mode-pill { max-width: 100%; overflow-wrap: anywhere; }
 .mode-pill button { padding: 2px 6px; }
-.starter-prompts { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+.starter-prompts { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin: 28px auto auto; width: min(100%, var(--chat-width)); }
 .starter-prompts button {
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
@@ -377,7 +385,6 @@ button:disabled { opacity: .55; cursor: default; }
 }
 
 /* Leave the input in view when the keyboard reduces the available height. */
-.main.is-empty { overflow-y: auto; }
 @media (max-width: 680px) {
   .topbar { gap: 2px; padding: calc(env(safe-area-inset-top) + 4px) 6px 4px; }
   .topbar .icon-btn, .composer-bar .icon-btn { width: 44px; height: 44px; }
@@ -388,8 +395,6 @@ button:disabled { opacity: .55; cursor: default; }
   .focus-banner { font-size: 12px; padding: 4px 7px; }
   .topbar:has(.focus-banner:not([hidden])) .character-name { display: none; }
   #bottomGemPill { flex-shrink: 0; }
-  .empty-state { margin-bottom: 22px; }
-  .is-empty .compose-area { padding-bottom: 44px; }
   .composer-box { padding: 10px 7px 6px; border-radius: 24px; }
   .composer-input { margin-bottom: 4px; }
   .composer-bar { gap: 1px; }
@@ -399,7 +404,7 @@ button:disabled { opacity: .55; cursor: default; }
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 352px;
-    margin: 16px auto 0;
+    margin: 22px auto auto;
     gap: 8px;
   }
   .starter-prompts button { padding: 8px 4px; min-height: 44px; }
@@ -421,7 +426,8 @@ button:disabled { opacity: .55; cursor: default; }
   .starter-prompts button { gap: 5px; font-size: 12px; }
 }
 @media (max-height: 520px) {
-  .is-empty .compose-area { padding-block: 8px; }
+  .welcome-area { padding-block: 8px; }
+  .starter-prompts { margin-block: auto; }
   .empty-state { display: none; }
   .composer-hint { padding-block: 4px; }
 }
