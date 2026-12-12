@@ -1,3 +1,8 @@
+.apk-link { color: var(--text-secondary); font-size: 13px; display: block; padding: 12px; text-underline-offset: 3px; }
+.apk-link:hover { color: var(--text-primary); }
+.task-title { overflow-wrap: anywhere; }
+.task-row { flex-wrap: wrap; }
+.task-row .task-check { min-width: min(100%, 120px); }
 .task-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .task-check { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; text-align: left; }
 .task-circle {

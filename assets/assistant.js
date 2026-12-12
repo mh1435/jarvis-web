@@ -207,7 +207,6 @@ const jarvisAssistant = (() => {
       }
     });
   };
-  document.getElementById('assistantRefresh').onclick = event => perform(event.currentTarget, refresh);
   notificationButton.onclick = () => perform(notificationButton, deviceEnrolled ? disconnectNotifications : connectNotifications);
   document.querySelectorAll('[data-assistant-view]').forEach(control => {
     control.onclick = () => {
@@ -530,7 +529,14 @@ const jarvisAssistant = (() => {
     refresh().catch(() => {}); // Keep the last schedule during a connection interruption.
   }
   document.getElementById('alarmDialog').addEventListener('close', restoreAlarms);
-  window.addEventListener('DOMContentLoaded', restoreAlarms);
+  window.addEventListener('DOMContentLoaded', () => {
+    const view = location.hash.slice(1);
+    if (['tasks', 'reminders', 'routines'].includes(view) && typeof sessionForStorage !== 'undefined' && sessionForStorage?.exp * 1000 > Date.now()) {
+      history.replaceState(null, '', location.pathname + location.search);
+      document.getElementById('assistantOpen').click();
+      selectView(view);
+    } else restoreAlarms();
+  });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) restoreAlarms();
   });
@@ -592,6 +598,8 @@ const jarvisAssistant = (() => {
     const taskList = document.getElementById('assistantTaskList');
     if (!taskList) return;
     const tasks = getTasks();
+    clearDoneBtn.hidden = !tasks.some(task => task.done);
+    tasks.sort((a, b) => Number(a.done) - Number(b.done));
     taskList.replaceChildren();
     if (!tasks.length) { taskList.append(node('li', 'No tasks yet. Add one above or ask Yume in chat.')); return; }
     for (const task of tasks) {
@@ -600,7 +608,14 @@ const jarvisAssistant = (() => {
       checkBtn.type = 'button';
       checkBtn.append(node('span', task.done ? '✓' : '', 'task-circle'), node('span', task.title, 'task-title'));
       checkBtn.onclick = () => toggleTask(task.id);
-      row.append(checkBtn, button('Delete', () => removeTask(task.id)));
+      checkBtn.setAttribute('aria-pressed', String(task.done));
+      row.append(checkBtn);
+      if (!task.done) row.append(button('Remind', () => {
+        resetForm({ title: task.title.slice(0, 140), say: task.title, at: Date.now() + 3600000 });
+        selectView('reminders');
+        reminderForm.elements.at.focus();
+      }));
+      row.append(button('Delete', () => removeTask(task.id)));
       taskList.append(row);
     }
   }
@@ -616,16 +631,24 @@ const jarvisAssistant = (() => {
     clearDoneBtn.onclick = () => { saveJson(TASKS_KEY, getTasks().filter(t => !t.done)); renderTasks(); status.textContent = 'Completed tasks cleared.'; };
   }
 
+  const focusKey = 'yume_focus_end';
   let focusInterval = null, focusEndsAt = 0;
   function stopFocusTimer() {
     clearInterval(focusInterval); focusInterval = null;
+    localStorage.removeItem(focusKey);
     const banner = document.getElementById('focusBanner'); if (banner) banner.hidden = true;
   }
   function startFocusTimer(minutes = 25) {
     yumeAlarms.enableSound();
     const mins = Math.max(1, Math.min(120, Number(minutes) || 25));
-    stopFocusTimer();
-    focusEndsAt = Date.now() + mins * 60000;
+    const end = Date.now() + mins * 60000;
+    localStorage.setItem(focusKey, String(end));
+    runCountdown(end);
+    return mins;
+  }
+  function runCountdown(end) {
+    clearInterval(focusInterval);
+    focusEndsAt = end;
     const banner = document.getElementById('focusBanner'), clock = document.getElementById('focusClock');
     if (banner) banner.hidden = false;
     const tick = () => {
@@ -638,9 +661,19 @@ const jarvisAssistant = (() => {
         try { speakText('Focus session complete. Great work.', getActiveGem(), true).catch(() => {}); } catch {}
       }
     };
-    tick(); focusInterval = setInterval(tick, 1000);
-    return mins;
+    focusInterval = setInterval(tick, 1000);
+    tick();
   }
+  const savedEnd = Number(localStorage.getItem(focusKey));
+  if (savedEnd > Date.now() && savedEnd <= Date.now() + 7200000) runCountdown(savedEnd);
+  window.addEventListener('storage', event => {
+    if (!event.key?.endsWith('::' + focusKey) || event.key !== sessionForStorage?.email?.toLowerCase() + '::' + focusKey) return;
+    if (Number(event.newValue) > Date.now()) runCountdown(Number(event.newValue));
+    else {
+      clearInterval(focusInterval);
+      document.getElementById('focusBanner').hidden = true;
+    }
+  });
   const focusStopBtn = document.getElementById('focusStopBtn');
   if (focusStopBtn) focusStopBtn.onclick = stopFocusTimer;
 
@@ -678,7 +711,7 @@ const jarvisAssistant = (() => {
     };
   }
   const focusBtn = document.getElementById('assistantFocusBtn');
-  if (focusBtn) focusBtn.onclick = () => { status.textContent = 'Started ' + startFocusTimer(25) + '-minute focus sprint.'; };
+  if (focusBtn) focusBtn.onclick = () => { status.textContent = 'Started ' + startFocusTimer(document.getElementById('focusDuration').value) + '-minute focus sprint.'; };
 
   function shouldUseAgent(prompt, explicitAction) {
     if (!agentModeEnabled) return false;

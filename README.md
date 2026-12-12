@@ -21,3 +21,9 @@ Open the app and use **Actions** to manage reminders and browser notifications. 
 - Serve the site over HTTPS for push notifications. On iPhone and iPad, add Yume to the Home Screen, then enable notifications from the installed web app. The browser and operating system decide when notifications appear. While Yume is open, a due reminder shows an alert and attempts a chime and any saved speech. Tap the page after a reload to allow sound. Recent missed alerts appear for up to ten minutes. Background notifications require permission and cannot guarantee spoken audio on a locked phone.
 
 Drafting mail does not send it. Open the draft in your mail app to choose the recipient and send it.
+
+## Android
+
+Download [Yume for Android 8 or later](https://anime-ai-v2.onrender.com/Yume.apk). The native home screen opens the hosted assistant in a browser tab for Google sign-in. Native alarms and timers use the phone's Clock app. Voice reminders use the website and its existing browser permissions.
+
+To rebuild, set TOOLS to the Android SDK build-tools 35 directory, PLATFORM to the API 35 android.jar file and KEYSTORE to the private signing keystore path outside the repository. Store its password in a private file with the same path plus .pass. Use a JDK with javac or set ECJ to the Eclipse compiler jar. Run `bash android/build.sh`. Keep the signing key for updates and increase versionCode in android/AndroidManifest.xml for each release.
