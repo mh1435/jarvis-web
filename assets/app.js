@@ -50,7 +50,7 @@
     function applyTheme() {
       const isLight = state.theme === 'light' || (state.theme === 'system' && systemTheme.matches);
       document.documentElement.classList.toggle('light', isLight);
-      document.querySelector('meta[name="theme-color"]').content = isLight ? '#f6f6f8' : '#080809';
+      document.querySelector('meta[name="theme-color"]').content = isLight ? '#ffffff' : '#191a1d';
     }
     applyTheme();
     systemTheme.addEventListener('change', applyTheme);
@@ -101,30 +101,13 @@
 
     function syncGemUI() {
       const gem = getActiveGem();
-      $('heroTitle').textContent = `Chat with ${gem.name}`;
-      $('promptInput').placeholder = `Talk to ${gem.name}...`;
-      $('sidebarActiveGemLabel').textContent = gem.name;
+      $('heroTitle').textContent = gem.id === 'jarvis' ? 'How can I help?' : gem.name;
+      $('promptInput').placeholder = gem.id === 'jarvis' ? 'Ask Jarvis anything' : `Message ${gem.name}`;
       $('sheetGemName').textContent = gem.name;
-      $('sidebarGemsList').innerHTML = state.gems.map(g => `
-        <button class="gem-item ${g.id === gem.id ? 'active' : ''}" data-gem-id="${g.id}">
-          <div class="gem-item-left">
-            <svg viewBox="0 0 24 24" style="width:15px;height:15px"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg>
-            <span>${escapeHtml(g.name)}</span>
-          </div>
-          <span class="gem-badge">Fish ID</span>
-        </button>
-      `).join('');
       document.dispatchEvent(new Event('jarvis:gem-changed'));
     }
     syncGemUI();
 
-    $('sidebarGemsList').onclick = e => {
-      const btn = e.target.closest('[data-gem-id]');
-      if (!btn) return;
-      state.activeGemId = btn.dataset.gemId;
-      saveState(); syncGemUI(); toggleSidebar(false);
-      showToast(`Switched to ${getActiveGem().name}`);
-    };
     $('sidebarManageGems').onclick = () => {
       toggleSidebar(false);
       state.settingsSubpage = 'gems';
@@ -151,15 +134,33 @@
     }
     renderModels();
 
-    $('modelBtn').onclick = e => { e.stopPropagation(); $('modelPopover').classList.toggle('open'); };
-    $('modelPopover').onclick = e => {
-      const btn = e.target.closest('[data-model]');
-      if (!btn) return;
-      state.model = btn.dataset.model;
-      saveState(); renderModels();
+    function closePickers() {
       $('modelPopover').classList.remove('open');
+      $('bottomGemMenu').hidden = true;
+      $('modelBtn').setAttribute('aria-expanded', 'false');
+      $('bottomGemPill').setAttribute('aria-expanded', 'false');
+    }
+    $('modelBtn').onclick = () => {
+      const open = !$('modelPopover').classList.contains('open');
+      closePickers();
+      $('modelPopover').classList.toggle('open', open);
+      $('modelBtn').setAttribute('aria-expanded', String(open));
     };
-    document.addEventListener('click', () => $('modelPopover').classList.remove('open'));
+    $('modelPopover').onclick = e => {
+      const option = e.target.closest('[data-model]');
+      if (!option) return;
+      state.model = option.dataset.model;
+      saveState(); renderModels(); closePickers();
+      $('modelBtn').focus();
+    };
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#modelBtn, #bottomGemPill, #modelPopover, #bottomGemMenu')) closePickers();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const trigger = document.querySelector('.topbar [aria-expanded="true"]:not(#menuBtn)');
+      if (trigger) { closePickers(); trigger.focus(); }
+    });
 
     function toggleSidebar(open) {
       $('sidebar').classList.toggle('open', open);
@@ -180,16 +181,21 @@
     });
 
     function renderChatList() {
-      $('chatHistoryList').innerHTML = state.chats.length
-        ? state.chats.map(c => `
+      const query = $('chatSearch').value.trim().toLowerCase();
+      const chats = query ? state.chats.filter(chat =>
+        String(chat.title).toLowerCase().includes(query) ||
+        chat.messages.some(message => String(message.content).toLowerCase().includes(query))
+      ) : state.chats;
+      $('chatHistoryList').innerHTML = chats.length
+        ? chats.map(c => `
             <div class="chat-item ${c.id === state.activeChatId ? 'active' : ''}" data-cid="${c.id}">
-              <span class="chat-item-title">${escapeHtml(c.title)}</span>
+              <button class="chat-item-title">${escapeHtml(c.title)}</button>
               <button class="chat-del-btn" data-del-cid="${c.id}" aria-label="Delete chat">
                 <svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
             </div>
           `).join('')
-        : '<div style="padding:10px 12px;font-size:12.5px;color:var(--text-muted);">No conversations yet</div>';
+        : `<p class="history-empty">${query ? 'No matching chats' : 'No conversations yet'}</p>`;
     }
     $('chatHistoryList').onclick = e => {
       const del = e.target.closest('[data-del-cid]');
@@ -206,7 +212,12 @@
       state.activeChatId = item.dataset.cid;
       renderChatList(); renderMessages(); toggleSidebar(false);
     };
+    $('chatSearch').oninput = renderChatList;
+    $('sidebarActions').onclick = () => { toggleSidebar(false); $('assistantOpen').click(); };
+    $('sidebarCanvas').onclick = () => { toggleSidebar(false); $('actCanvas').click(); };
+    $('quickChat').onclick = () => $('newChatBtn').click();
     $('newChatBtn').onclick = () => {
+      $('chatSearch').value = '';
       state.activeChatId = null;
       renderChatList(); renderMessages(); toggleSidebar(false);
     };
@@ -226,7 +237,7 @@
     function renderMessages() {
       const chat = state.chats.find(c => c.id === state.activeChatId);
       const msgs = chat ? chat.messages : [];
-      $('emptyState').style.display = msgs.length ? 'none' : 'block';
+      $('workspace').classList.toggle('is-empty', msgs.length === 0);
       $('messagesList').innerHTML = msgs.map((m, i) => `
         <div class="msg ${m.role === 'user' ? 'user' : 'assistant'}">
           ${m.role === 'assistant' && Array.isArray(m.trace) && m.trace.length ? `<div class="agent-trace"><span class="agent-trace-dot"></span><span>${m.trace.map(escapeHtml).join(' · ')}</span></div>` : ''}
@@ -510,6 +521,7 @@
     document.querySelectorAll('[data-starter-prompt]').forEach(button => {
       button.onclick = () => {
         $('promptInput').value = button.dataset.starterPrompt;
+        $('promptInput').dispatchEvent(new Event('input'));
         $('promptInput').focus();
       };
     });
@@ -1025,22 +1037,6 @@
         }
       };
 
-      // --- C. HIDE SIDEBAR GEMS SECTION ---
-      function hideSidebarGemsSection() {
-        const labels = Array.from(document.querySelectorAll('div, span, p, h3, h4'));
-        for (const el of labels) {
-          if ((el.textContent || '').trim().toUpperCase() === 'ANIME & PERSONA GEMS') {
-            const headerRow = el.parentElement;
-            if (headerRow) {
-              headerRow.style.display = 'none';
-              if (headerRow.nextElementSibling) {
-                headerRow.nextElementSibling.style.display = 'none';
-              }
-            }
-          }
-        }
-      }
-
       // --- D. OFFICIAL ANIME CHARACTER PORTRAITS (VIA /api/avatar) ---
       const PIC_STORE = 'jarvis_official_pics_v6';
       for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -1262,28 +1258,6 @@
 
         const style = document.createElement('style');
         style.textContent = `
-          #live-call-toggle-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, rgba(138,180,248,0.22), rgba(168,199,250,0.12));
-            border: 1px solid rgba(138,180,248,0.45);
-            color: #e8f0fe;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-left: auto;
-            margin-right: 8px;
-            flex-shrink: 0;
-          }
-          #live-call-toggle-btn.lco-fixed-fallback {
-            position: fixed;
-            top: 12px;
-            right: 10px;
-            z-index: 9990;
-          }
           #live-call-overlay {
             display: none;
           }
@@ -1526,22 +1500,8 @@
         `;
         document.head.appendChild(style);
 
-        const btn = document.createElement('button');
-        btn.id = 'live-call-toggle-btn';
-        btn.type = 'button';
-        btn.innerHTML = '<span>📹</span><span>Video Call</span>';
-
-        function mountHeaderToggleButton() {
-          const menuBtn = document.querySelector('#menuBtn, #sidebarToggle, button[aria-label*="Menu"]');
-          const headerBar = menuBtn ? menuBtn.parentElement : document.querySelector('header, nav');
-          if (headerBar && getComputedStyle(headerBar).display.includes('flex')) {
-            headerBar.appendChild(btn);
-          } else {
-            btn.classList.add('lco-fixed-fallback');
-            document.body.appendChild(btn);
-          }
-        }
-        mountHeaderToggleButton();
+        const btn = $('live-call-toggle-btn');
+        btn.addEventListener('click', () => toggleSheet(false));
 
         const overlay = document.createElement('div');
         overlay.id = 'live-call-overlay';
@@ -2472,127 +2432,53 @@
         }
       })();
 
-      function mountBottomGemPicker() {
-        hideSidebarGemsSection();
-        const textarea = document.querySelector('textarea');
-        if (!textarea) return;
-        const inputBox = textarea.closest('div');
-        const toolbar = inputBox && (inputBox.querySelector('div:last-of-type') || inputBox);
-        const firstBtn = toolbar && toolbar.querySelector('button');
-        if (!firstBtn || !firstBtn.parentElement) return;
-
-        let pill = document.getElementById('bottomGemPill');
-        if (!pill) {
-          pill = document.createElement('button');
-          pill.type = 'button';
-          pill.id = 'bottomGemPill';
-          pill.style.cssText = [
-            'display:inline-flex',
-            'align-items:center',
-            'gap:7px',
-            'height:34px',
-            'padding:0 11px 0 6px',
-            'margin-left:8px',
-            'border-radius:999px',
-            'background:#252729',
-            'border:1px solid #3c4043',
-            'color:#e3e3e3',
-            'font-size:12.5px',
-            'font-weight:500',
-            'cursor:pointer',
-            'max-width:175px',
-            'white-space:nowrap',
-            'flex-shrink:0',
-            'pointer-events:auto',
-            'z-index:20'
-          ].join(';');
-          firstBtn.parentElement.insertBefore(pill, firstBtn.nextSibling);
+      function mountCharacterPicker() {
+        const pill = $('bottomGemPill');
+        const menu = $('bottomGemMenu');
+        function renderSelection() {
+          const active = getActiveGem();
+          const isJarvis = active.id === 'jarvis';
+          pill.title = `Switch character · ${active.name}`;
+          pill.setAttribute('aria-label', pill.title);
+          pill.innerHTML = `${isJarvis ? '<span class="orb"></span>' : avatarHtml(active, 26)}
+            <span class="character-name">${escapeHtml(active.name)}</span>
+            <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
+          $('heroPortrait').innerHTML = isJarvis ? '<span class="orb"></span>' : avatarHtml(active, 68);
         }
 
-        let menu = document.getElementById('bottomGemMenu');
-        if (!menu) {
-          menu = document.createElement('div');
-          menu.id = 'bottomGemMenu';
-          menu.style.cssText = [
-            'position:fixed',
-            'bottom:84px',
-            'left:16px',
-            'width:270px',
-            'max-height:58vh',
-            'overflow-y:auto',
-            'background:#1e1f20',
-            'border:1px solid #333537',
-            'border-radius:14px',
-            'padding:6px',
-            'z-index:99999',
-            'display:none',
-            'box-shadow:0 12px 32px rgba(0,0,0,0.8)'
-          ].join(';');
-          document.body.appendChild(menu);
+        function renderCharacters() {
+          const active = getActiveGem();
+          menu.innerHTML = '<h2>Choose a character</h2>' + state.gems.map(gem =>
+            `<button type="button" data-gid="${escapeHtml(gem.id)}" aria-pressed="${gem.id === active.id}">
+              ${gem.id === 'jarvis' ? '<span class="orb"></span>' : avatarHtml(gem, 30)}
+              <span>${escapeHtml(gem.name)}</span>
+              ${gem.id === active.id ? '<svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>' : ''}
+            </button>`
+          ).join('');
         }
 
-        let lastRenderedKey = '';
-        function syncPillLabel(force) {
-          hideSidebarGemsSection();
-          const active = typeof getActiveGem === 'function' ? getActiveGem() : getList()[0];
-          const key = active ? `${active.id}:${active.name}:${charPics[active.id] || ''}` : 'none';
-          if (!force && key === lastRenderedKey) return;
-          lastRenderedKey = key;
-          const name = active ? active.name : 'Character';
-          $('heroPortrait').innerHTML = avatarHtml(active, 56);
-          pill.innerHTML = `${avatarHtml(active, 22)}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(name)}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>`;
-        }
-
-        function renderBottomMenu() {
-          const list = getList();
-          const active = typeof getActiveGem === 'function' ? getActiveGem() : null;
-          menu.innerHTML = `<div style="padding:6px 10px;font-size:10.5px;font-weight:600;letter-spacing:0.06em;color:#8e918f;">SELECT CHARACTER</div>` +
-            list.map(g => {
-              const isSel = active && active.id === g.id;
-              return `<button type="button" data-gid="${g.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:none;border-radius:10px;background:${isSel ? '#2b2d30' : 'transparent'};color:#e3e3e3;font-size:13px;text-align:left;cursor:pointer;">
-                <span style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
-                  ${avatarHtml(g, 28)}
-                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.name)}</span>
-                </span>
-                <span style="font-size:11px;color:${isSel ? '#8ab4f8' : '#8e918f'};flex-shrink:0;">${isSel ? '✓' : 'Fish ID'}</span>
-              </button>`;
-            }).join('');
-
-          menu.querySelectorAll('button[data-gid]').forEach(item => {
-            item.onclick = (ev) => {
-              ev.stopPropagation();
-              const id = item.getAttribute('data-gid');
-              if (typeof selectGem === 'function') selectGem(id);
-              else if (typeof setActiveGem === 'function') setActiveGem(id);
-              else if (typeof state !== 'undefined') {
-                state.activeGemId = id;
-                state.gemId = id;
-                if (typeof saveState === 'function') saveState();
-              }
-              syncPillLabel(true);
-              menu.style.display = 'none';
-            };
-          });
-        }
-
-        pill.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          renderBottomMenu();
-          menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        menu.onclick = event => {
+          const item = event.target.closest('[data-gid]');
+          if (!item) return;
+          state.activeGemId = item.dataset.gid;
+          saveState();
+          syncGemUI();
+          closePickers();
+          pill.focus();
         };
-
-        document.addEventListener('click', () => {
-          menu.style.display = 'none';
-        });
-
-        syncPillLabel(true);
-        document.addEventListener('jarvis:gem-changed', () => syncPillLabel(false));
-        document.addEventListener('click', () => requestAnimationFrame(() => syncPillLabel(false)));
-        window.addEventListener('storage', () => syncPillLabel(false));
+        pill.onclick = () => {
+          const show = menu.hidden;
+          closePickers();
+          if (!show) return;
+          renderCharacters();
+          menu.hidden = false;
+          pill.setAttribute('aria-expanded', 'true');
+        };
+        document.addEventListener('jarvis:gem-changed', renderSelection);
+        syncGemUI();
         loadCharacterPics(() => {
-          syncPillLabel(true);
-          if (menu.style.display !== 'none') renderBottomMenu();
+          renderSelection();
+          if (!menu.hidden) renderCharacters();
         });
       }
 
@@ -2674,7 +2560,7 @@
       }
 
       function initAll() {
-        mountBottomGemPicker();
+        mountCharacterPicker();
         const gate = document.getElementById('googleAuthGate');
         const nowSec = Math.floor(Date.now() / 1000);
         if (currentSession && currentSession.email && (!currentSession.exp || currentSession.exp > nowSec + 60)) {

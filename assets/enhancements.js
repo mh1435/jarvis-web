@@ -22,13 +22,6 @@
     canvas: localStorage.getItem("jai_s_canvas") || ""
   };
 
-  function isAuthUi(el) {
-    if (!el) return false;
-    if (el.closest("#g_id_onload, [data-client_id], [src*='accounts.google.com'], iframe[src*='accounts.google.com'], .nsm7Bb-HzV7m-LgbsSe")) return true;
-    var txt = (el.innerText || "").toLowerCase();
-    return txt.indexOf("sign in to continue") !== -1 || txt.indexOf("sign in with your google account") !== -1;
-  }
-
   function updatePill() {
     var lbl = document.getElementById("jai-mode-label");
     if (lbl) lbl.textContent = S.mode;
@@ -122,8 +115,7 @@
   }
 
   function getComposer() {
-    var all = Array.from(document.querySelectorAll('textarea, input[type="text"], [contenteditable="true"]'));
-    return all.find(function (el) { return !isAuthUi(el) && !el.closest("#jai-sheet-backdrop"); }) || null;
+    return document.getElementById('promptInput');
   }
 
   function setInputText(txt) {
@@ -156,11 +148,13 @@
 
   window.jarvisDockAutoSpeak = function () { return S.autoSpeak; };
 
+  var curTab = "modes";
   function openSheet(tab) {
     curTab = tab || curTab;
     updatePill();
     document.getElementById("jai-sheet-backdrop").style.display = "flex";
     renderTab(curTab);
+    document.getElementById("jai-sheet-close").focus();
   }
   function closeSheet() {
     document.getElementById("jai-sheet-backdrop").style.display = "none";
@@ -172,6 +166,7 @@
       b.classList.toggle("active", b.dataset.tab === tab);
     });
     var v = document.getElementById("jai-tab-view");
+    v.scrollTop = 0;
 
     if (tab === "modes") {
       v.innerHTML =
@@ -181,18 +176,18 @@
           var on = S.mode === m.id;
           return '<button type="button" data-mode="' + esc(m.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(84,84,88,0.42);color:inherit;text-align:left;cursor:pointer;">' +
             '<div><div style="font-size:15px;font-weight:500;">' + esc(m.id) + '</div>' +
-            '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">' + esc(m.sub) + '</div></div>' +
-            '<span style="color:#0A84FF;font-size:17px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
+            '<div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">' + esc(m.sub) + '</div></div>' +
+            '<span style="color:var(--focus-ring);font-size:17px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
         }).join("") +
         '</div>' +
         '<div class="jai-group">' +
         '<div class="jai-group-row">' +
         '<div><div style="font-size:15px;font-weight:500;">Fast Context Window</div>' +
-        '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">Keep recent turns crisp for lower latency</div></div>' +
+        '<div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">Keep recent turns crisp for lower latency</div></div>' +
         '<button type="button" id="jai-cmp-tog" class="jai-switch' + (S.compactCtx ? " on" : "") + '" aria-label="Fast Context"></button></div>' +
         '<div class="jai-group-row">' +
         '<div><div style="font-size:15px;font-weight:500;">Fact checking guidance</div>' +
-        '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">Ask the model to flag claims that need verification</div></div>' +
+        '<div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">Ask the model to flag claims that need verification</div></div>' +
         '<button type="button" id="jai-web-tog" class="jai-switch' + (S.web ? " on" : "") + '" aria-label="Fact checking guidance"></button></div></div>';
 
       v.querySelectorAll("[data-mode]").forEach(function (b) {
@@ -209,14 +204,14 @@
           var on = S.lore === l.id;
           return '<button type="button" data-lore="' + esc(l.id) + '" class="jai-group-row" style="width:100%;background:transparent;border:none;border-bottom:0.5px solid rgba(84,84,88,0.42);color:inherit;text-align:left;cursor:pointer;">' +
             '<div><div style="font-size:15px;font-weight:500;">' + esc(l.id) + '</div>' +
-            '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">' + esc(l.sub) + '</div></div>' +
-            '<span style="color:#0A84FF;font-size:17px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
+            '<div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">' + esc(l.sub) + '</div></div>' +
+            '<span style="color:var(--focus-ring);font-size:17px;font-weight:700;">' + (on ? "✓" : "") + '</span></button>';
         }).join("") +
         '</div>' +
         '<div class="jai-group">' +
         '<div class="jai-group-row">' +
         '<div><div style="font-size:15px;font-weight:500;">Auto-Speak Replies</div>' +
-        '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:2px;">Play character voice automatically on new replies</div></div>' +
+        '<div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">Play character voice automatically on new replies</div></div>' +
         '<button type="button" id="jai-as-tog" class="jai-switch' + (S.autoSpeak ? " on" : "") + '" aria-label="Auto-Speak"></button></div></div>' +
         '<div><div class="jai-dock-label" style="margin-bottom:6px;">Custom Character &amp; System Directive</div>' +
         '<textarea id="jai-csys" class="jai-ta" rows="3" placeholder="e.g., Address me concisely, keep answers crisp, or set custom lore...">' + esc(S.customSys) + '</textarea></div>';
@@ -231,7 +226,7 @@
       v.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px;">' +
         '<span class="jai-dock-label">Code &amp; Markdown Workspace</span>' +
-        '<span id="jcv-stat" style="font-size:12px;color:rgba(235,235,245,0.6);">0 chars</span></div>' +
+        '<span id="jcv-stat" style="font-size:12px;color:var(--text-secondary);">0 chars</span></div>' +
         '<textarea id="jcv-ta" class="jai-ta" rows="10" placeholder="Draft code, HTML/JS, or structured prompts here..."></textarea>' +
         '<iframe id="jcv-prev" sandbox="allow-scripts" title="Canvas preview" style="display:none;width:100%;height:220px;border-radius:16px;border:0.5px solid rgba(255,255,255,0.14);background:#ffffff;"></iframe>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
@@ -273,18 +268,18 @@
 
     } else if (tab === "prompts") {
       v.innerHTML =
-        '<div id="jp-fill-box" style="display:none;background:rgba(44,44,46,0.75);padding:13px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.14);"></div>' +
+        '<div id="jp-fill-box" style="display:none;background:var(--bg-card);padding:13px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.14);"></div>' +
         '<div class="jai-group">' +
         S.prompts.map(function (p, i) {
           return '<div class="jai-group-row" style="align-items:flex-start;">' +
             '<div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;">' + esc(p.t) + '</div>' +
-            '<div style="font-size:12.5px;color:rgba(235,235,245,0.6);margin-top:3px;white-space:pre-wrap;">' + esc(p.b) + '</div></div>' +
+            '<div style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;white-space:pre-wrap;">' + esc(p.b) + '</div></div>' +
             '<div style="display:flex;gap:6px;flex:0 0 auto;">' +
             '<button type="button" data-use="' + i + '" class="jai-btn sm">Use</button>' +
             '<button type="button" data-del="' + i + '" class="jai-btn ghost sm">Delete</button></div></div>';
         }).join("") +
         '</div>' +
-        '<details style="background:rgba(44,44,46,0.56);padding:12px 15px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.09);">' +
+        '<details style="background:var(--bg-card);padding:12px 15px;border-radius:18px;border:0.5px solid rgba(255,255,255,0.09);">' +
         '<summary style="cursor:pointer;font-size:14px;font-weight:500;">+ New Prompt Template</summary>' +
         '<input id="jp-nt" class="jai-in" placeholder="Template name" style="margin-top:10px;" />' +
         '<textarea id="jp-nb" class="jai-ta" rows="3" placeholder="Prompt body (use [topic] or [code] for variables)" style="margin-top:8px;"></textarea>' +
@@ -345,7 +340,7 @@
                 '<button type="button" data-dm="' + i + '" class="jai-btn ghost sm">Remove</button></div>';
             }).join("") +
             '</div>'
-          : '<div style="font-size:13px;color:rgba(235,235,245,0.45);padding:8px 4px;">No saved memories yet. Type /remember fact in chat or add above.</div>');
+          : '<div style="font-size:13px;color:var(--text-secondary);padding:8px 4px;">No saved memories yet. Type /remember fact in chat or add above.</div>');
 
       v.querySelector("#jm-add").onclick = function () {
         var val = v.querySelector("#jm-in").value.trim();
@@ -365,7 +360,7 @@
       var chars = ms.reduce(function (a, b) { return a + b.text.length; }, 0);
       v.innerHTML =
         '<div class="jai-group"><div class="jai-group-row">' +
-        '<span style="font-size:13px;color:rgba(235,235,245,0.6);">Current thread: <strong style="color:#FFFFFF;">' + ms.length + ' msgs</strong> (~' + Math.round(chars / 4) + ' tokens)</span>' +
+        '<span style="font-size:13px;color:var(--text-secondary);">Current thread: <strong style="color:var(--text-primary);">' + ms.length + ' msgs</strong> (~' + Math.round(chars / 4) + ' tokens)</span>' +
         '<div style="display:flex;gap:6px;">' +
         '<button type="button" id="jb-save" class="jai-btn sm">Bookmark</button>' +
         '<button type="button" id="je-md" class="jai-btn ghost sm">Export .md</button></div></div></div>' +
@@ -375,10 +370,10 @@
           ? '<div class="jai-dock-label" style="margin-top:4px;">Bookmarked Threads</div><div class="jai-group">' +
             S.bookmarks.map(function (bm, i) {
               return '<details class="jai-group-row" style="display:block;">' +
-                '<summary style="cursor:pointer;font-size:14px;font-weight:500;">' + esc(bm.title) + ' <span style="color:rgba(235,235,245,0.5);font-weight:400;">(' + esc(bm.date) + ')</span></summary>' +
+                '<summary style="cursor:pointer;font-size:14px;font-weight:500;">' + esc(bm.title) + ' <span style="color:var(--text-secondary);font-weight:400;">(' + esc(bm.date) + ')</span></summary>' +
                 '<div style="margin-top:8px;font-size:12.5px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">' +
                 bm.msgs.map(function (m) {
-                  return '<div><strong style="color:#ffffff;">' + esc(m.role.toUpperCase()) + ':</strong> <span style="color:#d1d1d6;white-space:pre-wrap;">' + esc(m.text) + '</span></div>';
+                  return '<div><strong style="color:var(--text-primary);">' + esc(m.role.toUpperCase()) + ':</strong> <span style="color:var(--text-secondary);white-space:pre-wrap;">' + esc(m.text) + '</span></div>';
                 }).join("") +
                 '</div><button type="button" data-rbm="' + i + '" class="jai-btn ghost sm" style="margin-top:8px;">Delete</button></details>';
             }).join("") +
@@ -415,10 +410,10 @@
         sh.innerHTML = hits.length
           ? '<div class="jai-group">' + hits.map(function (h, idx) {
               return '<div data-hit="' + idx + '" class="jai-group-row" style="display:block;cursor:pointer;">' +
-                '<strong style="color:#ffffff;font-size:11.5px;">' + esc(h.role.toUpperCase()) + '</strong>' +
-                '<div style="color:rgba(235,235,245,0.6);font-size:13px;margin-top:2px;">' + esc(h.text.slice(0, 140)) + '...</div></div>';
+                '<strong style="color:var(--text-primary);font-size:11.5px;">' + esc(h.role.toUpperCase()) + '</strong>' +
+                '<div style="color:var(--text-secondary);font-size:13px;margin-top:2px;">' + esc(h.text.slice(0, 140)) + '...</div></div>';
             }).join("") + '</div>'
-          : '<div style="font-size:13px;color:rgba(235,235,245,0.45);">No matching messages.</div>';
+          : '<div style="font-size:13px;color:var(--text-secondary);">No matching messages.</div>';
         sh.querySelectorAll("[data-hit]").forEach(function (el) {
           el.onclick = function () {
             var target = hits[Number(el.dataset.hit)].el;
@@ -462,36 +457,14 @@
 
   }
 
-  function polishMenusAndSettings() {
-    document.querySelectorAll("div, section, aside, ul").forEach(function (el) {
-      if (el.id === "jai-sheet-backdrop" || el.id === "jai-slash-menu" || el.closest("#jai-sheet-backdrop,#jai-slash-menu") || isAuthUi(el)) return;
-      var txt = (el.innerText || "").toLowerCase();
-      var st = window.getComputedStyle(el);
-
-      if ((txt.indexOf("voice provider") !== -1 || txt.indexOf("api key") !== -1 || txt.indexOf("custom system") !== -1 || txt.indexOf("gem manager") !== -1) &&
-          el.offsetHeight > 140) {
-        el.classList.add("jai-apple-settings-panel");
-        return;
-      }
-
-      if (st.position === "fixed" && el.offsetWidth > 180 && el.offsetWidth < window.innerWidth * 0.92 && el.offsetHeight > window.innerHeight * 0.5) {
-        el.classList.add("jai-apple-sidebar");
-        bindSidebarClose(el);
-        return;
-      }
-
-      if ((st.position === "fixed" || st.position === "absolute" || el.getAttribute("role") === "menu" || el.getAttribute("role") === "listbox") &&
-          el.offsetParent !== null && el.offsetHeight > 45 && el.offsetHeight < window.innerHeight * 0.85 && el.offsetWidth > 100) {
-        el.classList.add("jai-apple-popover");
-      }
-    });
-  }
-
   function wire() {
     var sb = document.getElementById("jai-sheet-backdrop");
     var sc = document.getElementById("jai-sheet-close");
     var sg = document.getElementById("jai-sheet-grabber");
     if (sc) sc.onclick = closeSheet;
+    sb.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeSheet();
+    });
     if (sg) sg.onclick = closeSheet;
     if (sb) sb.onclick = function (e) { if (e.target === sb) closeSheet(); };
 
@@ -499,31 +472,9 @@
       t.onclick = function () { renderTab(t.dataset.tab); };
     });
 
-    var vcBtn = null;
-    document.querySelectorAll('button, a, [role="button"]').forEach(function (el) {
-      if (el.id === "jai-mode-pill" || el.closest("#jai-sheet-backdrop,#jai-slash-menu,#jai-hero-cards") || isAuthUi(el)) return;
-      var t = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-      if (t.indexOf("video call") !== -1 || t.indexOf("3d call") !== -1 || t.indexOf("3d model") !== -1) {
-        el.style.setProperty("display", "none", "important");
-        if (!vcBtn) vcBtn = el;
-      }
-    });
-
-    if (!document.getElementById("jai-mode-pill")) {
-      var pill = document.createElement("button");
-      pill.type = "button";
-      pill.id = "jai-mode-pill";
-      pill.title = "Open Intelligence & Persona Settings";
-      pill.innerHTML = '<span id="jai-mode-dot"></span><span id="jai-mode-label">' + esc(S.mode) + '</span><span style="color:rgba(235,235,245,0.6);font-size:11px;">⌄</span>';
-      pill.onclick = function () { openSheet(curTab); };
-      if (vcBtn && vcBtn.parentElement) {
-        vcBtn.parentElement.insertBefore(pill, vcBtn);
-      }
-    }
-
+    document.getElementById('jai-mode-pill').onclick = function () { openSheet(curTab); };
+    bindSidebarClose(document.getElementById('sidebar'));
     updatePill();
-    polishMenusAndSettings();
-    polishComposer();
 
     var inp = getComposer();
     if (inp && !inp.dataset.jaiSlashBound) {
@@ -585,21 +536,5 @@
     }
   }
 
-  var rafId = null;
-  function sched() {
-    if (rafId) return;
-    rafId = requestAnimationFrame(function () {
-      rafId = null;
-      try { wire(); } catch (e) {}
-    });
-  }
-
-  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", sched);
-  else sched();
-  new MutationObserver(function (records) {
-    if (records.some(function (record) {
-      var container = record.target.nodeType === 1 ? record.target : record.target.parentElement;
-      return container && container.closest('#settingsScreen, #plusSheet, #jai-sheet-backdrop');
-    })) sched();
-  }).observe(document.body, { childList: true, subtree: true });
+  wire();
 })();

@@ -75,34 +75,6 @@
     }
     .sidebar.open { transform: translateX(0); }
 
-    .sidebar-top {
-      padding: 14px; display: flex; align-items: center; gap: 8px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .new-chat-btn {
-      flex: 1; display: flex; align-items: center; gap: 10px;
-      padding: 10px 14px; border-radius: 12px;
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      font-weight: 500; font-size: 13.5px; transition: background 0.15s;
-    }
-    .new-chat-btn:hover { background: var(--bg-card-hover); }
-
-    .sidebar-section-label {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-      color: var(--text-muted); padding: 12px 16px 6px; display: flex; justify-content: space-between; align-items: center;
-    }
-
-    .gem-strip {
-      padding: 0 12px 8px; display: flex; flex-direction: column; gap: 3px;
-      max-height: 245px; overflow-y: auto; border-bottom: 1px solid var(--border-subtle);
-    }
-    .gem-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 12px; border-radius: 11px; font-size: 13.5px;
-      color: var(--text-secondary); text-align: left; transition: background 0.15s, color 0.15s;
-    }
-    .gem-item:hover, .gem-item.active { background: var(--bg-card); color: var(--text-primary); }
-    .gem-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .gem-badge {
       font-size: 10px; padding: 2px 6px; border-radius: 6px;
       background: var(--bg-elevated); color: var(--text-muted);
@@ -130,28 +102,6 @@
 
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
 
-    .topbar {
-      height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle); flex-shrink: 0;
-    }
-    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .menu-square-btn {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      display: inline-flex; align-items: center; justify-content: center;
-      color: var(--text-primary); transition: background 0.15s;
-    }
-    .menu-square-btn:hover { background: var(--bg-card-hover); }
-
-    .model-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 12px; border-radius: 10px;
-      font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
-      max-width: 245px; transition: background 0.15s;
-    }
-    .model-btn:hover { background: var(--bg-card); }
-    .model-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
     .model-popover {
       position: fixed; top: 60px; left: 12px; right: 12px; max-width: 360px;
       max-height: 72dvh; overflow-y: auto;
@@ -173,16 +123,6 @@
     .model-option-desc { font-size: 11.5px; color: var(--text-muted); }
 
     .chat-scroll { flex: 1; overflow-y: auto; padding: 20px 18px 24px; display: flex; flex-direction: column; }
-    .empty-state { margin: auto; max-width: 520px; width: 100%; text-align: left; padding: 12px 2px; }
-    .hero-badge {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 18px; color: var(--text-primary);
-    }
-    .empty-title { font-size: 28px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 10px; }
-    .empty-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.55; }
-
     .messages { max-width: 740px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     .msg { display: flex; flex-direction: column; gap: 6px; }
     .msg.user { align-items: flex-end; }
@@ -209,43 +149,12 @@
     }
     .msg-chip-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
 
-    .composer-wrap { padding: 8px 14px 14px; max-width: 764px; width: 100%; margin: 0 auto; }
     .active-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .mode-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
       border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border-strong);
       font-size: 12px; color: var(--text-primary);
     }
-    .composer-box {
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 22px; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .composer-input {
-      width: 100%; background: transparent; border: none; outline: none; resize: none;
-      max-height: 150px; min-height: 24px; font-size: 15px; line-height: 1.45;
-    }
-    .composer-bar { display: flex; align-items: center; justify-content: space-between; }
-    .composer-actions-left, .composer-actions-right { display: flex; align-items: center; gap: 8px; }
-    .plus-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
-      display: inline-flex; align-items: center; justify-content: center;
-      transition: background 0.15s;
-    }
-    .plus-btn:hover { background: var(--bg-card-hover); }
-    .mic-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center;
-      color: var(--text-secondary); transition: background 0.15s, color 0.15s;
-    }
-    .mic-btn.listening { background: var(--accent-solid); color: var(--accent-contrast); }
-    .send-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--accent-solid); color: var(--accent-contrast);
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .composer-hint { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
-
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 70;
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
