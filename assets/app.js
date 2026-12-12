@@ -10,6 +10,11 @@
       return [...byId.values()];
     }
 
+    const nameOrder = new Intl.Collator('en', { sensitivity: 'base' });
+    function charactersByName() {
+      return state.gems.slice().sort((a, b) => nameOrder.compare(a.name, b.name));
+    }
+
     // Only use inspected cover art, keyed by the original character, never by a custom voice.
     const originals = new Map(DEFAULT_GEMS.map(gem => [gem.id, gem]));
     const lookupPortraits = new Set(['miku', 'lelouch', 'naoya', 'yoruichi', 'urahara', 'frieren']);
@@ -17,6 +22,7 @@
       const original = originals.get(gem.id);
       if (!original || original.name !== gem.name) return '';
       if (gem.id === 'jarvis') return '/assets/jarvis-192.png';
+      if (['reze', 'teto', 'vergil'].includes(gem.id)) return '/assets/' + gem.id + '.png';
       if (gem.id === 'light') return 'https://cdn.myanimelist.net/images/characters/6/63870.jpg';
       if (lookupPortraits.has(gem.id)) return '/api/portrait/' + gem.id;
       return 'https://public-platform.r2.fish.audio/coverimage/' + original.fishId;
@@ -761,7 +767,7 @@
         $('settingsHeaderTitle').textContent = 'Characters';
         body.innerHTML = `
           <div class="settings-group" style="margin-bottom:14px;">
-            ${state.gems.map(g => `
+            ${charactersByName().map(g => `
               <div class="settings-row character-row">
                 ${avatarHtml(g, 36)}
                 <div style="flex:1;min-width:0;">
@@ -2100,7 +2106,7 @@
 
         function renderCharacters() {
           const active = getActiveGem();
-          menu.innerHTML = '<h2>Choose a character</h2>' + state.gems.map(gem =>
+          menu.innerHTML = '<h2>Choose a character</h2>' + charactersByName().map(gem =>
             `<button type="button" data-gid="${escapeHtml(gem.id)}" aria-pressed="${gem.id === active.id}">
               ${gem.id === 'jarvis' ? '<span class="orb"></span>' : avatarHtml(gem, 30)}
               <span>${escapeHtml(gem.name)}</span>
