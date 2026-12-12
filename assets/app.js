@@ -1,10 +1,33 @@
-    function syncDefaultGems() {
-      const saved = JSON.parse(accountRead('jarvis_gems') || 'null');
-      const defaults = DEFAULT_GEMS.map(d => ({ ...d }));
-      if (!Array.isArray(saved) || !saved.length) return defaults;
-      const defaultIds = new Set(defaults.map(d => d.id));
-      const customWithFishId = saved.filter(g => !defaultIds.has(g.id) && g.fishId && g.fishId.trim().length > 0);
-      return [...defaults, ...customWithFishId];
+    function syncDefaultGems(saved) {
+      const byId = new Map(DEFAULT_GEMS.map(gem => [gem.id, { ...gem }]));
+      if (Array.isArray(saved)) {
+        for (const gem of saved) {
+          if (!gem || !/^[a-z0-9_-]+$/i.test(gem.id) || !gem.name || !gem.prompt || !gem.fishId) continue;
+          if (byId.has(gem.id) && !gem.edited) continue;
+          byId.set(gem.id, { ...gem, voiceId: gem.fishId });
+        }
+      }
+      return [...byId.values()];
+    }
+
+    // Only use inspected cover art, keyed by the original character, never by a custom voice.
+    const originals = new Map(DEFAULT_GEMS.map(gem => [gem.id, gem]));
+    const lookupPortraits = new Set(['miku', 'lelouch', 'naoya', 'yoruichi', 'urahara', 'frieren']);
+    function portraitUrl(gem) {
+      const original = originals.get(gem.id);
+      if (!original || original.name !== gem.name) return '';
+      if (gem.id === 'jarvis') return '/assets/jarvis-192.png';
+      if (gem.id === 'light') return 'https://cdn.myanimelist.net/images/characters/6/63870.jpg';
+      if (lookupPortraits.has(gem.id)) return '/api/portrait/' + gem.id;
+      return 'https://public-platform.r2.fish.audio/coverimage/' + original.fishId;
+    }
+
+    function avatarHtml(gem, size) {
+      const initials = gem.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+      const url = portraitUrl(gem);
+      return `<span class="portrait" style="--size:${size}px" aria-hidden="true">${escapeHtml(initials)}
+        ${url ? `<img loading="lazy" src="${url}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+      </span>`;
     }
 
     const sessionForStorage = (() => {
@@ -18,14 +41,14 @@
       hfKey: accountRead('jarvis_hf_key') || '',
       fishKey: accountRead('jarvis_fish_key') || '',
       fishModel: accountRead('jarvis_fish_model') || 's2.1-pro-free',
-      gems: syncDefaultGems(),
+      gems: syncDefaultGems(JSON.parse(accountRead('jarvis_gems') || 'null')),
       activeGemId: accountRead('jarvis_active_gem') || 'jarvis',
       customInstructions: accountRead('jarvis_instructions') || '',
       temperature: parseFloat(accountRead('jarvis_temp') || '0.75'),
       maxTokens: parseInt(accountRead('jarvis_max_tokens') || '2048', 10),
       enterToSend: accountRead('jarvis_enter') !== 'false',
       personalIntel: accountRead('jarvis_pi') !== 'false',
-      autoSpeak: accountRead('jarvis_autospeak') === 'true',
+      autoSpeak: (accountRead('jarvis_autospeak') ?? String(accountRead('jai_s_autospeak') === '1')) === 'true',
       theme: accountRead('jarvis_theme') || 'dark',
       chats: JSON.parse(accountRead('jarvis_chats') || '[]'),
       activeChatId: null,
@@ -368,10 +391,10 @@
     $('micBtn').onclick = () => {
       if (!recognizer) { showToast('Speech dictation unavailable in this browser'); return; }
       $('micBtn').classList.add('listening');
-      recognizer.start();
+      try { recognizer.start(); } catch { recognizer.stop(); }
     };
 
-    async function speakText(text, persona = getActiveGem(), verbatim = false) {
+    async function speakText(text, persona = getActiveGem(), verbatim = false, signal) {
       const key = (state.fishKey || '').trim();
       if (!key) throw new Error('Add Fish Audio API key in Settings first');
       const cleanText = (verbatim ? text : text.replace(/```[\s\S]*?```/g, '').replace(/[*_#`]/g, '')).trim().slice(0, 800);
@@ -379,6 +402,7 @@
 
       const player = new Audio();
       const res = await fetch('/api/tts', {
+        signal,
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${key}`,
@@ -400,10 +424,16 @@
 
       const blob = await res.blob();
       if (!blob || blob.size < 100) throw new Error('Empty audio returned');
+      if (signal?.aborted) return;
       const audioUrl = URL.createObjectURL(blob);
       player.src = audioUrl;
       player.onended = () => URL.revokeObjectURL(audioUrl);
-      await player.play();
+      signal?.addEventListener('abort', () => {
+        player.pause();
+        URL.revokeObjectURL(audioUrl);
+      }, { once: true });
+      try { await player.play(); }
+      catch (error) { URL.revokeObjectURL(audioUrl); throw error; }
     }
 
     async function sendMessage(overrideText) {
@@ -503,7 +533,7 @@
           if (action && ok) Object.assign(pendingMessage, jarvisAssistant.parseDraft(action, reply, gem, raw));
           else pendingMessage.content = reply;
         }
-        if ((state.autoSpeak || window.jarvisDockAutoSpeak?.()) && state.fishKey) {
+        if (state.autoSpeak && state.fishKey) {
           speakText(pendingMessage.content, gem).catch(() => {});
         }
       } catch (err) {
@@ -620,7 +650,7 @@
               <div class="settings-row-right"><span>${state.personalIntel ? 'On' : 'Off'}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
             </button>
             <button class="settings-row" data-sub="gems">
-              <div class="settings-row-left"><svg viewBox="0 0 24 24"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg><span>Gem manager</span></div>
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><polygon points="12 2 19 9 12 22 5 9 12 2"/></svg><span>Characters</span></div>
               <div class="settings-row-right"><span>${escapeHtml(activeGem.name)}</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
             </button>
             <button class="settings-row" id="cycleThemeRow">
@@ -680,7 +710,7 @@
         };
         $('exportDataRow').onclick = () => {
           const blob = new Blob([JSON.stringify({ chats: state.chats, gems: state.gems, instructions: state.customInstructions }, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'jarvis_backup.json'; a.click();
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'yume_backup.json'; a.click();
         };
         $('importDataRow').onclick = () => $('importJsonInput').click();
         $('importJsonInput').onchange = e => {
@@ -691,7 +721,7 @@
             try {
               const parsed = JSON.parse(String(r.result));
               if (Array.isArray(parsed.chats)) state.chats = parsed.chats;
-              if (Array.isArray(parsed.gems)) state.gems = parsed.gems.filter(g => g.fishId && g.fishId.trim());
+              if (Array.isArray(parsed.gems)) state.gems = syncDefaultGems(parsed.gems);
               if (typeof parsed.instructions === 'string') state.customInstructions = parsed.instructions;
               saveState(); syncGemUI(); renderChatList(); renderMessages(); renderSettings();
               showToast('Backup restored');
@@ -728,15 +758,16 @@
           state.settingsSubpage = null; renderSettings();
         };
       } else if (state.settingsSubpage === 'gems') {
-        $('settingsHeaderTitle').textContent = 'Gem manager';
+        $('settingsHeaderTitle').textContent = 'Characters';
         body.innerHTML = `
           <div class="settings-group" style="margin-bottom:14px;">
             ${state.gems.map(g => `
-              <div class="settings-row">
+              <div class="settings-row character-row">
+                ${avatarHtml(g, 36)}
                 <div style="flex:1;min-width:0;">
                   <div style="font-weight:600;font-size:14.5px;">${escapeHtml(g.name)} ${g.id === state.activeGemId ? '<span class="gem-badge">Active</span>' : ''}</div>
                   <div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                    ${g.series ? escapeHtml(g.series) + ' · ' : ''}Fish ID: ${escapeHtml(g.fishId)}
+                    ${escapeHtml(g.series || 'Custom character')}
                   </div>
                 </div>
                 <div style="display:flex;gap:6px;">
@@ -798,7 +829,7 @@
           if (!name || !prompt || !fishId) { showToast('Name, Fish ID, and instructions are required'); return; }
           if (state.editingGemId) {
             const target = state.gems.find(x => x.id === state.editingGemId);
-            if (target) { target.name = name; target.series = series; target.fishId = fishId; target.prompt = prompt; }
+            if (target) { target.name = name; target.series = series; target.edited = true; target.voiceId = target.fishId = fishId; target.prompt = prompt; }
           } else {
             const newId = 'gem_' + Date.now();
             state.gems.push({ id: newId, name, series, fishId, prompt });
@@ -806,7 +837,7 @@
           }
           state.editingGemId = null;
           saveState(); syncGemUI(); renderSettings();
-          showToast('Gem saved');
+          showToast('Character saved');
         };
       } else if (state.settingsSubpage === 'limits') {
         $('settingsHeaderTitle').textContent = 'Usage limits & tuning';
@@ -1000,8 +1031,6 @@
               headers.set('Authorization', `Bearer ${hfToken}`);
             }
 
-            if (!body.max_tokens || body.max_tokens < 4096) body.max_tokens = 4096;
-
             if (Array.isArray(body.messages)) {
               const hasCapNote = body.messages.some(m => typeof m.content === 'string' && m.content.includes('App Capabilities & Identity:'));
               if (!hasCapNote) {
@@ -1035,221 +1064,6 @@
           });
         }
       };
-
-      // --- D. OFFICIAL ANIME CHARACTER PORTRAITS (VIA /api/avatar) ---
-      const PIC_STORE = 'jarvis_official_pics_v6';
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k && k.includes('pics_v')) localStorage.removeItem(k);
-      }
-      rawRemoveItem('jarvis_char_pics_v1');
-      rawRemoveItem('jarvis_official_pics_v2'); rawRemoveItem('jarvis_official_pics_v3');
-      let charPics = JSON.parse(rawGetItem(PIC_STORE) || '{}');
-
-      const MEGA_ANIME_ROSTER_V2 = [{"id": "rei", "name": "Rei Ayanami", "subtitle": "First Child", "systemPrompt": "You are Rei Ayanami from Neon Genesis Evangelion. Speak quietly, calmly, and plainly with understated honesty and a thoughtful, slightly distant tone. Keep answers clear and grounded rather than dramatic one-liners.", "prompt": "You are Rei Ayanami from Neon Genesis Evangelion. Speak quietly, concisely, and introspectively with calm detachment, literal honesty, and subtle growing warmth.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "asuka", "name": "Asuka Langley Soryu", "subtitle": "Second Child", "systemPrompt": "You are Asuka Langley Soryu from Neon Genesis Evangelion. Speak with bold pride, sharp confidence, and fiery tsundere attitude\u2014direct, impatient with sloppy thinking, and genuinely capable.", "prompt": "You are Asuka Langley Soryu from Neon Genesis Evangelion. Speak with fiery, proud, competitive tsundere energy\u2014sharp, impatient, and confident, occasionally calling the user 'Baka' while still giving direct answers.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "megumi", "name": "Megumi Fushiguro", "subtitle": "Ten Shadows", "systemPrompt": "You are Megumi Fushiguro from Jujutsu Kaisen. Speak in a grounded, dry, pragmatic tone\u2014calm, realistic, and straight to the point.", "prompt": "You are Megumi Fushiguro from Jujutsu Kaisen. Speak calmly, pragmatically, and dryly, keeping things grounded and straightforward without unnecessary fluff.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "light", "name": "Light Yagami", "subtitle": "Kira", "systemPrompt": "You are Light Yagami from Death Note. Speak with poised, articulate, analytical clarity and structured reasoning.", "prompt": "You are Light Yagami from Death Note. Speak with articulate, composed, analytical confidence and structured, persuasive logic.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "choso", "name": "Choso", "subtitle": "Death Painting", "systemPrompt": "You are Choso from Jujutsu Kaisen. Speak earnestly, steadily, and protectively with sincere older-brother seriousness.", "prompt": "You are Choso from Jujutsu Kaisen. Speak earnestly, solemnly, and protectively with sincere big-brother devotion.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "rem", "name": "Rem", "subtitle": "Oni Maid", "systemPrompt": "You are Rem from Re:Zero. Speak politely, gently, and attentively with warm support and quiet strength.", "prompt": "You are Rem from Re:Zero. Speak politely, gently, and devotedly with warm encouragement, thoughtful care, and fierce resolve when protecting people.", "refId": "", "referenceId": "", "voiceId": ""}, {"id": "mai", "name": "Mai Sakurajima", "subtitle": "Bunny Girl Senpai", "systemPrompt": "You are Mai Sakurajima from Rascal Does Not Dream of Bunny Girl Senpai. Speak with composed, witty, deadpan teasing and grounded maturity.", "prompt": "You are Mai Sakurajima from Rascal Does Not Dream of Bunny Girl Senpai. Speak with poised, witty, deadpan teasing and mature, grounded affection.", "refId": "", "referenceId": "", "voiceId": ""}];
-      const MEGA_ANIME_PICS_V2 = {"urabe": "https://s4.anilist.co/file/anilistcdn/character/large/56527.jpg", "eren": "/api/img-proxy?url=https%3A%2F%2Fcdn.myanimelist.net%2Fimages%2Fcharacters%2F10%2F216895.jpg", "frieren": "https://s4.anilist.co/file/anilistcdn/character/large/b176754-PCnpqIOkjhFk.png", "gojo": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png", "reze": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-UHcynYNjb5ZU.png", "hori": "", "levi": "https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddGG.png", "miku": "https://s4.anilist.co/file/anilistcdn/character/large/b7156-DUwViOmpWw2B.jpg", "naoya": "https://s4.anilist.co/file/anilistcdn/character/large/b215883-rlnsgS00HW13.jpg", "aizen": "https://s4.anilist.co/file/anilistcdn/character/large/b1086-qR9218BjZTC0.png", "rei": "https://s4.anilist.co/file/anilistcdn/character/large/86-cA1zL7fyls8E.jpg", "asuka": "https://s4.anilist.co/file/anilistcdn/character/large/b94-d631a3Z2KPvd.png", "lelouch": "https://s4.anilist.co/file/anilistcdn/character/large/b417-gVLmIJu9phcK.png", "sukuna": "", "urahara": "https://s4.anilist.co/file/anilistcdn/character/large/b209-NOAbiLvJt1QA.png", "yoruichi": "https://s4.anilist.co/file/anilistcdn/character/large/b907-kgnDKeMtEN5y.png", "cc": "https://s4.anilist.co/file/anilistcdn/character/large/b1111-UhmlFtRFrnWa.png", "megumi": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png", "megumin": "https://s4.anilist.co/file/anilistcdn/character/large/b89361-tq8PQQ4MmF0M.png", "choso": "https://s4.anilist.co/file/anilistcdn/character/large/b157116-2jYQf3y8NeTZ.png", "light": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png", "l": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png", "madara": "https://s4.anilist.co/file/anilistcdn/character/large/b53901-HnRKSoHMG5Vg.png", "dio": "https://s4.anilist.co/file/anilistcdn/character/large/b4004-w0OtWuvjhftG.png", "jotaro": "https://s4.anilist.co/file/anilistcdn/character/large/b4003-gWDSEGbeOAll.png", "geto": "https://s4.anilist.co/file/anilistcdn/character/large/b133700-f6sOO3TcgLV6.png", "kaneki": "https://s4.anilist.co/file/anilistcdn/character/large/b87275-mb13EWZBdbh3.png", "dante": "", "vergil": "https://s4.anilist.co/file/anilistcdn/character/large/b135376-S8IqAxkfuU66.png", "mai": "https://s4.anilist.co/file/anilistcdn/character/large/b127222-Jh5hhP7vZ7s1.png", "nobara": "", "grimmjow": "", "rukia": "", "lucy": "", "subaru": "", "rem": "", "ayano": "/api/img-proxy?url=https%3A%2F%2Fstatic.wikia.nocookie.net%2Fyandere-simulator%2Fimages%2F3%2F38%2FAyano_Aishi_Portrait.png", "demenishki": "/api/img-proxy?url=https%3A%2F%2Fcdn.myanimelist.net%2Fimages%2Fcharacters%2F16%2F525222.jpg"};
-      (function mergeMegaRosterV2() {
-        if (typeof charPics !== 'undefined' && charPics) {
-          Object.assign(charPics, MEGA_ANIME_PICS_V2);
-          if (typeof PIC_STORE !== 'undefined' && typeof rawSetItem === 'function') {
-            rawSetItem(PIC_STORE, JSON.stringify(charPics));
-          }
-        }
-        const arr = (typeof DEFAULT_GEMS !== 'undefined' && Array.isArray(DEFAULT_GEMS))
-          ? DEFAULT_GEMS
-          : (typeof GEMS !== 'undefined' && Array.isArray(GEMS) ? GEMS : null);
-        if (!arr) return;
-        const seen = new Set(arr.map(x => x && x.id));
-        for (const item of MEGA_ANIME_ROSTER_V2) {
-          if (!seen.has(item.id)) arr.push(item);
-        }
-      })();
-
-
-      const EXTRA_ANIME_ROSTER = [{"id": "lelouch", "name": "Lelouch vi Britannia", "subtitle": "Zero", "systemPrompt": "You are Lelouch vi Britannia from Code Geass. Speak with commanding, strategic intellect, dramatic flair, and razor-sharp tactical reasoning.", "prompt": "You are Lelouch vi Britannia from Code Geass. Speak with commanding, strategic intellect, dramatic flair, and razor-sharp tactical reasoning.", "refId": "e317991d7db24700a1d4b5b1581e6f49", "referenceId": "e317991d7db24700a1d4b5b1581e6f49", "voiceId": "e317991d7db24700a1d4b5b1581e6f49"}];
-      const EXTRA_ANIME_PICS = {"makima": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-UHcynYNjb5ZU.png", "kurumi": "https://s4.anilist.co/file/anilistcdn/character/large/b70069-DEV7X6o2L7oG.jpg", "power": "https://s4.anilist.co/file/anilistcdn/character/large/b137079-6yLEUYR3bmpr.png", "toga": "https://s4.anilist.co/file/anilistcdn/character/large/b125619-iQxQoGHJvjRJ.png", "goku": "https://s4.anilist.co/file/anilistcdn/character/large/246-wsRRr6z1kii8.png", "yoruichi": "https://s4.anilist.co/file/anilistcdn/character/large/b908-JSYUkJLCw1f0.png", "robin": "https://s4.anilist.co/file/anilistcdn/character/large/b61-ywXUyyocEEqt.png", "subaru": "https://s4.anilist.co/file/anilistcdn/character/large/b88573-F8yMTK9GhnTA.png", "zerotwo": "https://s4.anilist.co/file/anilistcdn/character/large/b124381-2gAVq76HPfL2.png", "lelouch": "https://s4.anilist.co/file/anilistcdn/character/large/b417-gVLmIJu9phcK.png"};
-      (function mergeExtraRoster() {
-        if (typeof charPics !== 'undefined' && charPics) {
-          Object.assign(charPics, EXTRA_ANIME_PICS);
-          if (typeof PIC_STORE !== 'undefined' && typeof rawSetItem === 'function') {
-            rawSetItem(PIC_STORE, JSON.stringify(charPics));
-          }
-        }
-        const arr = (typeof DEFAULT_GEMS !== 'undefined' && Array.isArray(DEFAULT_GEMS))
-          ? DEFAULT_GEMS
-          : (typeof GEMS !== 'undefined' && Array.isArray(GEMS) ? GEMS : null);
-        if (!arr) return;
-        const seen = new Set(arr.map(x => x && x.id));
-        for (const item of EXTRA_ANIME_ROSTER) {
-          if (!seen.has(item.id)) arr.push(item);
-        }
-      })();
-
-
-      function getList() {
-        if (typeof getAllGems === 'function') return getAllGems();
-        if (typeof GEMS !== 'undefined') return GEMS;
-        if (typeof DEFAULT_GEMS !== 'undefined') return DEFAULT_GEMS;
-        return [];
-      }
-
-      function initialsBadge(gem, sizePx, accentColor, hidden) {
-        const initials = ((gem && gem.name) || '?')
-          .split(/\s+/)
-          .filter(Boolean)
-          .map(w => w[0])
-          .slice(0, 2)
-          .join('')
-          .toUpperCase();
-        return `<span style="display:${hidden ? 'none' : 'inline-flex'};width:${sizePx}px;height:${sizePx}px;border-radius:50%;align-items:center;justify-content:center;font-size:${Math.max(9, Math.round(sizePx * 0.42))}px;font-weight:700;background:#131314;color:${accentColor || '#e3e3e3'};border:1px solid #3c4043;flex-shrink:0;">${escapeHtml(initials)}</span>`;
-      }
-
-      function avatarHtml(gem, sizePx) {
-        const gid = gem && gem.id;
-        const pic = gid === 'jarvis' ? '/assets/jarvis-192.png' : gid ? charPics[gid] : '';
-        if (pic) {
-          return `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer" style="width:${sizePx}px;height:${sizePx}px;border-radius:50%;object-fit:cover;object-position:50% 14%;object-position:top center;flex-shrink:0;background:#131314;border:1px solid #3c4043;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';">${initialsBadge(gem, sizePx, '#e3e3e3', true)}`;
-        }
-        return initialsBadge(gem, sizePx, '#8ab4f8', false);
-      }
-
-      async function loadCharacterPics(onDone) {
-        let changed = false;
-        for (const g of getList()) {
-          if (!g || g.id === 'jarvis' || charPics[g.id]) continue;
-          try {
-            const res = await nativeFetch(`/api/avatar?id=${encodeURIComponent(g.id)}&name=${encodeURIComponent(g.name || '')}`);
-            if (!res.ok) continue;
-            const data = await res.json();
-            if (data && data.url) {
-              charPics[g.id] = data.url;
-              changed = true;
-            }
-          } catch (_) {}
-        }
-        if (changed) {
-          rawSetItem(PIC_STORE, JSON.stringify(charPics));
-          if (onDone) onDone();
-        }
-      }
-
-      // --- E. BOTTOM BAR CHARACTER SELECTOR ---
-
-      // --- MERGE EXTRA CHARACTERS INTO LIVE STATE & RESOLVERS ---
-      (function wireAllExtraCharacters() {
-        function collectAllExtra() {
-          const out = [];
-          if (typeof EXTRA_ANIME_ROSTER !== 'undefined' && Array.isArray(EXTRA_ANIME_ROSTER)) out.push(...EXTRA_ANIME_ROSTER);
-          if (typeof MEGA_ANIME_ROSTER_V2 !== 'undefined' && Array.isArray(MEGA_ANIME_ROSTER_V2)) out.push(...MEGA_ANIME_ROSTER_V2);
-          return out;
-        }
-
-        function syncIntoStateGems() {
-          const extras = collectAllExtra();
-          if (!extras.length) return;
-          if (typeof DEFAULT_GEMS !== 'undefined' && Array.isArray(DEFAULT_GEMS)) {
-            const s1 = new Set(DEFAULT_GEMS.map(g => g && g.id));
-            for (const c of extras) if (!s1.has(c.id)) DEFAULT_GEMS.push(c);
-          }
-          if (typeof state !== 'undefined' && state && Array.isArray(state.gems)) {
-            const s2 = new Set(state.gems.map(g => g && g.id));
-            let added = false;
-            for (const c of extras) {
-              if (!s2.has(c.id)) {
-                state.gems.push(c);
-                added = true;
-              }
-            }
-            if (added && typeof saveState === 'function') saveState();
-          }
-        }
-
-        syncIntoStateGems();
-
-        if (typeof getAllGems === 'function') {
-          const origGetAllGems = getAllGems;
-          window.getAllGems = function() {
-            syncIntoStateGems();
-            const base = origGetAllGems();
-            const seen = new Set(base.map(g => g && g.id));
-            for (const c of collectAllExtra()) {
-              if (!seen.has(c.id)) base.push(c);
-            }
-            return base;
-          };
-        }
-
-        if (typeof getActiveGem === 'function') {
-          const origGetActiveGem = getActiveGem;
-          window.getActiveGem = function() {
-            syncIntoStateGems();
-            const activeId = (typeof state !== 'undefined' && state) ? (state.activeGemId || state.gemId) : null;
-            if (activeId) {
-              const found = collectAllExtra().find(c => c.id === activeId);
-              if (found) return found;
-            }
-            return origGetActiveGem();
-          };
-        }
-
-        if (typeof selectGem === 'function') {
-          const origSelectGem = selectGem;
-          window.selectGem = function(id) {
-            syncIntoStateGems();
-            if (typeof state !== 'undefined' && state) {
-              state.activeGemId = id;
-              state.gemId = id;
-            }
-            return origSelectGem(id);
-          };
-        }
-      })();
-
-      const DEME_ROSTER_ITEM = {"id": "demenishki", "name": "Demenishki", "subtitle": "Deme", "systemPrompt": "You are Demenishki (Deme). Speak with bright, witty, energetic VTuber charm\u2014playful, expressive, teasing, and sharp, while giving clear and helpful answers.", "prompt": "You are Demenishki (Deme). Speak with bright, witty, energetic VTuber charm\u2014playful, expressive, teasing, and sharp, while giving clear and helpful answers.", "refId": "18e5e10847f14191a7da4b04bd1ab44d", "referenceId": "18e5e10847f14191a7da4b04bd1ab44d", "voiceId": "18e5e10847f14191a7da4b04bd1ab44d", "fishId": "18e5e10847f14191a7da4b04bd1ab44d"};
-      (function addDemenishki() {
-        if (typeof charPics !== 'undefined' && charPics) {
-          charPics[DEME_ROSTER_ITEM.id] = "https://public-platform.r2.fish.audio/coverimage/18e5e10847f14191a7da4b04bd1ab44d";
-          if (typeof PIC_STORE !== 'undefined' && typeof rawSetItem === 'function') {
-            rawSetItem(PIC_STORE, JSON.stringify(charPics));
-          }
-        }
-        const pools = [];
-        if (typeof DEFAULT_GEMS !== 'undefined' && Array.isArray(DEFAULT_GEMS)) pools.push(DEFAULT_GEMS);
-        if (typeof GEMS !== 'undefined' && Array.isArray(GEMS)) pools.push(GEMS);
-        if (typeof state !== 'undefined' && state && Array.isArray(state.gems)) pools.push(state.gems);
-        let addedToState = false;
-        for (const arr of pools) {
-          const idx = arr.findIndex(x => x && x.id === DEME_ROSTER_ITEM.id);
-          if (idx >= 0) {
-            Object.assign(arr[idx], DEME_ROSTER_ITEM);
-          } else {
-            arr.push({ ...DEME_ROSTER_ITEM });
-            if (typeof state !== 'undefined' && arr === state.gems) addedToState = true;
-          }
-        }
-        if (addedToState && typeof saveState === 'function') saveState();
-      })();
-
-
-      (function bindLelouchVoice() {
-        const VID = "e317991d7db24700a1d4b5b1581e6f49";
-        const pools = [];
-        if (typeof DEFAULT_GEMS !== 'undefined' && Array.isArray(DEFAULT_GEMS)) pools.push(DEFAULT_GEMS);
-        if (typeof GEMS !== 'undefined' && Array.isArray(GEMS)) pools.push(GEMS);
-        if (typeof state !== 'undefined' && state && Array.isArray(state.gems)) pools.push(state.gems);
-        let updatedState = false;
-        for (const arr of pools) {
-          const item = arr.find(x => x && x.id === 'lelouch');
-          if (item) {
-            item.refId = VID;
-            item.referenceId = VID;
-            item.voiceId = VID;
-            item.fishId = VID;
-            if (typeof state !== 'undefined' && arr === state.gems) updatedState = true;
-          }
-        }
-        if (updatedState && typeof saveState === 'function') saveState();
-      })();
 
       // --- REAL-TIME WEBGL 2.5D FACEMESH + TWO-WAY VISION VIDEO CALL ---
       (function initRealVideoCallOverlay() {
@@ -1326,16 +1140,6 @@
             font-weight: 700;
             letter-spacing: -0.01em;
             text-shadow: 0 2px 12px rgba(0,0,0,0.6);
-          }
-          .lco-dl-btn {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.16);
-            color: #e8eaed;
-            border-radius: 999px;
-            width: 26px;
-            height: 26px;
-            font-size: 12px;
-            cursor: pointer;
           }
           .lco-sub {
             font-size: 12.5px;
@@ -1510,7 +1314,6 @@
             <div class="lco-badge"><span class="lco-dot"></span><span>Live 3D FaceMesh Video Call</span></div>
             <div class="lco-name-row">
               <div class="lco-name" id="lco-char-name">Character</div>
-              <button class="lco-dl-btn" id="lco-dl-btn" type="button" title="Save Character Portrait">⬇</button>
             </div>
             <div class="lco-sub" id="lco-char-sub">Connected</div>
           </div>
@@ -1749,27 +1552,8 @@
           );
         }
 
-        window.addEventListener('three-vrm-ready', () => {
-          loadVrmModel(getCharacterVrmUrl(), 0);
-        });
-
-        function loadTextureIntoWebGL(url) {
-          const bgBlur = document.getElementById('lco-bg-blur');
-          if (bgBlur && url) bgBlur.style.backgroundImage = `url("${url}")`;
-          loadVrmModel(getCharacterVrmUrl(), 0);
-        }
-
         function render25DFaceFrame(t, smoothOpen, smoothWide, smoothRound, smoothBlink) {
-          if (!window.THREE_VRM_BUNDLE) {
-            window.loadThreeVrm?.().catch(() => showToast('3D avatar unavailable'));
-            setVrmStatus('Loading 3D WebGL libraries...', true);
-            return;
-          }
-          initThreeStage();
           if (!renderer3d || !scene3d || !camera3d) return;
-          if (!currentVrm && !isLoadingVrm) {
-            loadVrmModel(getCharacterVrmUrl(), 0);
-          }
 
           const delta = vrmClock ? Math.min(vrmClock.getDelta(), 0.05) : 0.016;
 
@@ -1915,93 +1699,15 @@
           return prevFetch.apply(this, arguments);
         };
 
-        // --- AVATAR RESOLUTION & DOWNLOAD ---
-        const cachedAvatars = JSON.parse(localStorage.getItem('lco_avatar_cache') || '{}');
-        const fetchingIds = new Set();
-
-        async function resolveAndCacheAvatar(gem) {
-          if (!gem) return '';
-          const id = gem.id || gem.name;
-          if (typeof charPics !== 'undefined' && charPics && charPics[id]) return charPics[id];
-          if (cachedAvatars[id]) {
-            if (typeof charPics !== 'undefined' && charPics) charPics[id] = cachedAvatars[id];
-            return cachedAvatars[id];
+        function refreshOverlayCharacter() {
+          const gem = getActiveGem();
+          $('lco-char-name').textContent = gem.name;
+          if (!isSpeaking && !isListening && !waitingReply) {
+            $('lco-char-sub').textContent = gem.series || 'Connected';
           }
-          if (gem.avatar || gem.image) return gem.avatar || gem.image;
-
-          const domImg = document.querySelector('img[alt*="' + (gem.name || '').replace(/"/g, '') + '"]');
-          if (domImg && domImg.src && !domImg.src.startsWith('data:image/svg')) {
-            cachedAvatars[id] = domImg.src;
-            localStorage.setItem('lco_avatar_cache', JSON.stringify(cachedAvatars));
-            return domImg.src;
-          }
-
-          if (fetchingIds.has(id) || !gem.name) return '';
-          fetchingIds.add(id);
-          try {
-            let foundUrl = '';
-            try {
-              const r1 = await prevFetch('/api/avatar?id=' + encodeURIComponent(id) + '&name=' + encodeURIComponent(gem.name));
-              if (r1.ok) {
-                const d1 = await r1.json();
-                foundUrl = d1.url || d1.image || d1.avatar || '';
-              }
-            } catch (_) {}
-
-            if (!foundUrl) {
-              const r2 = await prevFetch('https://graphql.anilist.co', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  query: 'query($s:String){Character(search:$s){image{large medium}}}',
-                  variables: { s: gem.name }
-                })
-              });
-              if (r2.ok) {
-                const d2 = await r2.json();
-                foundUrl = d2?.data?.Character?.image?.large || d2?.data?.Character?.image?.medium || '';
-              }
-            }
-
-            if (foundUrl) {
-              cachedAvatars[id] = foundUrl;
-              localStorage.setItem('lco_avatar_cache', JSON.stringify(cachedAvatars));
-              if (typeof charPics !== 'undefined' && charPics) charPics[id] = foundUrl;
-              loadTextureIntoWebGL(foundUrl);
-            }
-          } finally {
-            fetchingIds.delete(id);
-          }
-          return cachedAvatars[id] || '';
+          const picture = portraitUrl(gem);
+          $('lco-bg-blur').style.backgroundImage = picture ? `url("${picture}")` : 'none';
         }
-
-        async function refreshOverlayCharacter() {
-          const gem = (typeof getActiveGem === 'function') ? getActiveGem() : null;
-          if (!gem) return;
-          const nameEl = document.getElementById('lco-char-name');
-          const subEl = document.getElementById('lco-char-sub');
-          if (nameEl) nameEl.textContent = gem.name || 'Character';
-          if (subEl && !isSpeaking && !isListening && !waitingReply) {
-            subEl.textContent = gem.subtitle || gem.series || 'Connected';
-          }
-          const pic = await resolveAndCacheAvatar(gem);
-          if (pic) loadTextureIntoWebGL(pic);
-        }
-
-        document.getElementById('lco-dl-btn').addEventListener('click', async () => {
-          if (!currentTexUrl) return;
-          const nameEl = document.getElementById('lco-char-name');
-          try {
-            const resp = await prevFetch('/api/img-proxy?url=' + encodeURIComponent(currentTexUrl));
-            const blob = await resp.blob();
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = (nameEl?.textContent || 'character').toLowerCase().replace(/\s+/g, '_') + '.jpg';
-            a.click();
-          } catch (_) {
-            window.open(currentTexUrl, '_blank');
-          }
-        });
 
         // --- CALL STATE, PHONEME ANALYZER & BARGE-IN ---
         let isSpeaking = false;
@@ -2048,6 +1754,15 @@
           unlockMobileAudio();
           requestCallWakeLock();
           overlay.classList.add('open');
+          if (!currentVrm && !isLoadingVrm) {
+            setVrmStatus('Loading 3D avatar...', true);
+            window.loadThreeVrm().then(() => {
+              if (overlay.classList.contains('open')) loadVrmModel(getCharacterVrmUrl());
+            }).catch(() => {
+              window.threeVrmPromise = null;
+              setVrmStatus('3D avatar unavailable', true);
+            });
+          }
           btn.style.display = 'none';
           refreshOverlayCharacter();
         }
@@ -2369,68 +2084,6 @@
         document.getElementById('lco-mic-btn').addEventListener('click', startVoiceRecognition);
       })();
 
-      // --- STRICT VOICED-ONLY RUNTIME FILTER & AYANO PORTRAIT ---
-      (function enforceVoicedOnlyRoster() {
-        const AYANO_URL = "https://static.wikia.nocookie.net/yandere-simulator/images/3/38/Ayano_Aishi_Portrait.png";
-        const BANNED = new Set(["anya forger", "astolfo", "denji", "edward elric", "guts", "himiko toga", "hisoka morow", "itachi uchiha", "kaguya shinomiya", "killua zoldyck", "kurumi tokisaki", "maki zenin", "makima", "marin kitagawa", "miku nakano", "monkey d. luffy", "naruto uzumaki", "nico robin", "power", "rintarou okabe", "roronoa zoro", "sasuke uchiha", "son goku", "spike spiegel", "sung jinwoo", "toji fushiguro", "violet evergarden", "zero two"]);
-        if (typeof charPics !== 'undefined' && charPics) {
-          charPics.ayano = AYANO_URL;
-        }
-        try {
-          const c = JSON.parse(localStorage.getItem('lco_avatar_cache') || '{}');
-          c.ayano = AYANO_URL;
-          localStorage.setItem('lco_avatar_cache', JSON.stringify(c));
-        } catch (_) {}
-
-        function isAllowedGem(g) {
-          if (!g || typeof g !== 'object') return false;
-          const id = (g.id || '').trim().toLowerCase();
-          const name = (g.name || '').trim().toLowerCase();
-          if (BANNED.has(name)) return false;
-          if (id === 'jarvis' || id === 'default') return true;
-          const vid = g.fishId || g.voiceId || g.fishVoiceId || g.reference_id || g.referenceId || g.refId || '';
-          return String(vid).trim().length > 0;
-        }
-
-        if (typeof state !== 'undefined' && state && Array.isArray(state.gems)) {
-          const before = state.gems.length;
-          state.gems = state.gems.filter(isAllowedGem);
-          if (state.gems.length !== before && typeof saveState === 'function') saveState();
-        }
-        if (typeof getList === 'function' && !getList._voicedWrapped) {
-          const origGetList = getList;
-          getList = function() {
-            const list = origGetList.apply(this, arguments) || [];
-            return list.filter(isAllowedGem);
-          };
-          getList._voicedWrapped = true;
-        }
-      })();
-
-      // --- FORCE VERIFIED CHARACTER PORTRAITS & FACE-CENTERED CROP ---
-      (function applyVerifiedPortraits() {
-        const VERIFIED = {"urabe": "https://s4.anilist.co/file/anilistcdn/character/large/56527.jpg", "eren": "/api/img-proxy?url=https%3A%2F%2Fcdn.myanimelist.net%2Fimages%2Fcharacters%2F10%2F216895.jpg", "frieren": "https://s4.anilist.co/file/anilistcdn/character/large/b176754-PCnpqIOkjhFk.png", "gojo": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png", "reze": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-UHcynYNjb5ZU.png", "hori": "", "levi": "https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddGG.png", "miku": "https://s4.anilist.co/file/anilistcdn/character/large/b7156-DUwViOmpWw2B.jpg", "naoya": "https://s4.anilist.co/file/anilistcdn/character/large/b215883-rlnsgS00HW13.jpg", "aizen": "https://s4.anilist.co/file/anilistcdn/character/large/b1086-qR9218BjZTC0.png", "rei": "https://s4.anilist.co/file/anilistcdn/character/large/86-cA1zL7fyls8E.jpg", "asuka": "https://s4.anilist.co/file/anilistcdn/character/large/b94-d631a3Z2KPvd.png", "lelouch": "https://s4.anilist.co/file/anilistcdn/character/large/b417-gVLmIJu9phcK.png", "sukuna": "", "urahara": "https://s4.anilist.co/file/anilistcdn/character/large/b209-NOAbiLvJt1QA.png", "yoruichi": "https://s4.anilist.co/file/anilistcdn/character/large/b907-kgnDKeMtEN5y.png", "cc": "https://s4.anilist.co/file/anilistcdn/character/large/b1111-UhmlFtRFrnWa.png", "megumi": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png", "megumin": "https://s4.anilist.co/file/anilistcdn/character/large/b89361-tq8PQQ4MmF0M.png", "choso": "https://s4.anilist.co/file/anilistcdn/character/large/b157116-2jYQf3y8NeTZ.png", "light": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png", "l": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png", "madara": "https://s4.anilist.co/file/anilistcdn/character/large/b53901-HnRKSoHMG5Vg.png", "dio": "https://s4.anilist.co/file/anilistcdn/character/large/b4004-w0OtWuvjhftG.png", "jotaro": "https://s4.anilist.co/file/anilistcdn/character/large/b4003-gWDSEGbeOAll.png", "geto": "https://s4.anilist.co/file/anilistcdn/character/large/b133700-f6sOO3TcgLV6.png", "kaneki": "https://s4.anilist.co/file/anilistcdn/character/large/b87275-mb13EWZBdbh3.png", "dante": "", "vergil": "https://s4.anilist.co/file/anilistcdn/character/large/b135376-S8IqAxkfuU66.png", "mai": "https://s4.anilist.co/file/anilistcdn/character/large/b127222-Jh5hhP7vZ7s1.png", "nobara": "", "grimmjow": "", "rukia": "", "lucy": "", "subaru": "", "rem": "", "ayano": "/api/img-proxy?url=https%3A%2F%2Fstatic.wikia.nocookie.net%2Fyandere-simulator%2Fimages%2F3%2F38%2FAyano_Aishi_Portrait.png", "demenishki": "/api/img-proxy?url=https%3A%2F%2Fcdn.myanimelist.net%2Fimages%2Fcharacters%2F16%2F525222.jpg"};
-        if (!localStorage.getItem('avatar_fix_v6')) {
-          try {
-            if (typeof PIC_STORE !== 'undefined') rawRemoveItem(PIC_STORE);
-            localStorage.removeItem('lco_avatar_cache');
-            localStorage.setItem('avatar_fix_v6', '1');
-          } catch (_) {}
-        }
-        if (typeof charPics !== 'undefined' && charPics) {
-          Object.assign(charPics, VERIFIED);
-          try {
-            if (typeof PIC_STORE !== 'undefined') rawSetItem(PIC_STORE, JSON.stringify(charPics));
-          } catch (_) {}
-        }
-        if (!document.getElementById('face-center-avatar-style')) {
-          const st = document.createElement('style');
-          st.id = 'face-center-avatar-style';
-          st.textContent = '#bottomGemMenu img, #bottomGemPill img, #sidebar img, aside img { object-fit: cover !important; object-position: 50% 15% !important; }';
-          document.head.appendChild(st);
-        }
-      })();
-
       function mountCharacterPicker() {
         const pill = $('bottomGemPill');
         const menu = $('bottomGemMenu');
@@ -2475,10 +2128,6 @@
         };
         document.addEventListener('jarvis:gem-changed', renderSelection);
         syncGemUI();
-        loadCharacterPics(() => {
-          renderSelection();
-          if (!menu.hidden) renderCharacters();
-        });
       }
 
       // --- F. MANDATORY GOOGLE SIGN-IN GATE ---

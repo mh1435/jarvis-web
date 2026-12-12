@@ -67,6 +67,10 @@ const jarvisAssistant = (() => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Reminder service unavailable.');
+    if (data.reminder) {
+      ++loadVersion;
+      yumeAlarms.update([data.reminder]);
+    }
     return data;
   }
 
@@ -108,11 +112,13 @@ const jarvisAssistant = (() => {
     const version = ++loadVersion;
     const { reminders } = await api('list');
     if (version !== loadVersion) return;
+    yumeAlarms.update(reminders, true);
     list.replaceChildren();
     const statuses = {
       scheduled: 'Scheduled', sent: 'Notification sent', due: 'Due', cancelled: 'Cancelled', failed: 'Notification failed'
     };
-    const sorted = reminders.toSorted((a, b) => {
+    const sorted = reminders.map(item => item.status === 'scheduled' && item.at <= Date.now()
+      ? { ...item, status: 'due' } : item).sort((a, b) => {
       const byStatus = Number(b.status === 'scheduled') - Number(a.status === 'scheduled');
       return byStatus || (a.status === 'scheduled' ? a.at - b.at : b.at - a.at);
     });
@@ -146,6 +152,7 @@ const jarvisAssistant = (() => {
 
   async function connectNotifications() {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      if (/iPhone|iPad/.test(navigator.userAgent)) throw new Error('Add Yume to your Home Screen, then open it there to enable notifications.');
       throw new Error('This browser does not support background notifications for this site.');
     }
     const permission = await Notification.requestPermission();
@@ -211,6 +218,7 @@ const jarvisAssistant = (() => {
   stopEdit.onclick = () => resetForm();
   reminderForm.onsubmit = event => {
     event.preventDefault();
+    yumeAlarms.enableSound();
     perform(saveButton, async () => {
       const context = formContext;
       const inputs = reminderForm.elements;
@@ -513,7 +521,21 @@ const jarvisAssistant = (() => {
     history.replaceState(null, '', url.href);
     document.getElementById('assistantOpen').click();
   }
-  window.addEventListener('DOMContentLoaded', openFromNotification);
+  function restoreAlarms() {
+    if (typeof sessionForStorage === 'undefined' || !sessionForStorage?.idToken || sessionForStorage.exp * 1000 <= Date.now()) return;
+    if (new URL(location.href).searchParams.has('reminder')) {
+      openFromNotification();
+      return;
+    }
+    refresh().catch(() => {}); // Keep the last schedule during a connection interruption.
+  }
+  document.getElementById('alarmDialog').addEventListener('close', restoreAlarms);
+  window.addEventListener('DOMContentLoaded', restoreAlarms);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) restoreAlarms();
+  });
+  document.addEventListener('click', yumeAlarms.enableSound, { once: true });
+
 
 
   const TASKS_KEY = 'jarvis_tasks_v1';
@@ -554,6 +576,7 @@ const jarvisAssistant = (() => {
   function completeTaskByQuery(query) {
     const q = String(query || '').trim().toLowerCase();
     const tasks = getTasks();
+    if (!q) return null;
     const match = tasks.find(t => !t.done && t.title.toLowerCase().includes(q));
     if (!match) return null;
     match.done = true;
@@ -599,6 +622,7 @@ const jarvisAssistant = (() => {
     const banner = document.getElementById('focusBanner'); if (banner) banner.hidden = true;
   }
   function startFocusTimer(minutes = 25) {
+    yumeAlarms.enableSound();
     const mins = Math.max(1, Math.min(120, Number(minutes) || 25));
     stopFocusTimer();
     focusEndsAt = Date.now() + mins * 60000;
@@ -609,6 +633,7 @@ const jarvisAssistant = (() => {
       if (clock) clock.textContent = String(Math.floor(left / 60000)).padStart(2, '0') + ':' + String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
       if (left <= 0) {
         stopFocusTimer();
+        yumeAlarms.chime();
         if (typeof showToast === 'function') showToast('Focus sprint complete!');
         try { speakText('Focus session complete. Great work.', getActiveGem(), true).catch(() => {}); } catch {}
       }
@@ -652,15 +677,13 @@ const jarvisAssistant = (() => {
       routineForm.reset(); renderRoutines(); status.textContent = 'Routine saved.';
     };
   }
-  const briefingBtn = document.getElementById('assistantBriefingBtn');
-  if (briefingBtn) briefingBtn.onclick = () => { panel.close(); if (typeof sendMessage === 'function') sendMessage(DEFAULT_ROUTINES[0].prompt); };
   const focusBtn = document.getElementById('assistantFocusBtn');
   if (focusBtn) focusBtn.onclick = () => { status.textContent = 'Started ' + startFocusTimer(25) + '-minute focus sprint.'; };
 
   function shouldUseAgent(prompt, explicitAction) {
     if (!agentModeEnabled) return false;
-    if (/^\/agent\b/i.test(prompt.trim()) || /https?:\/\/\S+/i.test(prompt)) return true;
     if (explicitAction) return false;
+    if (/^\/agent\b/i.test(prompt.trim()) || /https?:\/\/\S+/i.test(prompt)) return true;
     return /\b(task|tasks|to-do|todo|briefing|routine|focus\s*(?:timer|sprint|session)|reminders?|read\s+(?:this|that)\s+(?:page|link|url|site)|research\b|look\s+up\b|automate)\b/i.test(prompt);
   }
 
@@ -697,7 +720,7 @@ const jarvisAssistant = (() => {
       'Tools: list_tasks {}, add_task {"title"}, complete_task {"query"}, list_reminders {}, create_reminder {"title","at":"ISO8601+TZ","say"}, fetch_url {"url"}, web_search {"query"}, start_focus {"minutes":25}.',
       'Once you have tool results (or if no tool is needed), reply directly in character without JSON.'
     ].join('\n');
-    const workingMessages = [{ role: 'system', content: sysParts.concat(agentGuide).join('\n\n') }, ...chat.messages.slice(-12).map(m => ({ role: m.role, content: m.content }))];
+    const workingMessages = [{ role: 'system', content: sysParts.concat(agentGuide).join('\n\n') }, ...chat.messages.slice(0, -1).slice(-12).map(m => ({ role: m.role, content: m.content }))];
     const trace = [];
     for (let step = 0; step < 3; step++) {
       const reply = await callLLM(workingMessages);

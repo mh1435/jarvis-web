@@ -323,7 +323,7 @@
       <button class="assistant-button" id="assistantNotifications" type="button">Enable notifications</button>
       <button class="assistant-button" id="assistantRefresh" type="button">Refresh</button>
     </div>
-    <p class="assistant-note">Browser notifications deliver reminders. Open a reminder to play its voice.</p>
+    <p class="assistant-note">Keep Yume open for sound and voice. Enable notifications for background alerts.</p>
     <form id="assistantReminderForm" class="assistant-form">
       <label>What to remember<input name="title" maxlength="140" required></label>
       <label>When<input name="at" type="datetime-local" required></label>
@@ -349,7 +349,6 @@
   <section id="assistantRoutines" class="assistant-view" aria-label="Routines" hidden>
     <p class="assistant-note">One-tap automations run by your active anime persona.</p>
     <div class="assistant-toolbar" style="margin-bottom:12px;">
-      <button class="assistant-button assistant-primary" id="assistantBriefingBtn" type="button">Run Daily Briefing</button>
       <button class="assistant-button" id="assistantFocusBtn" type="button">Start 25m Focus</button>
     </div>
     <form id="assistantRoutineForm" class="assistant-form">
@@ -367,6 +366,16 @@
     <div id="assistantDraft"></div>
   </section>
 </dialog>
+<dialog id="alarmDialog" class="assistant-panel" aria-labelledby="alarmTitle">
+  <p id="alarmTime" class="assistant-note"></p>
+  <h2 id="alarmTitle"></h2>
+  <p id="alarmMessage"></p>
+  <form method="dialog" class="assistant-toolbar">
+    <button class="assistant-button assistant-primary" autofocus>Dismiss</button>
+    <button id="alarmReplay" type="button" class="assistant-button">Play voice</button>
+  </form>
+</dialog>
+<script src="/assets/alarms.js"></script>
 <script src="/assets/assistant.js"></script>
 
 

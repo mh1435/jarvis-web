@@ -1,4 +1,5 @@
 (function () {
+  if (typeof state === "undefined") return;
   if (window.__jaiIos26Bound) return;
   window.__jaiIos26Bound = true;
 
@@ -12,7 +13,6 @@
   var S = {
     mode: localStorage.getItem("jai_s_mode") || "Balanced",
     lore: localStorage.getItem("jai_s_lore") || "Natural",
-    autoSpeak: localStorage.getItem("jai_s_autospeak") === "1",
     web: localStorage.getItem("jai_s_web") === "1",
     compactCtx: localStorage.getItem("jai_s_compact") === "1",
     customSys: localStorage.getItem("jai_s_customsys") || "",
@@ -26,7 +26,7 @@
     var lbl = document.getElementById("jai-mode-label");
     if (lbl) lbl.textContent = S.mode;
     var sub = document.getElementById("jai-sheet-sub");
-    if (sub) sub.textContent = S.mode + " · " + S.lore + (S.autoSpeak ? " · Voice Auto" : "");
+    if (sub) sub.textContent = S.mode + " · " + S.lore + (state.autoSpeak ? " · Voice Auto" : "");
     var st = document.getElementById("jai-ios-status-text");
     if (st) st.textContent = S.mode + " · " + S.lore + (S.mems.length ? " · " + S.mems.length + " memories" : "");
   }
@@ -34,7 +34,6 @@
   function saveS() {
     localStorage.setItem("jai_s_mode", S.mode);
     localStorage.setItem("jai_s_lore", S.lore);
-    localStorage.setItem("jai_s_autospeak", S.autoSpeak ? "1" : "0");
     localStorage.setItem("jai_s_web", S.web ? "1" : "0");
     localStorage.setItem("jai_s_compact", S.compactCtx ? "1" : "0");
     localStorage.setItem("jai_s_customsys", S.customSys);
@@ -135,18 +134,17 @@
   }
 
   function getMsgs() {
-    return Array.from(document.querySelectorAll('[data-role], .message, .msg, .chat-msg, [class*="message"], [class*="msg-"]')).map(function (m) {
+    return Array.from(document.querySelectorAll('#messagesList .msg')).map(function (m) {
       return {
         el: m,
         role: m.getAttribute("data-role") || (/user/i.test(m.className) ? "user" : "assistant"),
-        text: (m.innerText || "").trim()
+        text: (m.querySelector(".msg-bubble")?.innerText || "").trim()
       };
     }).filter(function (e) {
-      return e.text && e.text.length > 1 && e.text.length < 18000;
+      return Boolean(e.text);
     });
   }
 
-  window.jarvisDockAutoSpeak = function () { return S.autoSpeak; };
 
   var curTab = "modes";
   function openSheet(tab) {
@@ -212,14 +210,14 @@
         '<div class="jai-group-row">' +
         '<div><div style="font-size:15px;font-weight:500;">Auto-Speak Replies</div>' +
         '<div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">Play character voice automatically on new replies</div></div>' +
-        '<button type="button" id="jai-as-tog" class="jai-switch' + (S.autoSpeak ? " on" : "") + '" aria-label="Auto-Speak"></button></div></div>' +
+        '<button type="button" id="jai-as-tog" class="jai-switch' + (state.autoSpeak ? " on" : "") + '" aria-label="Auto-Speak"></button></div></div>' +
         '<div><div class="jai-dock-label" style="margin-bottom:6px;">Custom Character &amp; System Directive</div>' +
         '<textarea id="jai-csys" class="jai-ta" rows="3" placeholder="e.g., Address me concisely, keep answers crisp, or set custom lore...">' + esc(S.customSys) + '</textarea></div>';
 
       v.querySelectorAll("[data-lore]").forEach(function (b) {
         b.onclick = function () { S.lore = b.dataset.lore; saveS(); renderTab("persona"); };
       });
-      v.querySelector("#jai-as-tog").onclick = function () { S.autoSpeak = !S.autoSpeak; saveS(); renderTab("persona"); };
+      v.querySelector("#jai-as-tog").onclick = function () { state.autoSpeak = !state.autoSpeak; saveState(); updatePill(); renderTab("persona"); };
       v.querySelector("#jai-csys").oninput = function (e) { S.customSys = e.target.value; saveS(); };
 
     } else if (tab === "canvas") {
@@ -434,7 +432,7 @@
     { cmd: "/prompts", desc: "Insert prompt template", fn: function () { openSheet("prompts"); } },
     { cmd: "/memory", desc: "Manage persistent memory", fn: function () { openSheet("memory"); } },
     { cmd: "/threads", desc: "Search, bookmark, or export chat", fn: function () { openSheet("history"); } },
-    { cmd: "/voice", desc: "Toggle Auto-Speak character voice", fn: function () { S.autoSpeak = !S.autoSpeak; saveS(); openSheet("persona"); } }
+    { cmd: "/voice", desc: "Toggle Auto-Speak character voice", fn: function () { state.autoSpeak = !state.autoSpeak; saveState(); updatePill(); openSheet("persona"); } }
   ];
 
   // Unstick & enhance sidebar drawer with tap-outside + swipe-left close

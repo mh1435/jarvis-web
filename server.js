@@ -121,106 +121,46 @@ async function verifyGoogleToken(idToken) {
   };
 }
 
-// Exact character + anime series pairs so AniList NEVER picks the wrong character
-const CHARACTER_SERIES = {
-  urabe: { search: 'Mikoto Urabe', series: 'Nazo no Kanojo X' },
-  eren: { search: 'Eren Yeager', series: 'Shingeki no Kyojin' },
-  frieren: { search: 'Frieren', series: 'Sousou no Frieren' },
-  gojo: { search: 'Satoru Gojo', series: 'Jujutsu Kaisen' },
-  reze: { search: 'Reze', series: 'Chainsaw Man' },
-  hori: { search: 'Kyouko Hori', series: 'Horimiya' },
-  levi: { search: 'Levi', series: 'Shingeki no Kyojin' },
-  miku: { search: 'Miku Hatsune', series: 'Vocaloid' },
-  naoya: { search: 'Naoya Zenin', series: 'Jujutsu Kaisen' },
-  aizen: { search: 'Sousuke Aizen', series: 'Bleach' },
-  rem: { search: "Rem Re:ZERO", series: "Re:ZERO -Starting Life in Another World-" },
-  subaru: { search: "Subaru Natsuki", series: "Re:ZERO -Starting Life in Another World-" },
-  lucy: { search: "Lucy Cyberpunk Edgerunners", series: "Cyberpunk: Edgerunners" },
-  rukia: { search: "Rukia Kuchiki", series: "Bleach" },
-  grimmjow: { search: "Grimmjow Jaegerjaquez", series: "Bleach" },
-  nobara: { search: "Nobara Kugisaki", series: "Jujutsu Kaisen" },
-  mai: { search: "Mai Sakurajima", series: "Rascal Does Not Dream of Bunny Girl Senpai" },
-  vergil: { search: "Vergil", series: "Devil May Cry" },
-  dante: { search: "Dante", series: "Devil May Cry" },
-  kaneki: { search: "Ken Kaneki", series: "Tokyo Ghoul" },
-  geto: { search: "Suguru Geto", series: "Jujutsu Kaisen" },
-  ayano: { search: "Ayano Aishi", series: "Yandere Simulator" },
-  jotaro: { search: "Jotaro Kujo", series: "JoJo's Bizarre Adventure" },
-  dio: { search: 'Dio Brando', series: "JoJo's Bizarre Adventure" },
-  madara: { search: 'Madara Uchiha', series: 'Naruto Shippuden' },
-  light: { search: 'Light Yagami', series: 'Death Note' },
-  choso: { search: 'Choso', series: 'Jujutsu Kaisen' },
-  megumin: { search: 'Megumin', series: 'KonoSuba' },
-  megumi: { search: 'Megumi Fushiguro', series: 'Jujutsu Kaisen' },
-  cc: { search: 'C.C.', series: 'Code Geass' },
-  yoruichi: { search: 'Yoruichi Shihouin', series: 'Bleach' },
-  urahara: { search: 'Kisuke Urahara', series: 'Bleach' },
-  sukuna: { search: 'Ryomen Sukuna', series: 'Jujutsu Kaisen' },
-  asuka: { search: 'Asuka Langley Soryu', series: 'Neon Genesis Evangelion' },
-};
+// For voices with missing or unrelated cover art, accept only the roster's
+// exact identity. Never substitute the most popular result from a series.
+const portraits = new Map([
+  ['miku', ['Miku Hatsune', '初音ミク', 'Vocaloid']],
+  ['lelouch', ['Lelouch Lamperouge', 'ルルーシュ・ランペルージ', 'Code Geass']],
+  ['naoya', ['Naoya Zenin', '禪院直哉', 'Jujutsu Kaisen']],
+  ['yoruichi', ['Yoruichi Shihouin', '四楓院夜一', 'Bleach']],
+  ['urahara', ['Kisuke Urahara', '浦原喜助', 'Bleach']],
+  ['frieren', ['Frieren', 'フリーレン', 'Frieren']]
+]);
+const portraitCache = new Map();
 
-const avatarCache = {};
-
-async function fetchExactCharacterImage(id, fallbackName) {
-  const spec = CHARACTER_SERIES[id] || { search: fallbackName, series: '' };
-  const query = `
-    query($s: String) {
-      Page(page: 1, perPage: 10) {
-        characters(search: $s, sort: FAVOURITES_DESC) {
-          id
-          name { full native }
-          image { large medium }
-          media(perPage: 6) {
-            nodes {
-              title { romaji english }
-            }
+async function lookupPortrait([search, native, series]) {
+  const result = await fetch('https://graphql.anilist.co', {
+    method: 'POST', signal: AbortSignal.timeout(6000),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query: `query($name: String) {
+        Page(perPage: 8) {
+          characters(search: $name) {
+            name { full native }
+            image { large }
+            media(perPage: 15) { nodes { title { romaji english } } }
           }
         }
-      }
-    }
-  `;
-
-  const upstream = await fetch('https://graphql.anilist.co', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables: { s: spec.search } })
+      }`,
+      variables: { name: search }
+    })
   });
-  const json = await upstream.json();
-  const list = json?.data?.Page?.characters || [];
-  if (!list.length) return '';
-
-  const targetSeries = (spec.series || '').toLowerCase();
-  const targetName = spec.search.toLowerCase();
-
-  // 1. Best match: exact name + matching anime series
-  let match = list.find(c => {
-    const full = (c?.name?.full || '').toLowerCase();
-    const titles = (c?.media?.nodes || []).flatMap(n => [
-      (n?.title?.romaji || '').toLowerCase(),
-      (n?.title?.english || '').toLowerCase()
-    ]);
-    const seriesOk = !targetSeries || titles.some(t => t.includes(targetSeries));
-    const nameOk = full === targetName || full.includes(targetName.split(' ')[0]);
-    return seriesOk && nameOk && c?.image?.large && !c.image.large.includes('default.jpg');
-  });
-
-  // 2. Fallback: matching anime series only
-  if (!match && targetSeries) {
-    match = list.find(c => {
-      const titles = (c?.media?.nodes || []).flatMap(n => [
-        (n?.title?.romaji || '').toLowerCase(),
-        (n?.title?.english || '').toLowerCase()
-      ]);
-      return titles.some(t => t.includes(targetSeries)) && c?.image?.large && !c.image.large.includes('default.jpg');
-    });
-  }
-
-  // 3. Final fallback: first valid non-default image
-  if (!match) {
-    match = list.find(c => c?.image?.large && !c.image.large.includes('default.jpg'));
-  }
-
-  return match?.image?.large || match?.image?.medium || '';
+  if (!result.ok) throw new Error('Portrait lookup unavailable');
+  const data = await result.json();
+  const match = data.data?.Page?.characters.find(character =>
+    character.name.native === native ||
+    (character.name.full === search && character.media.nodes.some(({ title }) =>
+      [title.romaji, title.english].some(value => value?.includes(series))))
+  );
+  const url = match?.image?.large;
+  if (!url || !url.startsWith('https://s4.anilist.co/file/anilistcdn/character/large/') ||
+      url.includes('default.')) throw new Error('No matching portrait');
+  return url;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -369,121 +309,25 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
-  if (req.method === 'GET' && req.url.startsWith('/api/img-proxy')) {
-    try {
-      const requestUrl = new URL(req.url, 'http://localhost');
-      let target = new URL(requestUrl.searchParams.get('url') || '');
-      const allowedHosts = new Set(['s4.anilist.co', 'cdn.myanimelist.net', 'static.wikia.nocookie.net', 'public-platform.r2.fish.audio']);
-      let upstream;
-      for (let redirect = 0; redirect < 4; redirect++) {
-        if (target.protocol !== 'https:' || !allowedHosts.has(target.hostname) || target.port || target.username || target.password) {
-          res.writeHead(400);
-          return res.end('Bad image URL');
-        }
-        upstream = await fetch(target, { headers: { 'User-Agent': 'Mozilla/5.0' }, redirect: 'manual' });
-        if (![301, 302, 303, 307, 308].includes(upstream.status)) break;
-        if (!upstream.headers.get('location')) throw new Error('Missing redirect target');
-        target = new URL(upstream.headers.get('location'), target);
-        if (redirect === 3) throw new Error('Too many redirects');
-      }
-      const imageType = upstream.headers.get('content-type')?.split(';')[0];
-      if (!upstream.ok || !['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(imageType)) {
-        res.writeHead(502);
-        return res.end('Image unavailable');
-      }
-      const declaredLength = Number(upstream.headers.get('content-length') || 0);
-      if (declaredLength > 5 * MAX_BODY_BYTES) {
-        res.writeHead(413);
-        return res.end('Image too large');
-      }
-      const chunks = [];
-      let size = 0;
-      for await (const chunk of upstream.body) {
-        size += chunk.length;
-        if (size > 5 * MAX_BODY_BYTES) {
-          res.writeHead(413);
-          return res.end('Image too large');
-        }
-        chunks.push(chunk);
-      }
-      res.writeHead(200, {
-        'Content-Type': imageType,
-        'Cache-Control': 'public, max-age=86400'
-      });
-      return res.end(Buffer.concat(chunks));
-    } catch (_) {
-      res.writeHead(400);
-      return res.end('Bad image URL');
+  if (req.method === 'GET' && req.url.startsWith('/api/portrait/')) {
+    const id = req.url.slice('/api/portrait/'.length);
+    if (!portraits.has(id)) {
+      res.writeHead(404);
+      return res.end();
     }
-  }
-
-  const VERIFIED_AVATARS = {
-  "urabe": "https://s4.anilist.co/file/anilistcdn/character/large/56527.jpg",
-  "eren": "https://cdn.myanimelist.net/images/characters/10/216895.jpg",
-  "frieren": "https://s4.anilist.co/file/anilistcdn/character/large/b176754-PCnpqIOkjhFk.png",
-  "gojo": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
-  "reze": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-UHcynYNjb5ZU.png",
-  "hori": "",
-  "levi": "https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddGG.png",
-  "miku": "https://s4.anilist.co/file/anilistcdn/character/large/b7156-DUwViOmpWw2B.jpg",
-  "naoya": "https://s4.anilist.co/file/anilistcdn/character/large/b215883-rlnsgS00HW13.jpg",
-  "aizen": "https://s4.anilist.co/file/anilistcdn/character/large/b1086-qR9218BjZTC0.png",
-  "rei": "https://s4.anilist.co/file/anilistcdn/character/large/86-cA1zL7fyls8E.jpg",
-  "asuka": "https://s4.anilist.co/file/anilistcdn/character/large/b94-d631a3Z2KPvd.png",
-  "lelouch": "https://s4.anilist.co/file/anilistcdn/character/large/b417-gVLmIJu9phcK.png",
-  "sukuna": "",
-  "urahara": "https://s4.anilist.co/file/anilistcdn/character/large/b209-NOAbiLvJt1QA.png",
-  "yoruichi": "https://s4.anilist.co/file/anilistcdn/character/large/b907-kgnDKeMtEN5y.png",
-  "cc": "https://s4.anilist.co/file/anilistcdn/character/large/b1111-UhmlFtRFrnWa.png",
-  "megumi": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png",
-  "megumin": "https://s4.anilist.co/file/anilistcdn/character/large/b89361-tq8PQQ4MmF0M.png",
-  "choso": "https://s4.anilist.co/file/anilistcdn/character/large/b157116-2jYQf3y8NeTZ.png",
-  "light": "https://s4.anilist.co/file/anilistcdn/character/large/b80-26EhwSsSqQ50.png",
-  "l": "https://s4.anilist.co/file/anilistcdn/character/large/b71-1W4panC53vfs.png",
-  "madara": "https://s4.anilist.co/file/anilistcdn/character/large/b53901-HnRKSoHMG5Vg.png",
-  "dio": "https://s4.anilist.co/file/anilistcdn/character/large/b4004-w0OtWuvjhftG.png",
-  "jotaro": "https://s4.anilist.co/file/anilistcdn/character/large/b4003-gWDSEGbeOAll.png",
-  "geto": "https://s4.anilist.co/file/anilistcdn/character/large/b133700-f6sOO3TcgLV6.png",
-  "kaneki": "https://s4.anilist.co/file/anilistcdn/character/large/b87275-mb13EWZBdbh3.png",
-  "dante": "",
-  "vergil": "https://s4.anilist.co/file/anilistcdn/character/large/b135376-S8IqAxkfuU66.png",
-  "mai": "https://s4.anilist.co/file/anilistcdn/character/large/b127222-Jh5hhP7vZ7s1.png",
-  "nobara": "",
-  "grimmjow": "",
-  "rukia": "",
-  "lucy": "",
-  "subaru": "",
-  "rem": "",
-  "ayano": "https://static.wikia.nocookie.net/yandere-simulator/images/3/38/Ayano_Aishi_Portrait.png",
-  "demenishki": "https://cdn.myanimelist.net/images/characters/16/525222.jpg"
-};
-
-  if (req.method === 'GET' && req.url.startsWith('/api/avatar')) {
-    try {
-      const u = new URL(req.url, 'http://localhost');
-      const id = (u.searchParams.get('id') || '').trim().toLowerCase();
-      const name = (u.searchParams.get('name') || '').trim();
-      let imageUrl = VERIFIED_AVATARS[id] || '';
-      if (!imageUrl && name) {
-        const r2 = await fetch('https://graphql.anilist.co', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            query: 'query($s:String){Character(search:$s,sort:FAVOURITES_DESC){image{large medium}}}',
-            variables: { s: name }
-          })
-        });
-        if (r2.ok) {
-          const d2 = await r2.json();
-          imageUrl = d2?.data?.Character?.image?.large || d2?.data?.Character?.image?.medium || '';
-        }
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' });
-      return res.end(JSON.stringify({ url: imageUrl }));
-    } catch (_) {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ url: '' }));
+    let entry = portraitCache.get(id);
+    if (!entry || entry.expires <= Date.now()) {
+      entry = { expires: Date.now() + 86400000, pending: lookupPortrait(portraits.get(id)) };
+      portraitCache.set(id, entry);
     }
+    try {
+      const url = await entry.pending;
+      res.writeHead(302, { Location: url, 'Cache-Control': 'public, max-age=3600' });
+    } catch {
+      entry.expires = Math.min(entry.expires, Date.now() + 60000);
+      res.writeHead(404, { 'Cache-Control': 'no-store' });
+    }
+    return res.end();
   }
 
   if (req.method === 'POST' && req.url === '/api/sync') {

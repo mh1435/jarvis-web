@@ -428,3 +428,29 @@ button:disabled { opacity: .55; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+.portrait {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  font-size: calc(var(--size) * .38);
+  font-weight: 600;
+}
+.portrait img {
+  background: var(--bg-elevated);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+}
+.character-row { gap: 8px; padding-inline: 10px; }
+.character-row .secondary-pill-btn { padding-inline: 9px; }

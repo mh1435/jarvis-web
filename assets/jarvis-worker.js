@@ -4,6 +4,8 @@ self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification('Yume reminder', {
     body: 'Open Yume to see your reminder and play its voice message.',
     tag: 'jarvis-reminder-' + id,
+    requireInteraction: true,
+    vibrate: [250, 100, 250],
     data: { id }
   }));
 });
