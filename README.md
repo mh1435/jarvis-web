@@ -24,7 +24,7 @@ Drafting mail does not send it. Open the draft in your mail app to choose the re
 
 ## Android
 
-Download [Yume 2 for Android 8 or later](https://anime-ai-v2.onrender.com/Yume.apk). The native app stores chats, characters, tasks and a Kairo project on the device. The website has a separate account and data store. Enter a Groq key under Setup for chat and code generation. Your requests go directly to Groq. Simple English commands such as “add task: read”, “start a timer for 10 minutes”, “set an alarm for 7 am” and “remind me in 5 minutes to stretch” work locally.
+Download [Yume 2.1 for Android 8 or later](https://anime-ai-v2.onrender.com/Yume-2.1.apk). The native app stores chats, characters, tasks and a Kairo project on the device. The website has a separate account and data store. Enter a Groq key under Setup for chat and code generation. Your requests go directly to Groq. Simple English commands such as “add task: read”, “start a timer for 10 minutes”, “set an alarm for 7 am” and “remind me in 5 minutes to stretch” work locally.
 
 Microphone permission is requested for dictation. Android 13 and later ask for notification permission for reminders. Local reminders are approximate and cleared on reboot. Use Clock for wake-up alarms. Sharing, calling and calendar actions open system apps for completion.
 

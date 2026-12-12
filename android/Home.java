@@ -103,8 +103,18 @@ public final class Home extends Activity {
         if(!saveEditor())return;
         saveDraft();prompt=null;editor=null;tab=page;root.removeAllViews();
         LinearLayout top=line(false);
+        if(page.equals("Chat")){
+            ImageView mark=new ImageView(this);
+            mark.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
+            mark.setPadding(0,0,dp(6),0);
+            top.addView(mark,dp(44),dp(38));
+        }
         add(top,text(page.equals("Chat")?"Yume":page,24,INK),true);
-        add(top,button(persona.optString("name")+" ▾",false,this::characters),false);
+        TextView picker=button(persona.optString("name")+" ▾",false,this::characters);
+        picker.setMaxWidth(getResources().getDisplayMetrics().widthPixels/2);
+        picker.setSingleLine();
+        picker.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        add(top,picker,false);
         add(root,top,false);
         scroll=new ScrollView(this);body=line(true);scroll.addView(body);add(root,scroll,true);
         if(page.equals("Chat"))chat();
@@ -134,7 +144,9 @@ public final class Home extends Activity {
         }),false);
         if(prefs.contains("key"))add(body,button("Forget key",false,()->{prefs.edit().remove("key").apply();show(tab);}),false);
         note("Phone alarms use Clock. Reminders use Android notifications and can be delayed by battery saving or lost after reboot.");
-        add(body,button("Open web account",false,()->launch(new Intent(Intent.ACTION_VIEW,Uri.parse("https://anime-ai-v2.onrender.com/")))),false);
+        try {
+            note("Yume AI  ·  Android " + getPackageManager().getPackageInfo(getPackageName(),0).versionName);
+        } catch (PackageManager.NameNotFoundException ignored) {}
     }
     String historyKey(){return "chat."+persona.optString("id");}
     void chat(){
