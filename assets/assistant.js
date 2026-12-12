@@ -744,13 +744,15 @@ const jarvisAssistant = (() => {
     return { label: 'Unknown tool: ' + tool, result: { error: 'Unsupported tool' } };
   }
 
-  async function runAgentTurn({ chat, gem, sysParts, callLLM }) {
+  async function runAgentTurn({ prompt, chat, gem, sysParts, callLLM }) {
+    const allowSearch = /\b(?:search|research|look up|google|browse)\b/i.test(prompt);
     const clock = 'Current local time: ' + new Date().toString() + ' (' + Intl.DateTimeFormat().resolvedOptions().timeZone + ').';
     const agentGuide = [
       clock,
       'You are operating as Yume Automation Agent while staying strictly in your active character persona for any user-facing reply.',
       'You can invoke ONE tool at a time by replying ONLY with a raw JSON object: {"tool":"<name>","args":{...}}.',
       'Tools: list_tasks {}, add_task {"title"}, complete_task {"query"}, list_reminders {}, create_reminder {"title","at":"ISO8601+TZ","say"}, fetch_url {"url"}, web_search {"query"}, start_focus {"minutes":25}.',
+      allowSearch ? 'Search only for requested information.' : 'Web search is disabled for this request. Use the other tools directly.',
       'Once you have tool results (or if no tool is needed), reply directly in character without JSON.'
     ].join('\n');
     const workingMessages = [{ role: 'system', content: sysParts.concat(agentGuide).join('\n\n') }, ...chat.messages.slice(0, -1).slice(-12).map(m => ({ role: m.role, content: m.content }))];
@@ -763,6 +765,11 @@ const jarvisAssistant = (() => {
         try { const p = JSON.parse(trimmed); if (p && typeof p.tool === 'string') call = p; } catch {}
       }
       if (!call) return { content: reply, trace };
+      if (call.tool === 'web_search' && !allowSearch) {
+        workingMessages.push({ role: 'assistant', content: trimmed },
+          { role: 'user', content: 'Search unavailable. Use the requested action directly or clarify missing details.' });
+        continue;
+      }
       const outcome = await executeAgentTool(call.tool, call.args || {}, gem);
       trace.push(outcome.label);
       workingMessages.push({ role: 'assistant', content: trimmed });

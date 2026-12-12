@@ -4,13 +4,15 @@ cd "$(dirname "$0")"
 : "${TOOLS:?Set TOOLS to Android build-tools 35}" "${PLATFORM:?Set PLATFORM to android-35/android.jar}" "${KEYSTORE:?Set KEYSTORE to a private signing key file outside this repo}"
 build=$(mktemp -d)
 mkdir -p "$build/res/drawable-nodpi" "$build/classes"
+mkdir -p "$build/assets"
+node catalog.cjs > "$build/assets/characters.json"
 cp ../assets/jarvis-192.png "$build/res/drawable-nodpi/yume.png"
 "$TOOLS/aapt2" compile --dir "$build/res" -o "$build/res.zip"
-"$TOOLS/aapt2" link -I "$PLATFORM" --manifest AndroidManifest.xml -o "$build/app.apk" "$build/res.zip"
+"$TOOLS/aapt2" link -A "$build/assets" -I "$PLATFORM" --manifest AndroidManifest.xml -o "$build/app.apk" "$build/res.zip"
 if [[ -n "${ECJ:-}" ]]; then
-    java -jar "$ECJ" -1.8 -proc:none -bootclasspath "$PLATFORM:$TOOLS/core-lambda-stubs.jar" -d "$build/classes" Home.java
+    java -jar "$ECJ" -1.8 -proc:none -bootclasspath "$PLATFORM:$TOOLS/core-lambda-stubs.jar" -d "$build/classes" ./*.java
 else
-    javac -source 8 -target 8 -bootclasspath "$PLATFORM:$TOOLS/core-lambda-stubs.jar" -d "$build/classes" Home.java
+    javac -source 8 -target 8 -bootclasspath "$PLATFORM:$TOOLS/core-lambda-stubs.jar" -d "$build/classes" ./*.java
 fi
 "$TOOLS/d8" --min-api 26 --lib "$PLATFORM" --output "$build" "$build"/classes/com/mh1435/yume/*.class
 zip -qj "$build/app.apk" "$build/classes.dex"

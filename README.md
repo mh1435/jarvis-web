@@ -24,6 +24,10 @@ Drafting mail does not send it. Open the draft in your mail app to choose the re
 
 ## Android
 
-Download [Yume for Android 8 or later](https://anime-ai-v2.onrender.com/Yume.apk). The native home screen opens the hosted assistant in a browser tab for Google sign-in. Native alarms and timers use the phone's Clock app. Voice reminders use the website and its existing browser permissions.
+Download [Yume 2 for Android 8 or later](https://anime-ai-v2.onrender.com/Yume.apk). The native app stores chats, characters, tasks and a Kairo project on the device. The website has a separate account and data store. Enter a Groq key under Setup for chat and code generation. Your requests go directly to Groq. Simple English commands such as “add task: read”, “start a timer for 10 minutes”, “set an alarm for 7 am” and “remind me in 5 minutes to stretch” work locally.
+
+Microphone permission is requested for dictation. Android 13 and later ask for notification permission for reminders. Local reminders are approximate and cleared on reboot. Use Clock for wake-up alarms. Sharing, calling and calendar actions open system apps for completion.
+
+Kairo imports individual files and ZIPs, including nested project paths. It edits UTF-8 text up to 300 KB per file and can extract plain text from common Office and OpenDocument files. Spreadsheet values may include shared string indices. Binary files are preserved. Build sends the project filenames and up to 48,000 characters of text to Groq. Review incoming changes before applying them. The project limit is 100 files and 8 MiB uncompressed. Export a ZIP before switching projects. HTML previews support local CSS and JS with network access blocked. Other languages can be edited and exported.
 
 To rebuild, set TOOLS to the Android SDK build-tools 35 directory, PLATFORM to the API 35 android.jar file and KEYSTORE to the private signing keystore path outside the repository. Store its password in a private file with the same path plus .pass. Use a JDK with javac or set ECJ to the Eclipse compiler jar. Run `bash android/build.sh`. Keep the signing key for updates and increase versionCode in android/AndroidManifest.xml for each release.

@@ -477,7 +477,12 @@
       const gem = jarvisAssistant.addressedPersona(raw, state.gems) || getActiveGem();
 
       const roleplayRule = 'Stay strictly in character in your word choice, rhythm, and attitude so the reply sounds natural when read aloud by your voice model, while still answering the user accurately.';
-      const sysParts = [gem.prompt, roleplayRule];
+      const sysParts = [gem.prompt, roleplayRule,
+        "You are Yume, an AI assistant portraying " + gem.name + " from " + gem.series + ". Answer in the user's language. " +
+        "You can draft web apps for Canvas, calendar events, email and voice reminders for review. Tasks and timers are available in Actions. " +
+        "Use an available action when asked to do something. Never search for whether you can act. Ask for missing details. " +
+        "Only claim success after a tool confirms it. You cannot directly control the phone from this website."
+      ];
       if (state.personalIntel && state.customInstructions) sysParts.push(state.customInstructions);
       if (action) sysParts.push(jarvisAssistant.instructions(action));
 
