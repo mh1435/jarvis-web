@@ -166,13 +166,13 @@ async function lookupPortrait([search, native, series]) {
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  if (req.method === 'GET' && ['/Yume.apk', '/Yume-2.1.apk'].includes(req.url)) {
+  if (req.method === 'GET' && ['/Yume.apk', '/Yume-2.1.apk', '/Yume-2.2.apk'].includes(req.url)) {
     const apk = path.join(__dirname, 'android', 'Yume.apk');
     fs.readFile(apk, (error, bytes) => {
       if (error) return res.writeHead(404).end();
       res.writeHead(200, {
         'Content-Type': 'application/vnd.android.package-archive',
-        'Content-Disposition': 'attachment; filename="Yume-2.1.apk"',
+        'Content-Disposition': 'attachment; filename="Yume-2.2.apk"',
         'Cache-Control': 'no-cache'
       });
       res.end(bytes);

@@ -387,7 +387,7 @@ const jarvisAssistant = (() => {
       }));
     } else if (draft.kind === 'app') {
       form.append(node('strong', draft.title), node('p', draft.body, 'assistant-draft-text'));
-      form.append(button('Open source in Canvas', () => {
+      form.append(button('Open source in Kairo', () => {
         document.getElementById('canvasCode').value = draft.html;
         document.getElementById('tabCode').click();
         panel.close();
@@ -504,7 +504,7 @@ const jarvisAssistant = (() => {
     if (kind === 'app') {
       Object.assign(draft, { body: string('body', 1000), html: string('html', 100000) });
       if (draft.title && /<html\b/i.test(draft.html) && draft.html.endsWith('</html>')) {
-        return { content: 'I built ' + draft.title + '. Review its source in Canvas or download the HTML.', draft };
+        return { content: 'I built ' + draft.title + '. Review its source in Kairo or download the HTML.', draft };
       }
     }
     return { content: 'The action is missing required details. Specify the requested outcome and any date or time.' };

@@ -43,7 +43,7 @@
     <p>Chat with anime characters and plan your day with your AI assistant.</p>
     <div id="googleBtnContainer" data-client-id="1080844709782-2g7d5js8tn0bofmirt4jvudibet4hb9c.apps.googleusercontent.com"></div>
     <div id="googleAuthStatus" role="status">Loading Google sign-in…</div>
-    <a class="apk-link" href="/Yume-2.1.apk" download>Download Yume 2.1 for Android (.apk)</a>
+    <a class="apk-link" href="/Yume-2.2.apk" download>Download Yume 2.2 for Android (.apk)</a>
     <button id="googleRetry" type="button" hidden>Retry Google sign-in</button>
   </section>
 </div>
@@ -69,7 +69,10 @@
         <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m0-18a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6"/></svg>Characters
       </button>
       <button id="sidebarCanvas">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m9 9-3 3 3 3m6-6 3 3-3 3"/></svg>Canvas
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m9 9-3 3 3 3m6-6 3 3-3 3"/></svg>Kairo · Coding AI
+      </button>
+      <button id="sidebarMemory">
+        <svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Memory
       </button>
       <button id="sidebarActions">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M7 2v4m10-4v4M3 9h18m-13 6 3 3 5-6"/></svg>Tasks &amp; reminders
@@ -79,7 +82,7 @@
     <div id="chatHistoryList" class="sidebar-list"></div>
     <div class="sidebar-footer">
       <button id="syncStatus" class="sync-status" type="button" aria-live="polite" hidden></button>
-    <a class="apk-link" href="/Yume-2.1.apk" download>Download Yume 2.1 for Android (.apk)</a>
+    <a class="apk-link" href="/Yume-2.2.apk" download>Download Yume 2.2 for Android (.apk)</a>
       <button id="openSettingsBtn" class="settings-trigger">
         <div class="settings-trigger-left">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -126,8 +129,8 @@
         <button type="button" data-starter-prompt="Remind me tomorrow at 7 AM to ">
           <svg viewBox="0 0 24 24"><path d="M5 9a7 7 0 1 1 14 0c0 5 2 6 2 8H3c0-2 2-3 2-8m5 11a2 2 0 0 0 4 0"/></svg>Set a reminder
         </button>
-        <button type="button" data-starter-prompt="Build a web app that ">
-          <svg viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></svg>Build a web app
+        <button type="button" id="openKairo">
+          <svg viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></svg>Kairo · Code
         </button>
       </div>
     </div>
@@ -224,7 +227,7 @@
       <button class="sheet-row" id="actCanvas">
         <div class="sheet-row-left">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
-          <div><div class="sheet-row-title">Canvas</div><div class="sheet-row-sub">Code, write, or preview live HTML</div></div>
+          <div><div class="sheet-row-title">Kairo · Coding AI</div><div class="sheet-row-sub">Code, write, or preview live HTML</div></div>
         </div>
       </button>
       <button class="sheet-row" data-mode="Research outline">
@@ -262,23 +265,27 @@
     <div id="settingsBody" class="settings-body"></div>
   </div>
 
-  <div id="canvasModal" class="canvas-modal" role="dialog" aria-modal="true" aria-label="Canvas">
+  <div id="canvasModal" class="canvas-modal" role="dialog" aria-modal="true" aria-label="Kairo">
     <header class="settings-header" style="justify-content:space-between;">
-      <button id="closeCanvasBtn" class="icon-btn" aria-label="Close canvas"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button id="closeCanvasBtn" class="icon-btn" aria-label="Close Kairo"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       <div class="canvas-tabs">
         <button id="tabCode" class="canvas-tab active">Code</button>
         <button id="tabPreview" class="canvas-tab">Preview</button>
       </div>
       <button id="copyCanvasBtn" class="icon-btn" title="Copy code"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
     </header>
-    <textarea id="canvasCode" class="canvas-editor"><!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>Canvas</title></head>
-<body style="font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;">
-  <h2>Start creating</h2>
-</body>
-</html></textarea>
-    <iframe id="canvasPreview" class="canvas-frame" sandbox="allow-scripts"></iframe>
+    <div class="kairo-tools">
+      <strong>Kairo</strong>
+      <button id="kairoUndo" disabled>Undo build</button>
+      <button id="kairoSave">Save HTML</button>
+    </div>
+    <textarea id="canvasCode" aria-label="HTML source" spellcheck="false" placeholder="Describe an app below or paste HTML here."></textarea>
+    <iframe id="canvasPreview" title="Kairo preview" class="canvas-frame" sandbox="allow-scripts"></iframe>
+    <p id="kairoStatus" role="status">Build a web app or edit the current HTML with AI.</p>
+    <form id="kairoForm">
+      <input id="kairoPrompt" aria-label="Coding request" placeholder="Describe what to build or change…" required>
+      <button class="assistant-button assistant-primary">Build</button>
+    </form>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -301,7 +308,7 @@
     <div class="jai-seg" id="jai-tabs">
       <button type="button" class="jai-tab" data-tab="modes">Protocols</button>
       <button type="button" class="jai-tab" data-tab="persona">Persona</button>
-      <button type="button" class="jai-tab" data-tab="canvas">Canvas</button>
+      <button type="button" class="jai-tab" data-tab="canvas">Notes</button>
       <button type="button" class="jai-tab" data-tab="prompts">Prompts</button>
       <button type="button" class="jai-tab" data-tab="memory">Memory</button>
       <button type="button" class="jai-tab" data-tab="history">Threads</button>
@@ -309,6 +316,7 @@
     <div id="jai-tab-view"></div>
   </div>
 </div>
+<script src="/assets/preferences.js"></script>
 <script src="/assets/enhancements.js"></script>
 <dialog id="assistantPanel" class="assistant-panel" aria-labelledby="assistantTitle">
   <header class="assistant-header">

@@ -465,3 +465,19 @@ button:disabled { opacity: .55; cursor: default; }
 }
 .character-row { gap: 8px; padding-inline: 10px; }
 .character-row .secondary-pill-btn { padding-inline: 9px; }
+
+.kairo-tools, #kairoForm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px var(--gutter);
+}
+.kairo-tools strong { margin-right: auto; font-size: 18px; }
+.kairo-tools button { font-size: 13px; padding: 10px 4px; }
+#canvasCode, #canvasPreview { min-height: 0; }
+#kairoStatus { font-size: 13px; color: var(--text-secondary); padding: 6px var(--gutter); overflow-wrap: anywhere; }
+#kairoForm { padding-bottom: max(12px,env(safe-area-inset-bottom)); }
+#kairoPrompt {
+  min-width: 0; flex: 1; background: var(--bg-card); color: var(--text-primary);
+  font-size: 16px; padding: 13px; border-radius: 18px; border: 1px solid var(--border-subtle);
+}

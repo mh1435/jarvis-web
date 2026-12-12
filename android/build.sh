@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 build=$(mktemp -d)
 mkdir -p "$build/classes"
 mkdir -p "$build/assets"
-node catalog.cjs > "$build/assets/characters.json"
+node catalog.cjs "$build/assets/preferences.json" > "$build/assets/characters.json"
 "$TOOLS/aapt2" compile --dir res -o "$build/res.zip"
 "$TOOLS/aapt2" link -A "$build/assets" -I "$PLATFORM" --manifest AndroidManifest.xml -o "$build/app.apk" "$build/res.zip"
 if [[ -n "${ECJ:-}" ]]; then
