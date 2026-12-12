@@ -4,7 +4,7 @@
 
   var DEFAULT_PROMPTS = [
     { t: "In-Character Scene", b: "Respond strictly in character as my active Gem. Set the scene briefly, keep your signature cadence, and react to: [situation]" },
-    { t: "Jarvis Briefing", b: "Give an executive Jarvis briefing on [topic]: key facts, critical trade-offs, and 3 concrete next actions." },
+    { t: "Yume Briefing", b: "Give an executive Yume briefing on [topic]: key facts, critical trade-offs, and 3 concrete next actions." },
     { t: "Code Architecture & Audit", b: "Review [code] for bugs, edge cases, and performance bottlenecks, then return clean production-ready code." },
     { t: "First-Principles Study", b: "Break down [topic] from first principles with clear structure, mechanisms, and 3 active-recall questions." }
   ];
@@ -47,7 +47,7 @@
 
   var PROTOCOLS = [
     { id: "Balanced", sub: "Adaptive assistant & character voice", sys: "" },
-    { id: "Tactical", sub: "Jarvis-style concise, high-signal answers", sys: "Adopt a sharp, efficient Jarvis analytical cadence: concise, high-signal, zero filler." },
+    { id: "Tactical", sub: "Concise, direct answers", sys: "Adopt a sharp, efficient Yume analytical cadence: concise, high-signal, zero filler." },
     { id: "Research", sub: "Multi-angle analysis & trade-offs", sys: "Provide thorough, multi-angle analysis, compare trade-offs, and structure clearly." },
     { id: "Architect", sub: "Modular, bug-free production code", sys: "Output clean, modular, bug-free production code with brief architectural notes." },
     { id: "Study", sub: "Step-by-step mastery & active recall", sys: "Teach step by step with clear definitions, mechanisms, and active-recall checks." },
@@ -56,7 +56,7 @@
 
   var LORE_LEVELS = [
     { id: "Natural", sub: "Authentic tone + clear answers", sys: "" },
-    { id: "Deep Roleplay", sub: "100% canon in-character immersion", sys: "Stay 100% in character at all times, using your authentic anime/Jarvis personality and worldview." },
+    { id: "Deep Roleplay", sub: "100% canon in-character immersion", sys: "Stay 100% in character at all times, using your authentic anime/Yume personality and worldview." },
     { id: "Pure Assistant", sub: "Direct neutral technical clarity", sys: "Prioritize direct, neutral technical clarity over roleplay mannerisms." }
   ];
 

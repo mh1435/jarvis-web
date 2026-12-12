@@ -102,7 +102,7 @@
     function syncGemUI() {
       const gem = getActiveGem();
       $('heroTitle').textContent = gem.id === 'jarvis' ? 'How can I help?' : gem.name;
-      $('promptInput').placeholder = gem.id === 'jarvis' ? 'Ask Jarvis anything' : `Message ${gem.name}`;
+      $('promptInput').placeholder = gem.id === 'jarvis' ? 'Ask Yume anything' : `Message ${gem.name}`;
       $('sheetGemName').textContent = gem.name;
       document.dispatchEvent(new Event('jarvis:gem-changed'));
     }
@@ -648,7 +648,7 @@
               <div class="settings-row-right"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
             </button>
             <button class="settings-row" id="clearHistoryRow">
-              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Jarvis Activity</span></div>
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>Yume Activity</span></div>
               <div class="settings-row-right"><span>${state.chats.length} chats</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
             </button>
             <button class="settings-row" data-sub="privacy">
@@ -660,7 +660,7 @@
           <div class="settings-section-label">Get support</div>
           <div class="settings-group">
             <button class="settings-row" data-sub="about">
-              <div class="settings-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>About Jarvis AI</span></div>
+              <div class="settings-row-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>About Yume AI</span></div>
               <div class="settings-row-right"><span>v5.5</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
             </button>
           </div>
@@ -700,7 +700,7 @@
           r.readAsText(f);
         };
         $('clearHistoryRow').onclick = () => {
-          if (confirm('Delete all Jarvis chat history?')) {
+          if (confirm('Delete all Yume chat history?')) {
             state.chats = []; state.activeChatId = null; saveState(); renderChatList(); renderMessages(); renderSettings();
           }
         };
@@ -874,7 +874,7 @@
           }
         };
       } else if (state.settingsSubpage === 'privacy' || state.settingsSubpage === 'about') {
-        $('settingsHeaderTitle').textContent = state.settingsSubpage === 'privacy' ? 'Privacy Help Hub' : 'About Jarvis AI';
+        $('settingsHeaderTitle').textContent = state.settingsSubpage === 'privacy' ? 'Privacy Help Hub' : 'About Yume AI';
         body.innerHTML = `
           <div class="subpage-card">
             <div style="font-weight:600;margin-bottom:6px;">Local-First BYOK Architecture</div>
@@ -892,7 +892,6 @@
 
 
     (function setupCleanLayout() {
-      const CLIENT_ID = $('googleBtnContainer').dataset.clientId;
       const SESSION_KEY = 'jarvis_google_session_v1';
 
       // --- A. PER-EMAIL STORAGE ISOLATION & CLOUD SYNC ---
@@ -969,9 +968,9 @@
 
       const CAPABILITY_NOTE = [
         "App Capabilities & Identity:",
-        "- You are running inside Jarvis / Anime AI on web.",
+        "- You are running inside Yume AI on web.",
         "- You have access to the active character persona, chat history, saved user memories (isolated per Google email), and Fish Audio voice synthesis (Speak button).",
-        "- Models can be switched between Groq and Hugging Face Router in the top bar; characters can be switched from the selector next to '+' in the bottom bar.",
+        "- Models can be switched between Groq and Hugging Face Router in the top bar; characters can be switched from the character selector in the top bar.",
         "- Do not claim you browsed the live web, modified files, or ran background apps unless explicitly provided in the conversation."
       ].join("\n");
 
@@ -2437,13 +2436,13 @@
         const menu = $('bottomGemMenu');
         function renderSelection() {
           const active = getActiveGem();
-          const isJarvis = active.id === 'jarvis';
+          const isYume = active.id === 'jarvis';
           pill.title = `Switch character · ${active.name}`;
           pill.setAttribute('aria-label', pill.title);
-          pill.innerHTML = `${isJarvis ? '<span class="orb"></span>' : avatarHtml(active, 26)}
+          pill.innerHTML = `${isYume ? '<span class="orb"></span>' : avatarHtml(active, 26)}
             <span class="character-name">${escapeHtml(active.name)}</span>
             <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
-          $('heroPortrait').innerHTML = isJarvis ? '<span class="orb"></span>' : avatarHtml(active, 68);
+          $('heroPortrait').innerHTML = isYume ? '<span class="orb"></span>' : avatarHtml(active, 68);
         }
 
         function renderCharacters() {
@@ -2483,11 +2482,6 @@
       }
 
       // --- F. MANDATORY GOOGLE SIGN-IN GATE ---
-      function decodeJwtPayload(token) {
-        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-        return JSON.parse(decodeURIComponent(escape(atob(part))));
-      }
-
       function injectAccountBadge() {
         if (!currentSession) return;
         const sidebar = document.querySelector('aside, #sidebar, .sidebar');
@@ -2513,85 +2507,9 @@
         }
       }
 
-      async function hydrateFromCloud(session) {
-        try {
-          const res = await nativeFetch('/api/sync', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${session.idToken}`
-            },
-            body: JSON.stringify({ action: 'load' })
-          });
-          if (!res.ok) return false;
-          const data = await res.json();
-          if (data?.payload?.payload) {
-            const prefix = `${session.email.toLowerCase()}::`;
-            for (const [k, v] of Object.entries(data.payload.payload)) {
-              rawSetItem(prefix + k, v);
-            }
-            return true;
-          }
-        } catch (_) {}
-        return false;
-      }
-
-      async function handleCredentialResponse(response) {
-        const errBox = document.getElementById('googleAuthError');
-        try {
-          const profile = decodeJwtPayload(response.credential);
-          const session = {
-            idToken: response.credential,
-            email: profile.email.toLowerCase(),
-            name: profile.name || profile.email.split('@')[0],
-            picture: profile.picture || '',
-            exp: profile.exp || 0
-          };
-          rawSetItem(SESSION_KEY, JSON.stringify(session));
-          currentSession = session;
-          await hydrateFromCloud(session);
-          location.reload();
-        } catch (_) {
-          if (errBox) {
-            errBox.textContent = 'Google sign-in failed. Check your Authorized JavaScript Origin in Google Cloud.';
-            errBox.style.display = 'block';
-          }
-        }
-      }
-
       function initAll() {
+        if (currentSession?.email) injectAccountBadge();
         mountCharacterPicker();
-        const gate = document.getElementById('googleAuthGate');
-        const nowSec = Math.floor(Date.now() / 1000);
-        if (currentSession && currentSession.email && (!currentSession.exp || currentSession.exp > nowSec + 60)) {
-          if (gate) gate.style.display = 'none';
-          injectAccountBadge();
-          return;
-        }
-
-        if (gate) gate.style.display = 'flex';
-        let signInChecks = 0;
-        const tryRenderBtn = () => {
-          if (!window.google || !google.accounts || !google.accounts.id) {
-            if (++signInChecks < 25) {
-              setTimeout(tryRenderBtn, 200);
-            } else {
-              const error = document.getElementById('googleAuthError');
-              error.textContent = 'Google sign-in is unavailable. Check your connection and reload.';
-              error.style.display = 'block';
-            }
-            return;
-          }
-          google.accounts.id.initialize({
-            client_id: CLIENT_ID,
-            callback: handleCredentialResponse
-          });
-          google.accounts.id.renderButton(
-            document.getElementById('googleBtnContainer'),
-            { theme: document.documentElement.classList.contains('light') ? 'outline' : 'filled_black', size: 'large', shape: 'pill', width: 260 }
-          );
-        };
-        tryRenderBtn();
       }
 
       if (document.readyState === 'loading') {

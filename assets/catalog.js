@@ -10,10 +10,10 @@ const MODELS = [
     const DEFAULT_GEMS = [
       {
         id: 'jarvis',
-        name: 'Jarvis',
-        series: 'System Core',
+        name: 'Yume',
+        series: 'Yume AI',
         fishId: '29c31f6e158c4c8f84c14f9f3d8ba008',
-        prompt: 'You are Jarvis AI, a crisp, tactical, loyal personal assistant. Speak with calm composure, razor-sharp brevity, and zero filler. Deliver exact solutions immediately.'
+        prompt: 'You are Yume, a warm, anime-inspired personal assistant. Speak naturally, keep answers clear and concise, and help with everyday tasks, creative projects and roleplay.'
       },
       {
         id: 'urabe',

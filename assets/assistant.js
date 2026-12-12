@@ -250,7 +250,7 @@ const jarvisAssistant = (() => {
     const summary = form.elements.title.value.trim();
     if (!summary) throw new Error('Enter an event title.');
     const lines = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jarvis//Calendar Draft//EN',
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Yume//Calendar Draft//EN',
       'BEGIN:VEVENT', 'UID:' + crypto.randomUUID() + '@jarvis',
       'DTSTAMP:' + date(Date.now()), 'DTSTART:' + date(start), 'DTEND:' + date(end),
       'SUMMARY:' + ical(summary), 'DESCRIPTION:' + ical(form.elements.details.value), 'END:VEVENT', 'END:VCALENDAR'
@@ -271,7 +271,7 @@ const jarvisAssistant = (() => {
       }
       return result;
     });
-    download('jarvis-event.ics', folded.join('\r\n') + '\r\n', 'text/calendar;charset=utf-8');
+    download('yume-event.ics', folded.join('\r\n') + '\r\n', 'text/calendar;charset=utf-8');
     status.textContent = 'Calendar file downloaded. Open it in your calendar to add the event.';
   }
 
@@ -385,7 +385,7 @@ const jarvisAssistant = (() => {
         document.getElementById('tabCode').click();
         panel.close();
         document.getElementById('canvasModal').classList.add('open');
-      }, true), button('Download HTML', () => download('jarvis-app.html', draft.html, 'application/octet-stream')));
+      }, true), button('Download HTML', () => download('yume-app.html', draft.html, 'application/octet-stream')));
     }
     form.onsubmit = event => event.preventDefault();
     draftContainer.replaceChildren(form);
@@ -570,7 +570,7 @@ const jarvisAssistant = (() => {
     if (!taskList) return;
     const tasks = getTasks();
     taskList.replaceChildren();
-    if (!tasks.length) { taskList.append(node('li', 'No tasks yet. Add one above or ask Jarvis in chat.')); return; }
+    if (!tasks.length) { taskList.append(node('li', 'No tasks yet. Add one above or ask Yume in chat.')); return; }
     for (const task of tasks) {
       const row = node('li', '', 'task-row' + (task.done ? ' done' : ''));
       const checkBtn = node('button', '', 'task-check');
@@ -692,7 +692,7 @@ const jarvisAssistant = (() => {
     const clock = 'Current local time: ' + new Date().toString() + ' (' + Intl.DateTimeFormat().resolvedOptions().timeZone + ').';
     const agentGuide = [
       clock,
-      'You are operating as Jarvis Automation Agent while staying strictly in your active character persona for any user-facing reply.',
+      'You are operating as Yume Automation Agent while staying strictly in your active character persona for any user-facing reply.',
       'You can invoke ONE tool at a time by replying ONLY with a raw JSON object: {"tool":"<name>","args":{...}}.',
       'Tools: list_tasks {}, add_task {"title"}, complete_task {"query"}, list_reminders {}, create_reminder {"title","at":"ISO8601+TZ","say"}, fetch_url {"url"}, web_search {"query"}, start_focus {"minutes":25}.',
       'Once you have tool results (or if no tool is needed), reply directly in character without JSON.'

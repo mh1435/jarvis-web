@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Jarvis AI",
-  "short_name": "Jarvis",
+  "name": "Yume AI",
+  "short_name": "Yume",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
